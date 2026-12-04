@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công việc LAMI ở NVU</title>
+<link rel="icon" href="assets/logo-96.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: dễ thương, vui, nhưng gọn: một màu chủ đạo, khoảng trống rộng
+   IDEA: góc bàn làm việc của LAMI: sổ tay nhiều ngăn màu pastel, mỗi giai đoạn một màu
+   PICTURE: logo LAMI trôi nhẹ trên dải hồng, vòng tiến độ tháng bên cạnh
+   COLOUR and TYPE: kem #fff8f1, hồng NVU #d81b60, đỏ #c8101a, 5 màu pastel giai đoạn; Baloo 2 cho tiêu đề, Be Vietnam Pro cho chữ
+   LAYOUT: menu trái cố định; nội dung 4 mục: Trang chủ, Dữ liệu đầu vào, Kết quả, Tên dữ liệu, Cài đặt */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff8f1,#170f12);--card:light-dark(#ffffff,#231719);--ink:light-dark(#3b2a2c,#f6e8ea);
+  --muted:light-dark(#92767a,#c4a3a8);--line:light-dark(#f6dde2,#3f2930);--soft:light-dark(#fff0f3,#2e1d23);
+  --pink:#d81b60;--red:#c8101a;--accent:light-dark(#d81b60,#ff8fb1);
+  --ok:light-dark(#137a4c,#5fd5a0);--okbg:light-dark(#ddf4e8,#173126);--warn:light-dark(#a04e00,#ffbe6b);--warnbg:light-dark(#fff1dc,#3a2a12);
+  --sh:0 8px 24px light-dark(rgba(216,27,96,.08),rgba(0,0,0,.35));
+  --round:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(circle at 100% 0,light-dark(#ffe6ee,#2a1820) 0,transparent 380px),radial-gradient(circle at 0 100%,light-dark(#fff1d9,#21180f) 0,transparent 420px);background-attachment:fixed}
+main{max-width:1160px;margin:0 auto;padding:clamp(18px,3vw,34px) max(3vw,16px) 90px}
+.view{display:none}.view.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:var(--round);font-weight:800;letter-spacing:.005em}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,28px);line-height:1.1;margin:34px 0 4px}
+h3{font-size:19px;line-height:1.2;margin:0}
+p{margin:0}
+.lead{color:var(--muted);max-width:68ch;margin-bottom:18px}
+.pagehead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.pagehead .em{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:var(--soft);flex:none}
+.card{background:var(--card);border-radius:24px;padding:18px 20px;box-shadow:var(--sh)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;white-space:nowrap;padding:10px 20px;min-height:44px;cursor:pointer;background:linear-gradient(135deg,#ff5c8a,var(--pink) 55%,var(--red));color:#fff;box-shadow:0 6px 16px rgba(216,27,96,.28);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:var(--soft);color:var(--accent);box-shadow:none}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+:focus-visible{outline:3px solid #ff8fb1;outline-offset:2px}
+input[type=text],input[type=search],input[type=month]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:9px 14px;min-height:46px;width:100%}
+input:focus{border-color:#ff8fb1;outline:none}
+.none{color:var(--muted);font-size:14px}
+.sn{font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;text-decoration:none;display:inline-block}
+.sx{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
+/* ===== trang chủ ===== */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,34px);align-items:center;border-radius:32px;padding:clamp(20px,3vw,34px);
+  background:linear-gradient(125deg,#ff6f96,#e0245e 50%,#c8101a);color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(216,27,96,.25)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero::before{width:260px;height:260px;right:-60px;top:-110px}.hero::after{width:180px;height:180px;left:32%;bottom:-120px}
+.hero img{width:clamp(110px,14vw,164px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 12px 26px rgba(90,0,30,.35);animation:float 4s ease-in-out infinite;position:relative;z-index:1}
+@keyframes float{50%{transform:translateY(-7px) rotate(-2deg)}}
+.hero .tx{position:relative;z-index:1}
+.hero .hi{font:700 17px var(--round);opacity:.92}
+.hero h1{color:#fff;margin:2px 0 8px}
+.hero p{opacity:.95;max-width:52ch}
+.ring{position:relative;z-index:1;width:132px;height:132px;display:grid;place-items:center;text-align:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font:800 34px/1 var(--round);display:block}.ring small{font-size:12.5px;opacity:.9}
+.spark{position:absolute;z-index:0;fill:#fff;opacity:.55}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.qc{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;transition:transform .15s}
+a.qc:hover{transform:translateY(-2px)}
+.qc .em{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;flex:none}
+.qc small{display:block;color:var(--muted);font-size:13.5px}
+.qc b{font-family:var(--round);font-size:18px;line-height:1.2;display:block}
+.qc .btn{margin-left:auto}
+.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.stage{border-radius:28px;padding:16px;background:var(--sc)}
+:root .stage{background:light-dark(var(--sc),var(--card))}
+.stage>header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.stage>header em{font:800 15px/1 var(--round);font-style:normal;color:#fff;background:var(--sd);width:30px;height:30px;border-radius:10px;display:grid;place-items:center;padding-top:3px}
+.stage>p{font-size:13.5px;color:var(--muted);margin:0 0 6px}
+.step{background:var(--card);border-radius:20px;padding:12px 14px;margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;box-shadow:0 3px 10px rgba(80,20,40,.05);transition:transform .15s}
+.step:hover{transform:translateY(-2px)}
+.step .no{grid-row:span 2;width:52px;height:52px;border-radius:16px;background:var(--sc);display:grid;place-items:center;position:relative}
+:root .step .no{background:light-dark(var(--sc),#33232a)}
+.step .no span{font-size:24px}
+.step .no i{position:absolute;right:-6px;bottom:-6px;font:800 12px/1 var(--round);font-style:normal;background:var(--sd);color:#fff;border-radius:8px;padding:4px 5px 2px;border:2px solid var(--card)}
+.step a.tt{font-weight:700;text-decoration:none;color:inherit;line-height:1.3}.step a.tt:hover{color:var(--accent)}
+.step .sb{font-size:13px;color:var(--muted)}
+.step .more{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--muted);text-decoration:none}
+a.tag{color:var(--accent)}a.tag:hover{background:var(--pink);color:#fff}
+.tag.sh{background:var(--okbg);color:var(--ok)}
+.tag.rs{background:light-dark(#eef7ff,#1b2838);color:light-dark(#1d5fa8,#8cc4ff)}
+.tick{grid-row:1/3;grid-column:3;display:flex;align-items:center;cursor:pointer}
+.tick input{position:absolute;opacity:0;width:1px;height:1px}
+.tick span{width:34px;height:34px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font-size:17px;color:transparent;transition:.15s}
+.tick input:checked+span{background:#2bb673;border:2px solid #2bb673;color:#fff}
+.tick input:focus-visible+span{outline:3px solid #ff8fb1;outline-offset:2px}
+.step.done{box-shadow:0 0 0 2px light-dark(#bfe9d3,#24553d)}
+/* ===== dữ liệu đầu vào ===== */
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rules .card{padding:16px}
+.rules .em{font-size:26px;display:block;margin-bottom:4px}
+.rules p{font-size:14px;color:var(--muted)}.rules strong{color:var(--ink);display:block;font-family:var(--round);font-size:16.5px;margin-bottom:2px}
+.tree{padding:14px 18px}
+.tree ul{list-style:none;margin:0;padding-left:24px;border-left:2px dashed var(--line)}
+.tree>ul{padding-left:0;border:0}
+.tree li{padding:5px 0 5px 4px}
+.tree .f{font-weight:700}.tree .d{color:var(--muted);font-size:13.5px}
+.tree .top{font-size:16.5px;margin-top:4px}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+table.tb th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
+table.tb td{padding:10px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+table.tb tr:last-child td{border-bottom:0}
+table.tb small{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.st{font-weight:700;font-size:13.5px}.st.ok{color:var(--ok)}.st.no{color:var(--warn)}.st.na{color:var(--muted);font-weight:500}
+.st small{font-weight:400}
+.w{display:block;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:3px 9px;margin-top:4px;font-weight:500;font-size:12.5px}
+/* ===== kết quả ===== */
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.rc .no{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:22px;grid-row:span 3}
+.rc h3{font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rc h3 a{color:inherit;text-decoration:none}.rc h3 a:hover{color:var(--accent)}
+.rc ul{list-style:none;margin:4px 0 0;padding:0}
+.rc li{padding:6px 0;border-top:1px dashed var(--line);font-size:14px}
+.rc li .ln{display:flex;gap:8px;align-items:center}
+.cyr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 2px 20px;background:light-dark(#fff7dc,#2e2614);color:light-dark(#6b5000,#ffd977);border-radius:14px;padding:7px 10px;font-size:13px}
+.cyr.on{background:light-dark(#fff1bf,#3a2f10)}
+.cyr span{flex:1 1 220px}.cyr small{opacity:.8}
+.rc li .nm{flex:1;overflow-wrap:anywhere}
+.rc li small{display:block;color:var(--muted);font-size:12.5px}
+.rc li .ok{color:var(--ok);font-weight:800}.rc li .no2{color:var(--muted)}
+.hist{margin-top:14px}
+.hist summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:36px}
+.hist li{font-size:14px;padding:5px 0;border-bottom:1px dashed var(--line);list-style:none}
+.hist ul{padding:0;margin:6px 0 0}
+/* ===== tên dữ liệu ===== */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input{flex:1 1 260px;max-width:440px}
+.ds{margin-top:14px}
+.ds header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ds header .em{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px}
+.ds header a{margin-left:auto;font-weight:700;color:var(--accent);text-decoration:none;font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px}
+.cols h4{margin:0 0 6px;font-size:13.5px;color:var(--muted)}
+ul.in{list-style:none;margin:0;padding:0}
+ul.in li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+ul.in li:last-child{border:0}
+.code{font-weight:700;font-size:13.5px;background:var(--soft);border-radius:8px;padding:1px 8px;overflow-wrap:anywhere;display:inline-block}
+ul.in small{display:block;color:var(--muted);font-size:13px}
+.out{border-bottom:1px dashed var(--line);padding:9px 0}
+.out:last-child{border:0}
+.out .code{margin-bottom:6px}
+.out .row{display:flex;gap:8px;align-items:center}
+.out .row input{flex:1}
+.out .pv{font-size:13px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.out .pv b{color:var(--ink)}
+.out .kp{font-size:12.5px;color:var(--muted)}
+.off{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:9px 14px;margin-bottom:12px;font-size:14.5px}
+/* ===== cài đặt ===== */
+.set{display:grid;gap:14px;max-width:840px}
+.set .card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.set .card .em{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px}
+.set .card p{color:var(--muted);font-size:14.5px}
+.sw{position:relative;width:56px;height:32px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s}
+.sw span::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+span{background:var(--pink)}.sw input:checked+span::after{transform:translateX(24px)}
+.sw input:focus-visible+span{outline:3px solid #ff8fb1;outline-offset:2px}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px}
+.seg button{font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:var(--muted);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.ex b{color:var(--ink)}
+.toast{position:fixed;right:18px;bottom:18px;background:#3b2a2c;color:#fff;border-radius:14px;padding:10px 16px;font-size:14.5px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+@media (max-width:1050px){.stages,.res,.cols{grid-template-columns:1fr}.rules,.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:auto minmax(0,1fr)}.ring{grid-column:1/-1;justify-self:start;width:110px;height:110px}}
+@media (max-width:600px){.hero{grid-template-columns:1fr}.rules,.quick{grid-template-columns:1fr}.set .card{grid-template-columns:auto minmax(0,1fr)}.set .card>:last-child{grid-column:1/-1}
+  table.tb{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px dashed var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="assets/lami.js"></script>
+<main>
+  <!-- ===== TRANG CHỦ ===== -->
+  <section class="view" id="v-trang-chu" aria-labelledby="t1">
+    <div class="hero">
+      <svg class="spark" width="22" height="22" viewBox="0 0 24 24" style="left:30%;top:16px" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+      <svg class="spark" width="14" height="14" viewBox="0 0 24 24" style="right:24%;bottom:22px" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
+      <img src="assets/logo.png" alt="Logo Công việc LAMI ở NVU">
+      <div class="tx">
+        <div class="hi" id="hi">Chào LAMI!</div>
+        <h1 id="t1">Công việc LAMI ở NVU</h1>
+        <p>9 bước xử lý số liệu sàn và kế toán, xếp theo thứ tự làm trong tháng. File chỉ xử lý ngay trên máy bạn.</p>
+      </div>
+      <div class="ring" aria-label="Tiến độ tháng">
+        <svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/><circle id="ringC" cx="66" cy="66" r="56" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" style="transition:stroke-dashoffset .6s"/></svg>
+        <div><b id="mcount">0/9</b><small id="mlabel"></small></div>
+      </div>
+    </div>
+    <div class="quick">
+      <a class="card qc" id="next" href="#"></a>
+      <div class="card qc"><span class="em" style="background:#ddf4e8">📂</span><div><small>Thư mục dữ liệu chung</small><b id="fname">Chưa kết nối</b></div><button class="btn sm" id="pick" type="button">Kết nối</button></div>
+      <a class="card qc" href="#ket-qua"><span class="em" style="background:#e9e4ff">📤</span><div><small>Kết quả gần nhất</small><b id="lastRes">Chưa có</b></div></a>
+    </div>
+    <h2>Lộ trình mỗi tháng</h2>
+    <p class="lead" id="fstat">Làm theo số thứ tự. Bấm ô tròn bên phải để đánh dấu đã làm; bước nào lưu hoặc tải kết quả sẽ tự được đánh dấu.</p>
+    <div class="stages" id="stages"></div>
+  </section>
+
+  <!-- ===== DỮ LIỆU ĐẦU VÀO ===== -->
+  <section class="view" id="v-du-lieu-dau-vao" aria-labelledby="t4">
+    <div class="pagehead"><span class="em" style="background:#ffe8d4">📥</span><h1 id="t4">Dữ liệu đầu vào</h1></div>
+    <p class="lead">Nhiều bước dùng chung một file (Income, Bảng kê, Bán hàng...). Mỗi file chỉ cần lưu <b>một chỗ</b> trong thư mục chung; các bước tự tìm đúng file.</p>
+    <div class="rules">
+      <div class="card"><span class="em">📂</span><p><strong>Một thư mục chung</strong>cho bước 01 đến 07. File MISA và file tổng hợp để ngay thư mục chính, vì bước 03 chỉ đọc ở đó và trong KET_QUA.</p></div>
+      <div class="card"><span class="em">🗓️</span><p><strong>File sàn chia theo tháng</strong>trong 3 thư mục Tiền về ví, doanh thu và phí Shopee, TikTok. Giữ cả các tháng cũ, bước 01 gộp cả năm.</p></div>
+      <div class="card"><span class="em">🔁</span><p><strong>Tháng mới chép đè</strong>file MISA mới vào đúng chỗ, cùng tên. Bản cũ muốn giữ thì để vào “Lưu trữ”.</p></div>
+      <div class="card"><span class="em">🧮</span><p><strong>Kế toán để riêng</strong>bước 07, 08, 09. Tên như “Sổ chi tiết bán hàng” hay “SAN” dễ bị bước sàn đọc nhầm.</p></div>
+    </div>
+    <h2>Sơ đồ thư mục nên dùng</h2>
+    <div class="card tree" id="tree"></div>
+    <h2>Kiểm tra thư mục</h2>
+    <p class="lead">Trang chỉ đọc tên và ngày sửa của file, không mở nội dung, không gửi đi đâu. Kết quả kiểm tra dùng chung cho mục Kết quả.</p>
+    <div class="btns" style="margin-bottom:12px">
+      <button class="btn" data-scan type="button">Kiểm tra thư mục chung</button>
+      <label class="btn ghost" for="chkIn" style="display:inline-flex;align-items:center">Chọn thư mục để kiểm tra</label>
+      <button class="btn ghost" id="mk" type="button">Tạo sẵn thư mục tháng dữ liệu</button>
+    </div>
+    <input type="file" id="chkIn" webkitdirectory multiple hidden>
+    <p class="none" data-scanstat></p>
+    <div class="card" style="padding:6px 16px"><table class="tb stack"><thead><tr><th>File</th><th>Lưu ở đâu</th><th>Dùng cho bước</th><th>Trong thư mục</th></tr></thead><tbody id="inTb"></tbody></table></div>
+  </section>
+
+  <!-- ===== KẾT QUẢ ===== -->
+  <section class="view" id="v-ket-qua" aria-labelledby="t5">
+    <div class="pagehead"><span class="em" style="background:#e9e4ff">📤</span><h1 id="t5">Kết quả</h1></div>
+    <p class="lead">File mà từng bước đã tạo ra. File có ♻️ sẽ dùng lại tháng sau: bấm <b>⭐ Dùng làm nguồn tháng sau</b>, tháng sau mở bước đó trang tự nạp file vào đúng ô.</p>
+    <div class="btns" style="margin-bottom:12px">
+      <button class="btn" data-scan type="button">Tìm trong thư mục chung</button>
+      <label class="btn ghost" for="resIn" style="display:inline-flex;align-items:center">Chọn thư mục để tìm</label>
+    </div>
+    <input type="file" id="resIn" webkitdirectory multiple hidden>
+    <p class="none" data-scanstat></p>
+    <div class="res" id="resList"></div>
+    <details class="card hist"><summary>Nhật ký lưu và tải file trên máy này</summary><ul id="histList"></ul><button class="btn ghost sm" id="clrLog" type="button" style="margin-top:10px">Xóa nhật ký</button></details>
+  </section>
+
+  <!-- ===== TÊN DỮ LIỆU ===== -->
+  <section class="view" id="v-ten-du-lieu" aria-labelledby="t2">
+    <div class="pagehead"><span class="em" style="background:#ffe1ea">📁</span><h1 id="t2">Tên dữ liệu</h1></div>
+    <p class="lead">Mỗi bước cần file gì và tạo ra file gì. Ô bên phải là tên file khi tải về hoặc lưu vào thư mục; bạn sửa được, trang nhớ trên máy này. Dùng {1}, {2} để giữ tháng, năm hay số tài khoản.</p>
+    <div class="off" id="offNote" hidden>Đang tắt tên tiếng Việt có dấu, file giữ tên gốc. Bật lại ở mục Cài đặt.</div>
+    <div class="tools"><input type="search" id="q" placeholder="Tìm tên file, ví dụ: bảng kê, income, sao kê" aria-label="Tìm tên dữ liệu"><button class="btn ghost sm" id="resetAll" type="button">Đặt lại tất cả tên</button></div>
+    <div id="dsList"></div>
+  </section>
+
+  <!-- ===== CÀI ĐẶT ===== -->
+  <section class="view" id="v-cai-dat" aria-labelledby="t3">
+    <div class="pagehead"><span class="em" style="background:#fff1bf">⚙️</span><h1 id="t3">Cài đặt</h1></div>
+    <p class="lead">Chỉ lưu trên trình duyệt của máy này và áp dụng cho cả 9 bước.</p>
+    <div class="set">
+      <div class="card"><span class="em" style="background:#ffe1ea">🔤</span><div><h3>Tên file tải về có dấu</h3><p>Ví dụ <span class="ex" id="exName"></span>. Sửa từng tên ở mục Tên dữ liệu.</p></div>
+        <label class="sw"><input type="checkbox" id="vn" aria-label="Tên file tiếng Việt có dấu"><span></span></label></div>
+      <div class="card"><span class="em" style="background:#fff1bf">⭐</span><div><h3>Tự nạp nguồn tháng trước</h3><p>Khi mở bước 03, 05, 07, 08, trang tự nạp file đã đặt làm nguồn tháng sau. Tắt thì bấm “Nạp vào” trên đầu công cụ.</p></div>
+        <label class="sw"><input type="checkbox" id="ac" aria-label="Tự nạp nguồn tháng trước"><span></span></label></div>
+      <div class="card"><span class="em" style="background:#ffe8d4">🗓️</span><div><h3>Tháng làm việc</h3><p>Dùng cho vòng tiến độ và dấu ✓ ở menu. Tháng dữ liệu là tháng trước đó: <b id="dm"></b>; nút “Quét lại dữ liệu” và “Tạo sẵn thư mục” dùng tháng này.</p></div>
+        <input type="month" id="month" style="width:190px" aria-label="Tháng làm việc"></div>
+      <div class="card"><span class="em" style="background:#e9e4ff">🎨</span><div><h3>Giao diện</h3><p>Áp dụng cho trang chủ và menu; mỗi công cụ vẫn tự theo máy.</p></div>
+        <div class="seg" id="theme" role="group" aria-label="Giao diện"><button type="button" data-v="auto">Theo máy</button><button type="button" data-v="light">Sáng</button><button type="button" data-v="dark">Tối</button></div></div>
+      <div class="card"><span class="em" style="background:#ddf4e8">📂</span><div><h3>Thư mục dữ liệu chung</h3><p id="fstat2">Bước 01, 03, 04, 05, 06 dùng chung thư mục này.</p></div>
+        <div class="btns"><button class="btn sm" id="pick2" type="button">Kết nối</button><button class="btn ghost sm" id="forget" type="button">Quên</button></div></div>
+      <div class="card"><span class="em" style="background:#fff1bf">🧹</span><div><h3>Dữ liệu lưu trên máy</h3><p>Tiến độ, nhật ký kết quả, tên file đã sửa và cài đặt. Không đụng tới file Excel.</p></div>
+        <div class="btns"><button class="btn ghost sm" id="clrDone" type="button">Xóa tiến độ tháng</button><button class="btn ghost sm" id="clrAll" type="button">Đặt lại tất cả</button></div></div>
+      <div class="card"><span class="em" style="background:#eef7ff">💡</span><div style="grid-column:2/-1"><h3>Mở trang thế nào cho đủ chức năng</h3><p>Kết nối thẳng thư mục và lưu kết quả vào thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge trên máy tính (GitHub Pages hoặc file index.html). Ở chỗ khác bạn vẫn chọn file và tải kết quả về như bình thường.</p></div></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+  const L = window.LAMI, $ = (id) => document.getElementById(id), esc = L.esc;
+  const VIEWS = ['trang-chu', 'du-lieu-dau-vao', 'ket-qua', 'ten-du-lieu', 'cai-dat'];
+  const stg = (n) => L.STAGES.find((g) => g.id === L.byN[n].stage);
+  const plain = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+  const cmp = (t) => plain(t).replace(/[^a-z0-9]/g, '');
+  const mm = () => L.dataMonth().m;
+  const monthText = () => { const [y, m] = L.workMonth().split('-'); return 'tháng ' + (+m) + '/' + y; };
+  const when = (t) => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const day = (t) => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+  const sn = (n) => { const g = stg(n); return '<a class="sn" style="background:' + g.c + ';color:' + g.d + '" href="tools/' + L.byN[n].file + '" title="' + esc(L.byN[n].title) + '">' + n + '</a>'; };
+  const sns = (a) => '<span class="sx">' + a.map(sn).join('') + '</span>';
+  let toastT = 0;
+  const toast = (t) => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2400); };
+
+  function route() {
+    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'trang-chu';
+    VIEWS.forEach((x) => $('v-' + x).classList.toggle('on', x === v));
+    L.side(v);
+    ({ 'trang-chu': renderHome, 'du-lieu-dau-vao': renderInputs, 'ket-qua': renderResults, 'ten-du-lieu': renderNames, 'cai-dat': renderSettings })[v]();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Trang chủ ---------- */
+  const lastOf = (n) => L.log().find((x) => x.n === n);
+  function renderHome() {
+    const done = L.doneMap(), c = L.STEPS.filter((s) => done[s.n]).length, h = new Date().getHours();
+    $('hi').textContent = (h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối') + ', LAMI!';
+    $('mcount').textContent = c + '/' + L.STEPS.length; $('mlabel').textContent = monthText();
+    $('ringC').style.strokeDashoffset = 351.9 * (1 - c / L.STEPS.length);
+    const nx = L.STEPS.find((s) => !done[s.n]);
+    $('next').href = nx ? 'tools/' + nx.file : '#ket-qua';
+    $('next').innerHTML = nx ? '<span class="em" style="background:' + stg(nx.n).c + '">' + nx.ic + '</span><div><small>Bước tiếp theo · ' + nx.n + '</small><b>' + esc(nx.title) + '</b></div>'
+      : '<span class="em" style="background:#ddf4e8">🎉</span><div><small>Xong cả ' + L.STEPS.length + ' bước</small><b>Hết việc ' + monthText() + '!</b></div>';
+    const lr = L.log()[0];
+    $('lastRes').textContent = lr ? lr.name : 'Chưa có';
+    $('stages').innerHTML = L.STAGES.map((g, gi) => '<section class="stage" style="--sc:' + g.c + ';--sd:' + g.d + '"><header><em>' + (gi + 1) + '</em><h3>' + esc(g.name) + '</h3></header><p>' + esc(g.note) + '</p>' +
+      L.STEPS.filter((s) => s.stage === g.id).map((s) => {
+        const lo = lastOf(s.n);
+        return '<article class="step' + (done[s.n] ? ' done' : '') + '"><span class="no"><span>' + s.ic + '</span><i>' + s.n + '</i></span>' +
+          '<a class="tt" href="tools/' + s.file + '">' + esc(s.title) + '</a>' +
+          '<label class="tick" title="Đã làm"><input type="checkbox" data-n="' + s.n + '"' + (done[s.n] ? ' checked' : '') + ' aria-label="Đã làm bước ' + s.n + '"><span>✓</span></label>' +
+          '<span class="sb">' + esc(s.sub) + '</span>' +
+          ((s.needs.length || s.shared || lo || s.parts) ? '<div class="more">' + (s.parts ? s.parts.map((pt) => '<a class="tag" href="tools/' + s.file + '#' + (pt.id === 'b' ? 'boi-thuong' : 'tien-rut') + '">' + pt.ic + ' ' + esc(pt.title) + '</a>').join('') : '') + (s.needs.length ? '<span class="tag">Cần trước</span>' + s.needs.map(sn).join('') : '') +
+            (s.shared ? '<span class="tag sh">📂 Thư mục chung</span>' : '') + (lo ? '<a class="tag rs" href="#ket-qua" title="' + esc(lo.name) + '">📤 ' + when(lo.t) + '</a>' : '') + '</div>' : '') +
+          '</article>';
+      }).join('') + '</section>').join('');
+    showDir();
+  }
+  $('stages').addEventListener('change', (e) => { const n = e.target.dataset && e.target.dataset.n; if (!n) return; L.setDone(n, e.target.checked); renderHome(); L.side('trang-chu'); });
+
+  /* ---------- thư mục chung ---------- */
+  const canPick = !!window.showDirectoryPicker && !L.framed;
+  async function showDir() {
+    const h = canPick ? await L.getDir() : null;
+    $('fname').textContent = !canPick ? 'Mở bằng Chrome/Edge' : h ? h.name : 'Chưa kết nối';
+    $('fstat2').innerHTML = !canPick ? 'Kết nối thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge trên máy tính.'
+      : h ? 'Đang nhớ thư mục <b>' + esc(h.name) + '</b>. Ở bước 01, 03, 04, 05, 06 bấm “Dùng lại thư mục”.' : 'Chưa kết nối. Chọn thư mục lớn chứa dữ liệu sàn; bước 01, 03, 04, 05, 06 sẽ nhớ thư mục này.';
+    ['pick', 'pick2'].forEach((id) => { $(id).disabled = !canPick; $(id).textContent = h ? 'Đổi' : 'Kết nối'; });
+    $('forget').disabled = !h;
+    document.querySelectorAll('[data-scan],#mk').forEach((b) => { b.hidden = !canPick; });
+  }
+  async function pick() {
+    try { const h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); await L.saveDir(h); showDir(); toast('Đã nhớ thư mục ' + h.name); }
+    catch (e) { if (!e || e.name !== 'AbortError') toast('Không mở được thư mục: hãy chọn một thư mục con, không chọn thẳng ổ đĩa hay Desktop.'); }
+  }
+  $('pick').addEventListener('click', pick); $('pick2').addEventListener('click', pick);
+  $('forget').addEventListener('click', async () => { await L.forgetDir(); showDir(); toast('Đã quên thư mục chung'); });
+
+  /* ---------- quét thư mục (dùng chung cho Dữ liệu đầu vào và Kết quả) ---------- */
+  let scanRes = null, scanLabel = '';
+  function useList(list, label) {
+    scanLabel = label;
+    scanRes = list.map((f) => {
+      const parts = f.path.split('/'), name = parts[parts.length - 1], dirs = parts.slice(0, -1).map(cmp);
+      return { name, path: f.path, t: f.t, h: f.h || null, depth: dirs.length, c: cmp(name.replace(/\.[^.]+$/, '')), p: dirs.join('/') + '/', kq: dirs[0] === 'ketqua', arch: dirs.some((d) => /^luutru/.test(d)) };
+    });
+    document.querySelectorAll('[data-scanstat]').forEach((el) => { el.textContent = 'Đã xem ' + list.length + ' file Excel trong thư mục “' + label + '”.'; });
+  }
+  async function walk(h) {
+    const out = [];
+    async function go(d, pre, depth) {
+      for await (const [name, e] of d.entries()) {
+        if (/^[.~$]/.test(name)) continue;
+        if (e.kind === 'directory') { if (depth < 4) await go(e, pre + name + '/', depth + 1); }
+        else if (/\.xlsx?$/i.test(name)) { let t = 0; try { t = (await e.getFile()).lastModified; } catch (err) {} out.push({ path: pre + name, t, h: e }); }
+      }
+    }
+    await go(h, '', 0); return out;
+  }
+  async function scanShared() {
+    let h = await L.getDir();
+    try {
+      if (!h) { h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); await L.saveDir(h); showDir(); }
+      else if ((await h.requestPermission({ mode: 'read' })) !== 'granted') return;
+      document.querySelectorAll('[data-scanstat]').forEach((el) => { el.textContent = 'Đang xem thư mục “' + h.name + '”...'; });
+      useList(await walk(h), h.name); route();
+    } catch (e) { if (!e || e.name !== 'AbortError') toast('Không đọc được thư mục: ' + ((e && (e.message || e.name)) || e)); }
+  }
+  document.querySelectorAll('[data-scan]').forEach((b) => b.addEventListener('click', scanShared));
+  const fromInput = (e) => {
+    const all = [...e.target.files]; if (!all.length) return;
+    const fl = all.filter((f) => /\.xlsx?$/i.test(f.name) && !/^~\$/.test(f.name));
+    const root = (all[0].webkitRelativePath || '').split('/')[0] || 'đã chọn';
+    useList(fl.map((f) => ({ path: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name, t: f.lastModified })), root);
+    e.target.value = ''; route();
+  };
+  $('chkIn').addEventListener('change', fromInput); $('resIn').addEventListener('change', fromInput);
+
+  /* ---------- Dữ liệu đầu vào ---------- */
+  function renderTree() {
+    const m = mm(), li = (ic, f, d, st, kids) => '<li>' + ic + ' <span class="f">' + esc(f) + '</span>' + (d ? ' <span class="d">' + esc(d) + '</span>' : '') + (st ? ' ' + sns(st) : '') + (kids ? '<ul>' + kids + '</ul>' : '') + '</li>';
+    $('tree').innerHTML = '<ul>' +
+      '<li class="top">📂 <span class="f">Dữ liệu sàn</span> <span class="d">thư mục chung</span><ul>' +
+      li('📄', 'Bảng kê hóa đơn, Bán hàng, Chi tiết doanh thu', 'xuất từ MISA', ['03', '05', '06']) +
+      li('📄', 'Tổng hợp đơn, DOANH THU CHI TIẾT ĐƠN SÀN, Tong_hop_don_hang_TIKTOK', '', ['03', '04', '05']) +
+      li('📄', 'Báo cáo Shopee tổng hợp kèm TikTok', 'kết quả bước 02', ['03', '04', '05', '06']) +
+      li('📄', 'Bồi thường có giá, Chi_tiet_don_hang_theo_kenh', '', ['04', '05']) +
+      li('📁', 'Tiền về ví shopee', '', ['01', '05'], li('📁', 'Tháng ' + m, 'my_balance_transaction_report từng shop')) +
+      li('📁', 'doanh thu và phí shopee', '', ['01', '04', '05'], li('📁', 'Tháng ' + m, 'file Income từng shop')) +
+      li('📁', 'doanh thu và phí tiktok', '', ['01', '05'], li('📁', 'Tháng ' + m, 'file income TikTok từng shop')) +
+      li('📁', 'Báo cáo đơn sàn', 'BaoCao_Shopee_YYYY-MM, file đơn TikTok', ['02', '04']) +
+      li('📁', 'KET_QUA', 'bước 01 và 03 tự ghi kết quả vào đây', ['01', '03']) +
+      li('📁', 'Lưu trữ', 'file MISA các tháng cũ') + '</ul></li>' +
+      '<li class="top">📂 <span class="f">Kế toán</span> <span class="d">thư mục riêng</span><ul>' +
+      li('📁', 'Báo cáo doanh thu', 'SR, VP, TRADE, SAN, báo cáo tháng trước', ['07']) +
+      li('📁', 'Giá nhập', 'giá nhập tháng trước, sổ chi tiết mua hàng, bán hàng', ['08']) +
+      li('📁', 'Ngân hàng', 'sao kê, sổ tiền gửi AMIS', ['09']) + '</ul></li></ul>';
+  }
+  function renderInputs() {
+    renderTree();
+    $('inTb').innerHTML = L.INPUTS.map((x) => {
+      let st = '<span class="st na">Chưa kiểm tra</span>';
+      if (scanRes) {
+        const live = scanRes.filter((f) => !f.arch && x.test(f.c, f.p, f.name)).sort((a, b) => b.t - a.t);
+        if (!live.length) st = '<span class="st no">Chưa có' + (x.from ? '<small>Tạo ở bước ' + x.from + '</small>' : '') + '</span>';
+        else {
+          const nw = live[0], top = live.filter((f) => f.depth === 0 || f.kq);
+          st = '<span class="st ok">✓ ' + live.length + ' file<small>' + esc(nw.path) + ' · sửa ' + day(nw.t) + '</small>';
+          if (x.root && !top.length) st += '<span class="w">Bước 03 chỉ đọc file ở thư mục chính, hãy chuyển file này ra ngoài.</span>';
+          if (/^(bk|bh|ct)$/.test(x.id) && live.filter((f) => f.depth === 0).length > 1) st += '<span class="w">Có nhiều bản ở thư mục chính, bước 03 sẽ gộp tất cả. Chuyển bản cũ vào “Lưu trữ”.</span>';
+          st += '</span>';
+        }
+      }
+      return '<tr><td><b>' + esc(x.name) + '</b><small>' + esc(x.ex) + '</small></td><td>' + (x.where ? esc(x.where).replace('Tháng 11', 'Tháng ' + mm()) : 'Ngay trong thư mục chính') + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</td><td>' + sns(x.steps) + '</td><td>' + st + '</td></tr>';
+    }).join('');
+  }
+  $('mk').addEventListener('click', async () => {
+    const h = await L.getDir();
+    if (!h) { toast('Hãy kết nối thư mục chung ở Trang chủ trước'); return; }
+    try {
+      if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
+      const sub = async (d, name, isMonth) => {
+        for await (const [n, e] of d.entries()) if (e.kind === 'directory' && (isMonth ? +((/\d+/.exec(n) || [])[0]) === mm() : cmp(n) === cmp(name))) return [e, false];
+        return [await d.getDirectoryHandle(name, { create: true }), true];
+      };
+      let made = 0;
+      for (const top of ['Tiền về ví shopee', 'doanh thu và phí shopee', 'doanh thu và phí tiktok']) { const [d, a] = await sub(h, top); const [, b] = await sub(d, 'Tháng ' + mm(), true); made += a + b; }
+      for (const top of ['Báo cáo đơn sàn', 'Lưu trữ']) { const [, a] = await sub(h, top); made += a; }
+      toast(made ? 'Đã tạo ' + made + ' thư mục trong “' + h.name + '”' : 'Các thư mục đã có đủ');
+      useList(await walk(h), h.name); renderInputs();
+    } catch (e) { toast('Không tạo được thư mục: ' + ((e && (e.message || e.name)) || e)); }
+  });
+
+  /* ---------- Kết quả ---------- */
+  let dlNs = null;
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { dlNs = d; }).catch(() => {}); } catch (e) {}
+  let found = {}, carry = {}, lastB = {};
+  async function loadCarry() {
+    carry = {}; lastB = {};
+    for (const id of Object.keys(L.CARRY)) { carry[id] = await L.getKV('carry:' + id); lastB[id] = await L.getKV('last:' + id); }
+  }
+  function carryRow(r) {
+    const cy = L.CARRY[r.id]; if (!cy) return '';
+    const c = carry[r.id], src = found[r.id] || lastB[r.id];
+    return '<div class="cyr' + (c ? ' on' : '') + '"><span>' + (c ? '⭐ Nguồn tháng sau cho bước ' + cy.step + ': <b>' + esc(c.name) + '</b> <small>đặt ' + day(c.set) + '</small>'
+        : '♻️ Tháng sau bước ' + cy.step + ' dùng lại file này làm ' + esc(cy.what)) + '</span>' +
+      (src ? '<button class="btn sm" type="button" data-keep="' + r.id + '" title="' + esc(src.name) + '">' + (c ? 'Đổi sang bản mới nhất' : '⭐ Dùng làm nguồn tháng sau') + '</button>' : '') +
+      '<label class="btn ghost sm" style="display:inline-flex;align-items:center">Chọn file<input type="file" accept=".xlsx" data-kf="' + r.id + '" hidden></label>' +
+      (c ? '<button class="btn ghost sm" type="button" data-unc="' + r.id + '">Bỏ</button>' : '') + '</div>';
+  }
+  async function renderResults() {
+    await loadCarry();
+    const lg = L.log(); found = {};
+    $('resList').innerHTML = L.STEPS.map((s) => {
+      const g = stg(s.n), mine = lg.filter((x) => x.n === s.n);
+      const rows = s.outputs.map((r) => {
+        const fs = scanRes ? scanRes.filter((f) => !f.arch && L.outMatch(r, f.name)).sort((a, b) => b.t - a.t) : [];
+        const lgHit = mine.find((x) => L.outMatch(r, x.name));
+        const show = L.preview(r, L.overrides()[r.id] || r.to);
+        if (fs[0]) { const k = r.id; found[k] = fs[0];
+          return '<li><div class="ln"><span class="ok">✓</span><span class="nm">' + esc(fs[0].name) + '<small>' + esc(fs[0].path) + ' · sửa ' + day(fs[0].t) + '</small></span>' + (fs[0].h ? '<button class="btn ghost sm" type="button" data-get="' + k + '">Tải</button>' : '') + '</div>' + carryRow(r) + '</li>'; }
+        if (lgHit) return '<li><div class="ln"><span class="ok">✓</span><span class="nm">' + esc(lgHit.name) + '<small>Đã lưu hoặc tải lúc ' + when(lgHit.t) + '</small></span></div>' + carryRow(r) + '</li>';
+        return '<li><div class="ln"><span class="no2">○</span><span class="nm">' + esc(show) + '<small>' + (scanRes ? 'Chưa thấy trong thư mục “' + esc(scanLabel) + '”' : 'Chưa có') + '</small></span></div>' + carryRow(r) + '</li>';
+      }).join('');
+      return '<article class="card rc"><span class="no" style="background:' + g.c + '">' + s.ic + '</span><h3><a href="tools/' + s.file + '">' + esc(s.title) + '</a> ' + sn(s.n) + '</h3>' +
+        '<ul>' + (rows || '<li><span class="no2">○</span><span class="nm">Bước này không tạo file</span></li>') + '</ul></article>';
+    }).join('');
+    $('histList').innerHTML = lg.length ? lg.slice(0, 80).map((x) => '<li>' + sn(x.n) + ' <b>' + esc(x.name) + '</b> <span class="none">· ' + when(x.t) + '</span></li>').join('') : '<li class="none">Chưa có lần lưu hoặc tải nào được ghi lại.</li>';
+  }
+  $('resList').addEventListener('click', async (e) => {
+    const k = e.target.dataset && e.target.dataset.get; if (!k || !found[k]) return;
+    try {
+      const f = await found[k].h.getFile();
+      if (dlNs) { await dlNs.save({ filename: f.name, data: f }); return; }
+      const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    } catch (err) { toast('Không tải được: ' + ((err && (err.message || err.name)) || err)); }
+  });
+  $('clrLog').addEventListener('click', () => { L.clearLog(); renderResults(); toast('Đã xóa nhật ký'); });
+  $('resList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-keep],[data-unc]'); if (!b) return;
+    try {
+      if (b.dataset.unc) { await L.clearCarry(b.dataset.unc); toast('Đã bỏ nguồn tháng sau'); }
+      else {
+        const id = b.dataset.keep, f = found[id];
+        if (f && f.h) { const file = await f.h.getFile(); await L.setCarry(id, { name: file.name, blob: file, t: file.lastModified }); }
+        else if (lastB[id]) await L.setCarry(id, lastB[id]);
+        toast('⭐ Đã đặt làm nguồn tháng sau cho bước ' + L.CARRY[id].step);
+      }
+    } catch (err) { toast('Không lưu được: ' + ((err && (err.message || err.name)) || err)); }
+    renderResults();
+  });
+  $('resList').addEventListener('change', async (e) => {
+    const id = e.target.dataset && e.target.dataset.kf, f = e.target.files && e.target.files[0]; if (!id || !f) return;
+    try { await L.setCarry(id, { name: f.name, blob: f, t: f.lastModified }); toast('⭐ Đã đặt ' + f.name + ' làm nguồn tháng sau'); } catch (err) { toast('Không lưu được file'); }
+    renderResults();
+  });
+
+  /* ---------- Tên dữ liệu ---------- */
+  function outRow(r) {
+    const ov = L.overrides()[r.id] || '', tpl = ov || r.to, pv = L.preview(r, tpl), ok = L.keepOk(r, pv);
+    return '<div class="out" data-id="' + r.id + '"><span class="code" title="Tên gốc của công cụ">' + esc(r.ex) + '</span>' +
+      '<div class="row"><input type="text" value="' + esc(tpl) + '" data-id="' + r.id + '" aria-label="Tên tải về cho ' + esc(r.ex) + '">' +
+      '<button class="btn ghost sm" type="button" data-reset="' + r.id + '"' + (ov ? '' : ' hidden') + '>Mặc định</button></div>' +
+      '<div class="pv">Tải về: <b>' + esc(L.settings().vnNames ? (ok ? pv : L.preview(r)) : r.ex) + '</b></div>' +
+      (L.CARRY[r.id] ? '<div class="kp">♻️ Tháng sau dùng lại ở bước ' + L.CARRY[r.id].step + ' (' + esc(L.CARRY[r.id].what) + ').</div>' : '') +
+      (r.keep ? (ok ? '<div class="kp">Lưu ý: ' + esc(r.keep.msg) + '.</div>' : '<div class="w">Tên này ' + esc(r.keep.msg) + ', nên trang sẽ dùng tên mặc định.</div>') : '') + '</div>';
+  }
+  function renderNames() {
+    $('offNote').hidden = L.settings().vnNames;
+    const q = plain($('q').value.trim());
+    const html = L.STEPS.map((s) => {
+      const hay = plain([s.n, s.title, s.inputs.map((x) => x.join(' ')).join(' '), s.outputs.map((r) => r.ex + ' ' + r.to).join(' ')].join(' '));
+      if (q && !hay.includes(q)) return '';
+      const g = stg(s.n);
+      return '<article class="card ds"><header><span class="em" style="background:' + g.c + '">' + s.ic + '</span>' + sn(s.n) + '<h3>' + esc(s.title) + '</h3><a href="tools/' + s.file + '">Mở công cụ ›</a></header>' +
+        (s.note ? '<p class="none" style="margin-bottom:8px">' + esc(s.note) + '</p>' : '') +
+        '<div class="cols"><div><h4>File đầu vào</h4><ul class="in">' + s.inputs.map((x) => '<li><span class="code">' + esc(x[0]) + '</span><small>' + esc(x[1]) + '</small></li>').join('') + '</ul></div>' +
+        '<div><h4>File kết quả' + (s.usedBy.length ? ' · dùng cho bước ' + s.usedBy.join(', ') : '') + '</h4>' + (s.outputs.length ? s.outputs.map(outRow).join('') : '<p class="none">Không có.</p>') + '</div></div></article>';
+    }).join('');
+    $('dsList').innerHTML = html || '<p class="none">Không thấy tên dữ liệu nào khớp.</p>';
+  }
+  $('q').addEventListener('input', renderNames);
+  $('dsList').addEventListener('input', (e) => {
+    const id = e.target.dataset.id; if (!id) return;
+    const r = L.NAMES.find((x) => x.id === id), v = e.target.value.trim();
+    L.setOverride(id, v && v !== r.to ? v : '');
+    const box = e.target.closest('.out'), tmp = document.createElement('div'); tmp.innerHTML = outRow(r);
+    const nb = tmp.firstChild; box.querySelector('.pv').replaceWith(nb.querySelector('.pv'));
+    const old = box.querySelector('.kp,.w'), nw = nb.querySelector('.kp,.w'); if (old && nw) old.replaceWith(nw);
+    box.querySelector('[data-reset]').hidden = !(v && v !== r.to);
+  });
+  $('dsList').addEventListener('click', (e) => { const id = e.target.dataset && e.target.dataset.reset; if (!id) return; L.setOverride(id, ''); renderNames(); toast('Đã đặt lại tên mặc định'); });
+  $('resetAll').addEventListener('click', () => { try { localStorage.removeItem('lami-names'); } catch (e) {} renderNames(); toast('Đã đặt lại tất cả tên file'); });
+
+  /* ---------- Cài đặt ---------- */
+  function renderSettings() {
+    const s = L.settings();
+    $('vn').checked = s.vnNames; $('ac').checked = s.autoCarry;
+    const r = L.NAMES.find((x) => x.id === 'r03a');
+    $('exName').innerHTML = '<b>' + esc(r.ex) + '</b> thành <b>' + esc(L.preview(r, L.overrides()[r.id] || r.to)) + '</b>';
+    $('month').value = L.workMonth(); $('dm').textContent = 'tháng ' + L.dataMonth().m + '/' + L.dataMonth().y;
+    document.querySelectorAll('#theme button').forEach((b) => b.classList.toggle('on', b.dataset.v === s.theme));
+    showDir();
+  }
+  $('vn').addEventListener('change', (e) => { L.setSetting('vnNames', e.target.checked); toast(e.target.checked ? 'Đã bật tên có dấu' : 'Đã tắt tên có dấu, file giữ tên gốc'); });
+  $('ac').addEventListener('change', (e) => { L.setSetting('autoCarry', e.target.checked); toast(e.target.checked ? 'Sẽ tự nạp nguồn tháng trước' : 'Đã tắt tự nạp'); });
+  $('month').addEventListener('change', (e) => { L.setSetting('month', e.target.value || ''); renderSettings(); L.side('cai-dat'); toast('Tháng làm việc: ' + monthText()); });
+  $('theme').addEventListener('click', (e) => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; L.setSetting('theme', v); renderSettings(); L.side('cai-dat'); });
+  $('clrDone').addEventListener('click', () => { try { localStorage.removeItem('lami-done-' + L.workMonth()); } catch (e) {} L.side('cai-dat'); toast('Đã xóa tiến độ ' + monthText()); });
+  $('clrAll').addEventListener('click', () => {
+    try { Object.keys(localStorage).filter((k) => k.startsWith('lami-')).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    L.setSetting('theme', 'auto'); renderSettings(); L.side('cai-dat'); toast('Đã đặt lại tất cả cài đặt');
+  });
+
+  window.addEventListener('hashchange', route);
+  route();
+}
+</script>
+</body>
+</html>
