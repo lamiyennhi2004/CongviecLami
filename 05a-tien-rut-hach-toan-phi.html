@@ -991,19 +991,38 @@ if (typeof module !== 'undefined') module.exports = CORE;
   $('#dlBtn2').addEventListener('click', () => saveBlob(outBlob2, outName2));
   /* ---- LAMI: quét thư mục chung (3 thư mục sàn, đúng tháng dữ liệu) rồi tính luôn ---- */
   const lamiPlain = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
-  window.lamiQuet = async function (h, month) {
-    const pick = [], seen = [];
+  window.lamiQuet = async function (h, month, year) {
+    const pick = [], seen = [], miss = [];
     const isTop = (n) => { const p = lamiPlain(n); return /tien ?ve ?vi/.test(p) || (/doanh ?thu/.test(p) && /(shopee|tiktok)/.test(p)); };
+    const skip = (n) => /^(ket ?qua|luu ?tru)/.test(lamiPlain(n).replace(/_/g, ' ')) || /^[.~$]/.test(n);
+    const isExtra = (n) => /(^|[^a-z])(bs|bo ?sung)([^a-z]|$)/.test(lamiPlain(n));
+    const isMonth = (n) => { if (isExtra(n)) return false; const nums = (String(n).match(/\d+/g) || []).map(Number); if (!nums.includes(month)) return false; const yr = nums.filter((x) => x > 1999); return !yr.length || !year || yr.includes(year); };
     const grab = async (d, depth) => { for await (const [n, e] of d.entries()) { if (/^[.~$]/.test(n)) continue; if (e.kind === 'file' && /\.xlsx$/i.test(n)) pick.push(await e.getFile()); else if (e.kind === 'directory' && depth < 2) await grab(e, depth + 1); } };
-    for await (const [n, e] of h.entries()) {
-      if (e.kind !== 'directory' || !isTop(n)) continue;
-      for await (const [m, f] of e.entries()) { const k = /\d+/.exec(m); if (f.kind === 'directory' && k && +k[0] === month) { seen.push(n + '/' + m); await grab(f, 0); } }
+    // tìm 3 thư mục sàn ở mọi cấp (tối đa 3 cấp), như bước 01
+    const tops = [];
+    const find = async (d, path, depth) => { for await (const [n, e] of d.entries()) { if (e.kind !== 'directory' || skip(n)) continue; if (isTop(n)) tops.push({ e, path: path + n }); else if (depth < 3) await find(e, path + n + '/', depth + 1); } };
+    if (isTop(h.name)) tops.push({ e: h, path: h.name }); else await find(h, '', 0);
+    const topNames = []; if (!tops.length) { for await (const [n, e] of h.entries()) if (e.kind === 'directory') topNames.push(n); }
+    for (const t of tops) {
+      const months = [], loose = []; let hit = false;
+      for await (const [m, f] of t.e.entries()) {
+        if (f.kind === 'directory') { months.push(m); if (isMonth(m)) { hit = true; seen.push(t.path + '/' + m); await grab(f, 0); } }
+        else if (/\.xlsx$/i.test(m)) loose.push(f);
+      }
+      if (!hit && loose.length) { seen.push(t.path + ' (không chia tháng)'); for (const f of loose) pick.push(await f.getFile()); hit = true; }
+      const extra = months.filter(isExtra); if (extra.length) seen.push('(bỏ qua thư mục bổ sung: ' + extra.join(', ') + ')');
+      if (!hit) miss.push(t.path + (months.length ? ' (đang có: ' + months.slice(0, 6).join(', ') + ')' : ' (trống)'));
     }
-    if (!pick.length) { setStatus('Không thấy file nào trong các thư mục “Tháng ' + month + '” của Tiền về ví, doanh thu và phí Shopee, TikTok.', 'warn'); return { n: 0, seen }; }
+    let msg = '';
+    if (!tops.length) msg = 'Không thấy thư mục “Tiền về ví shopee”, “doanh thu và phí shopee/tiktok” trong “' + h.name + '”' + (topNames.length ? '. Các thư mục đang có: ' + topNames.slice(0, 8).join(', ') : '') + '.';
+    else if (miss.length) msg = 'Không thấy thư mục tháng ' + month + ' trong: ' + miss.join('; ') + '.';
+    if (!pick.length) { setStatus(msg || 'Không thấy file .xlsx nào.', 'warn'); return { n: 0, seen, miss, msg: msg || 'Không thấy file .xlsx nào.' }; }
     items = []; await addFiles(pick);
     const real = items.filter((i) => ['income', 'balance', 'tiktok'].includes(i.kind)), bad = real.filter((i) => !i.shop || !i.ym);
-    if (real.length && !bad.length) { await run(); return { n: pick.length, seen, ran: !!result }; }
-    return { n: pick.length, seen, ran: false };
+    if (!real.length) { const m2 = 'Đã thấy ' + pick.length + ' file nhưng không file nào là Income, báo cáo ví hay income TikTok.'; setStatus(m2, 'warn'); return { n: pick.length, seen, miss, msg: m2 }; }
+    if (!bad.length) { await run(); return { n: pick.length, seen, miss, msg, ran: !!result }; }
+    const m3 = 'Còn ' + bad.length + ' file chưa nhận ra Shop hoặc Tháng (ô đỏ), sửa rồi bấm Tính đối chiếu.';
+    setStatus(m3, 'warn'); return { n: pick.length, seen, miss, msg: m3, ran: false };
   };
   window.lamiBT = function () {
     if (!result) return null;

@@ -420,7 +420,7 @@
   var cs = document.currentScript;
   window.LAMI = { embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,
     settings: settings, setSetting: setSetting, workMonth: workMonth, dataMonth: dataMonth, doneMap: doneMap, setDone: setDone, overrides: overrides, setOverride: setOverride,
-    fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
+    fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, setKV: function (k, v) { return kv(k, v); }, delKV: function (k) { return kv(k, undefined, true); }, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
   applyTheme();
   if (cs && cs.dataset && cs.dataset.step) { inTool = true; curStep = cs.dataset.step; curPart = cs.dataset.part || '';
     if (embedded) { strip_(curStep); return; } side(cs.dataset.step); strip_(cs.dataset.step); }

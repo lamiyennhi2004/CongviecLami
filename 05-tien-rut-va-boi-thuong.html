@@ -28,6 +28,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam P
 .btn:disabled{opacity:.5;cursor:not-allowed}
 :focus-visible{outline:3px solid #ff8fb1;outline-offset:2px}
 .st{font-size:13px;color:var(--muted);max-width:420px}
+.dirs{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.dc{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:4px 6px 4px 12px;font-size:13px;box-shadow:0 2px 8px rgba(216,27,96,.06)}
+.dc b{font-weight:700}.dc button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:999px;padding:5px 12px;min-height:30px;cursor:pointer;background:var(--soft);color:light-dark(#d81b60,#ff8fb1)}
 .frames{flex:1;position:relative;min-height:0;border-top:2px dashed var(--line)}
 .frames>iframe,.frames>.panel{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 .frames>[hidden]{display:none}
@@ -62,6 +65,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <button class="tab" role="tab" type="button" data-t="b" id="tab-b"><span class="i" style="background:#ffe1ea">🛡️</span><span>Bồi thường có giá<small>Bán hàng, Bảng kê, tra tên shop</small></span></button>
   <button class="tab" role="tab" type="button" data-t="c" id="tab-c"><span class="i" style="background:#e9e4ff">🔗</span><span>Đối chiếu bồi thường<small>Sàn đã trả chưa</small></span></button>
   <div class="scan"><button class="btn" id="scan" type="button">🔄 Quét lại dữ liệu</button><span class="st" id="st"></span></div>
+  <div class="dirs" id="dirs"></div>
 </div>
 <div class="frames">
   <iframe id="f-a" title="Tiền rút và hạch toán phí" data-src="05a-tien-rut-hach-toan-phi.html" hidden></iframe>
@@ -94,29 +98,38 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
   const start = Object.keys(HASH).find((k) => '#' + HASH[k] === location.hash) || 'a';
 
-  /* ---------- quét lại dữ liệu ---------- */
+  /* ---------- quét lại dữ liệu: mỗi thẻ nhớ thư mục riêng, chưa chọn thì dùng thư mục chung ---------- */
   const direct = !!window.showDirectoryPicker && !L.framed;
+  const DK = { a: 'dir:05a', b: 'dir:05b' }, DN = { a: 'Tiền rút', b: 'Bồi thường' };
+  const dirOf = async (x) => (await L.getKV(DK[x])) || (await L.getDir());
   async function refreshScanLabel() {
-    if (!direct) { $('scan').disabled = true; st('Quét thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge. Ở đây bạn chọn file trong từng thẻ.'); return; }
-    const h = await L.getDir(), dm = L.dataMonth();
-    st(h ? 'Thư mục <b>' + esc(h.name) + '</b>, tháng dữ liệu ' + dm.m + '/' + dm.y : 'Chưa kết nối thư mục chung, bấm để chọn.');
-    $('scan').textContent = h ? '🔄 Quét lại dữ liệu' : '📂 Kết nối thư mục và quét';
+    if (!direct) { $('scan').disabled = true; st('Quét thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge. Ở đây bạn chọn file trong từng thẻ.'); $('dirs').innerHTML = ''; return; }
+    const dm = L.dataMonth(), own = { a: await L.getKV(DK.a), b: await L.getKV(DK.b) }, sh = await L.getDir();
+    $('dirs').innerHTML = ['a', 'b'].map((x) => { const h = own[x] || sh;
+      return '<span class="dc">' + DN[x] + ': 📂 <b>' + (h ? esc(h.name) : 'chưa chọn') + '</b>' + (own[x] ? '' : (h ? ' <small>(thư mục chung)</small>' : '')) + '<button type="button" data-dir="' + x + '">' + (h ? 'Đổi' : 'Chọn') + '</button></span>'; }).join('');
+    st('Tháng dữ liệu ' + dm.m + '/' + dm.y + ' (đổi ở Cài đặt)');
   }
+  async function chooseDir(x) {
+    try { const h = await window.showDirectoryPicker({ id: 'lami-' + x, mode: 'readwrite' }); await L.setKV(DK[x], h); await refreshScanLabel(); return h; }
+    catch (e) { if (!e || e.name !== 'AbortError') st('Không mở được thư mục: ' + esc((e && (e.message || e.name)) || e)); return null; }
+  }
+  $('dirs').addEventListener('click', (e) => { const x = e.target.dataset && e.target.dataset.dir; if (x) chooseDir(x); });
   $('scan').addEventListener('click', async () => {
-    let h = await L.getDir();
-    try {
-      if (!h) { h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); await L.saveDir(h); }
-      if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
-    } catch (e) { if (!e || e.name !== 'AbortError') st('Không mở được thư mục: ' + esc((e && (e.message || e.name)) || e)); return; }
+    const H = {};
+    for (const x of ['a', 'b']) {
+      H[x] = await dirOf(x);
+      if (!H[x]) { st('Chọn thư mục cho thẻ ' + DN[x] + '...'); H[x] = await chooseDir(x); if (!H[x]) return; }
+      try { if ((await H[x].requestPermission({ mode: 'readwrite' })) !== 'granted') return; } catch (e) { st('Không mở lại được thư mục ' + esc(H[x].name) + ', bấm Đổi để chọn lại.'); return; }
+    }
     $('scan').disabled = true;
     const dm = L.dataMonth();
     try {
-      st('Đang quét thẻ Tiền rút (Tháng ' + dm.m + ')...');
-      const wa = await ensure('a'), ra = await wa.lamiQuet(h, dm.m);
+      st('Đang quét thẻ Tiền rút (tháng ' + dm.m + ')...');
+      const wa = await ensure('a'), ra = await wa.lamiQuet(H.a, dm.m, dm.y);
       st('Đang quét thẻ Bồi thường...');
-      const wb = await ensure('b'), rb = await wb.lamiQuet(h);
+      const wb = await ensure('b'), rb = await wb.lamiQuet(H.b);
       const msg = [];
-      msg.push(ra.n ? 'Tiền rút: ' + ra.n + ' file' + (ra.ran ? ', đã tính' : ', cần kiểm tra Shop/Tháng') : 'Tiền rút: không thấy file tháng ' + dm.m);
+      msg.push(ra.ran ? 'Tiền rút: ' + ra.n + ' file, đã tính (' + ra.seen.join(', ') + ')' : 'Tiền rút: ' + (ra.msg || 'chưa tính được'));
       msg.push(rb.ran ? 'Bồi thường: đã chạy' : 'Bồi thường: thiếu file, xem thẻ');
       st(esc(msg.join(' · ')));
       show(ra.ran && rb.ran ? 'c' : (!ra.ran ? 'a' : 'b'));
