@@ -101,12 +101,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   /* ---------- quét lại dữ liệu: mỗi thẻ nhớ thư mục riêng, chưa chọn thì dùng thư mục chung ---------- */
   const direct = !!window.showDirectoryPicker && !L.framed;
   const DK = { a: 'dir:05a', b: 'dir:05b' }, DN = { a: 'Tiền rút', b: 'Bồi thường' };
-  const dirOf = async (x) => (await L.getKV(DK[x])) || (await L.getDir());
+  const dirOf = async (x) => { const r = await L.openStepDir(DK[x].slice(4)); return r ? r.h : null; };
   async function refreshScanLabel() {
     if (!direct) { $('scan').disabled = true; st('Quét thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge. Ở đây bạn chọn file trong từng thẻ.'); $('dirs').innerHTML = ''; return; }
-    const dm = L.dataMonth(), own = { a: await L.getKV(DK.a), b: await L.getKV(DK.b) }, sh = await L.getDir();
+    const dm = L.dataMonth(), own = { a: await L.getKV(DK.a), b: await L.getKV(DK.b) }, sh = await L.getDir(); const subName = {}; if (sh) { try { if ((await sh.queryPermission({ mode: 'readwrite' })) === 'granted') for (const x of ['a', 'b']) { const d = await L.findSub(sh, x === 'a' ? '05a' : '05b'); if (d) subName[x] = sh.name + ' › ' + d.name; } } catch (e) {} }
     $('dirs').innerHTML = ['a', 'b'].map((x) => { const h = own[x] || sh;
-      return '<span class="dc">' + DN[x] + ': 📂 <b>' + (h ? esc(h.name) : 'chưa chọn') + '</b>' + (own[x] ? '' : (h ? ' <small>(thư mục chung)</small>' : '')) + '<button type="button" data-dir="' + x + '">' + (h ? 'Đổi' : 'Chọn') + '</button></span>'; }).join('');
+      return '<span class="dc">' + DN[x] + ': 📂 <b>' + (h ? esc(own[x] ? h.name : (subName[x] || h.name)) : 'chưa chọn') + '</b>' + (own[x] ? '' : (h ? ' <small>(thư mục chung)</small>' : '')) + '<button type="button" data-dir="' + x + '">' + (h ? 'Đổi' : 'Chọn') + '</button></span>'; }).join('');
     st('Tháng dữ liệu ' + dm.m + '/' + dm.y + ' (đổi ở Cài đặt)');
   }
   async function chooseDir(x) {
@@ -114,6 +114,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     catch (e) { if (!e || e.name !== 'AbortError') st('Không mở được thư mục: ' + esc((e && (e.message || e.name)) || e)); return null; }
   }
   $('dirs').addEventListener('click', (e) => { const x = e.target.dataset && e.target.dataset.dir; if (x) chooseDir(x); });
+  // Thư mục do trang chính mở thuộc về trang chính; công cụ trong khung cần bản của chính nó (đọc lại từ bộ nhớ trình duyệt, quyền đã cấp)
+  const own = async (x, w) => { try { const r = w.LAMI && await w.LAMI.openStepDir(DK[x].slice(4)); if (r && r.h) return r.h; } catch (e) {} return dirOf(x); };
   $('scan').addEventListener('click', async () => {
     const H = {};
     for (const x of ['a', 'b']) {
@@ -125,9 +127,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     const dm = L.dataMonth();
     try {
       st('Đang quét thẻ Tiền rút (tháng ' + dm.m + ')...');
-      const wa = await ensure('a'), ra = await wa.lamiQuet(H.a, dm.m, dm.y);
+      const wa = await ensure('a'), ra = await wa.lamiQuet(await own('a', wa), dm.m, dm.y);
       st('Đang quét thẻ Bồi thường...');
-      const wb = await ensure('b'), rb = await wb.lamiQuet(H.b);
+      const wb = await ensure('b'), rb = await wb.lamiQuet(await own('b', wb));
       const msg = [];
       msg.push(ra.ran ? 'Tiền rút: ' + ra.n + ' file, đã tính (' + ra.seen.join(', ') + ')' : 'Tiền rút: ' + (ra.msg || 'chưa tính được'));
       msg.push(rb.ran ? 'Bồi thường: đã chạy' : 'Bồi thường: thiếu file, xem thẻ');

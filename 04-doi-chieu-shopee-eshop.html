@@ -1425,7 +1425,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
             : `Không mở được thư mục (${esc(e && (e.message || e.name) || e)}). Nếu bạn chọn thẳng ổ đĩa, Desktop, Downloads hoặc Documents, Chrome sẽ chặn: hãy tạo 1 thư mục riêng bên trong rồi chọn thư mục đó. Hoặc dùng nút <b>Chọn thư mục (cách khác)</b>.`);
           return;
         }
-        try { await kv('dir', h); } catch (e) {}
+        try { if (window.LAMI) await LAMI.setStepDir('04', h); } catch (e) {}
         await useDir(h);
       } catch (e) {
         console.error(e);
@@ -1433,12 +1433,12 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         $('rescan').hidden = !root;
       }
     });
-    kv('dir').then((h) => {
+    (window.LAMI ? Promise.all([LAMI.getKV('dir:04'), LAMI.getDir()]).then((a) => a[0] || a[1]) : kv('dir')).then((h) => {
       if (!h) return;
       $('again').hidden = false; $('again').textContent = `Dùng lại thư mục "${h.name}"`;
       $('again').addEventListener('click', async () => {
         try {
-          if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
+          if (window.LAMI) { const r = await LAMI.openStepDir('04'); if (!r) return; h = r.h; } else if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
           await useDir(h);
         } catch (e) { console.error(e); fstat(`Không mở lại được thư mục lần trước (${esc(e && (e.message || e.name) || e)}). Bạn bấm <b>Kết nối thư mục</b> để chọn lại nhé.`); }
       });

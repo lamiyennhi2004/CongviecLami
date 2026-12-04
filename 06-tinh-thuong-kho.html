@@ -696,19 +696,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     $('pick').addEventListener('click', async () => {
       try {
         const h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' });
-        try { await kv('dir', h); } catch (e) {}
+        try { if (window.LAMI) await LAMI.setStepDir('06', h); } catch (e) {}
         await useDir(h, true);
       } catch (e) {
         if (e && e.name === 'AbortError') return;
         fstat('Trình duyệt không cho mở thư mục ở đây (khung xem trước chặn). Hãy mở bản trên GitHub Pages hoặc mở file index.html bằng Chrome/Edge, hoặc chọn từng file bên dưới.');
       }
     });
-    kv('dir').then((h) => {
+    (window.LAMI ? Promise.all([LAMI.getKV('dir:06'), LAMI.getDir()]).then((a) => a[0] || a[1]) : kv('dir')).then((h) => {
       if (!h) return;
       $('again').hidden = false; $('again').textContent = `Dùng lại thư mục "${h.name}"`;
       $('again').addEventListener('click', async () => {
         try {
-          if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
+          if (window.LAMI) { const r = await LAMI.openStepDir('06'); if (!r) return; h = r.h; } else if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
           await useDir(h, true);
         } catch (e) { $('again').hidden = true; fstat('Không mở lại được thư mục lần trước, bạn bấm Kết nối thư mục để chọn lại nhé.'); }
       });

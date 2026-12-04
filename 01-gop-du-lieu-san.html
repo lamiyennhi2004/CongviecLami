@@ -717,7 +717,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     $('pick').addEventListener('click', async () => {
       try {
         const h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' });
-        try { await kv('dir', h); } catch (e) {}
+        try { if (window.LAMI) await LAMI.setStepDir('01', h); } catch (e) {}
         await useDir(h);
       } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -725,12 +725,12 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         fstat('Trình duyệt không cho mở thư mục ở đây (khung xem trước chặn). Hãy dùng nút <b>Chọn thư mục (cách khác)</b>, hoặc mở bản trên GitHub Pages / file index.html bằng Chrome hoặc Edge.');
       }
     });
-    kv('dir').then((h) => {
+    (window.LAMI ? Promise.all([LAMI.getKV('dir:01'), LAMI.getDir()]).then((a) => a[0] || a[1]) : kv('dir')).then((h) => {
       if (!h) return;
       $('again').hidden = false; $('again').textContent = `Dùng lại thư mục "${h.name}"`;
       $('again').addEventListener('click', async () => {
         try {
-          if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
+          if (window.LAMI) { const r = await LAMI.openStepDir('01'); if (!r) return; h = r.h; } else if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
           await useDir(h);
         } catch (e) { $('again').hidden = true; fstat('Không mở lại được thư mục lần trước, bạn bấm Kết nối thư mục để chọn lại nhé.'); }
       });

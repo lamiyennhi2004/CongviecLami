@@ -1702,7 +1702,7 @@ function maybeAutoRun() {
 }
 async function pickWorkDir() {
   if (!window.showDirectoryPicker) { $('inFolder').click(); return; }
-  let dir; try { dir = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); } catch (e) { return; }
+  let dir; try { dir = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); } catch (e) { return; } try { if (window.LAMI) await window.LAMI.setStepDir('03', dir); } catch (e) {}
   try { if (window.LAMI) window.LAMI.saveDir(dir); } catch (e) {}
   await useWorkDir(dir);
 }
@@ -1715,9 +1715,9 @@ async function useWorkDir(dir) {
 function init() {
   $('auto').checked = LS.get('auto') !== '0'; $('auto').onchange = () => LS.set('auto', $('auto').checked ? '1' : '0');
   $('pickWork').onclick = pickWorkDir;
-  if (window.showDirectoryPicker && window.LAMI) window.LAMI.getDir().then(h => {
+  if (window.showDirectoryPicker && window.LAMI) Promise.all([window.LAMI.getKV('dir:03'), window.LAMI.getDir()]).then(a => { const h = a[0] || a[1];
     if (!h) return; const b = $('reuseWork'); b.hidden = false; b.textContent = 'Dùng lại thư mục "' + h.name + '"';
-    b.onclick = async () => { try { if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return; await useWorkDir(h); } catch (e) { b.hidden = true; $('stage').textContent = 'Không mở lại được thư mục chung, bấm Chọn thư mục làm việc để chọn lại.'; } };
+    b.onclick = async () => { try { const r = await window.LAMI.openStepDir('03'); if (!r) return; await useWorkDir(r.h); } catch (e) { b.hidden = true; $('stage').textContent = 'Không mở lại được thư mục chung, bấm Chọn thư mục làm việc để chọn lại.'; } };
   });
   if (typeof DecompressionStream === 'undefined' || typeof CompressionStream === 'undefined') { $('banner').style.display = 'block'; }
   $('shopJson').value = LS.get('shopJson');

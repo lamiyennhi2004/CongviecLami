@@ -212,12 +212,12 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
   <!-- ===== DỮ LIỆU ĐẦU VÀO ===== -->
   <section class="view" id="v-du-lieu-dau-vao" aria-labelledby="t4">
     <div class="pagehead"><span class="em" style="background:#ffe8d4">📥</span><h1 id="t4">Dữ liệu đầu vào</h1></div>
-    <p class="lead">Nhiều bước dùng chung một file (Income, Bảng kê, Bán hàng...). Mỗi file chỉ cần lưu <b>một chỗ</b> trong thư mục chung; các bước tự tìm đúng file.</p>
+    <p class="lead">Kết nối <b>một thư mục gốc</b> (ví dụ “DỮ LIỆU LAMI”) ở Cài đặt. Bên trong, mỗi bước có thư mục con bắt đầu bằng số bước; bước nào cũng tự tìm thư mục của mình, bạn không cần chọn lại.</p>
     <div class="rules">
-      <div class="card"><span class="em">📂</span><p><strong>Một thư mục chung</strong>cho bước 01 đến 07. File MISA và file tổng hợp để ngay thư mục chính, vì bước 03 chỉ đọc ở đó và trong KET_QUA.</p></div>
+      <div class="card"><span class="em">📂</span><p><strong>Tên thư mục con bắt đầu bằng số bước</strong>“01-03-05 Dữ liệu sàn” dùng cho bước 01, 03 và thẻ Tiền rút; “04 …”, “05 …” (thẻ Bồi thường), “06 …” đến “09 …” cho từng bước.</p></div>
       <div class="card"><span class="em">🗓️</span><p><strong>File sàn chia theo tháng</strong>trong 3 thư mục Tiền về ví, doanh thu và phí Shopee, TikTok. Giữ cả các tháng cũ, bước 01 gộp cả năm. Thư mục bổ sung (BS T11, BỔ SUNG…) được bỏ qua.</p></div>
       <div class="card"><span class="em">🔁</span><p><strong>Tháng mới chép đè</strong>file MISA mới vào đúng chỗ, cùng tên. Bản cũ muốn giữ thì để vào “Lưu trữ”.</p></div>
-      <div class="card"><span class="em">🧮</span><p><strong>Kế toán để riêng</strong>bước 07, 08, 09. Tên như “Sổ chi tiết bán hàng” hay “SAN” dễ bị bước sàn đọc nhầm.</p></div>
+      <div class="card"><span class="em">🧮</span><p><strong>File MISA theo từng bước</strong>vì mỗi bước cần khoảng ngày khác nhau (bước 05 cần Bảng kê cả năm, bước 03 chỉ cần quanh tháng). Bước 03 đọc file ngay trong thư mục của nó và trong KET_QUA.</p></div>
     </div>
     <h2>Sơ đồ thư mục nên dùng</h2>
     <div class="card tree" id="tree"></div>
@@ -269,7 +269,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
         <input type="month" id="month" style="width:190px" aria-label="Tháng làm việc"></div>
       <div class="card"><span class="em" style="background:#e9e4ff">🎨</span><div><h3>Giao diện</h3><p>Áp dụng cho trang chủ và menu; mỗi công cụ vẫn tự theo máy.</p></div>
         <div class="seg" id="theme" role="group" aria-label="Giao diện"><button type="button" data-v="auto">Theo máy</button><button type="button" data-v="light">Sáng</button><button type="button" data-v="dark">Tối</button></div></div>
-      <div class="card"><span class="em" style="background:#ddf4e8">📂</span><div><h3>Thư mục dữ liệu chung</h3><p id="fstat2">Bước 01, 03, 04, 05, 06 dùng chung thư mục này.</p></div>
+      <div class="card"><span class="em" style="background:#ddf4e8">📂</span><div><h3>Thư mục dữ liệu gốc</h3><p id="fstat2">Thư mục lớn chứa các thư mục con của từng bước.</p></div>
         <div class="btns"><button class="btn sm" id="pick2" type="button">Kết nối</button><button class="btn ghost sm" id="forget" type="button">Quên</button></div></div>
       <div class="card"><span class="em" style="background:#fff1bf">🧹</span><div><h3>Dữ liệu lưu trên máy</h3><p>Tiến độ, nhật ký kết quả, tên file đã sửa và cài đặt. Không đụng tới file Excel.</p></div>
         <div class="btns"><button class="btn ghost sm" id="clrDone" type="button">Xóa tiến độ tháng</button><button class="btn ghost sm" id="clrAll" type="button">Đặt lại tất cả</button></div></div>
@@ -337,13 +337,13 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     const h = canPick ? await L.getDir() : null;
     $('fname').textContent = !canPick ? 'Mở bằng Chrome/Edge' : h ? h.name : 'Chưa kết nối';
     $('fstat2').innerHTML = !canPick ? 'Kết nối thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge trên máy tính.'
-      : h ? 'Đang nhớ thư mục <b>' + esc(h.name) + '</b>. Ở bước 01, 03, 04, 05, 06 bấm “Dùng lại thư mục”.' : 'Chưa kết nối. Chọn thư mục lớn chứa dữ liệu sàn; bước 01, 03, 04, 05, 06 sẽ nhớ thư mục này.';
+      : h ? 'Đang nhớ thư mục gốc <b>' + esc(h.name) + '</b>. Mỗi bước tự tìm thư mục con có số bước của mình (ví dụ “04 …”); bấm “Dùng lại thư mục” hoặc “Quét lại dữ liệu” ở bước đó.' : 'Chưa kết nối. Chọn thư mục gốc (ví dụ “DỮ LIỆU LAMI”) chứa các thư mục con “01-03-05 Dữ liệu sàn”, “04 …”, “05 …”…';
     ['pick', 'pick2'].forEach((id) => { $(id).disabled = !canPick; $(id).textContent = h ? 'Đổi' : 'Kết nối'; });
     $('forget').disabled = !h;
     document.querySelectorAll('[data-scan],#mk').forEach((b) => { b.hidden = !canPick; });
   }
   async function pick() {
-    try { const h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); await L.saveDir(h); showDir(); toast('Đã nhớ thư mục ' + h.name); }
+    try { const h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); await L.saveDir(h); for (const c of ['01', '03', '04', '05a', '05b', '06', '07', '09']) await L.forgetStepDir(c); showDir(); toast('Đã nhớ thư mục gốc ' + h.name + '; các bước sẽ dùng thư mục con trong đó'); }
     catch (e) { if (!e || e.name !== 'AbortError') toast('Không mở được thư mục: hãy chọn một thư mục con, không chọn thẳng ổ đĩa hay Desktop.'); }
   }
   $('pick').addEventListener('click', pick); $('pick2').addEventListener('click', pick);
@@ -364,11 +364,18 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     async function go(d, pre, depth) {
       for await (const [name, e] of d.entries()) {
         if (/^[.~$]/.test(name)) continue;
-        if (e.kind === 'directory') { if (depth < 4) await go(e, pre + name + '/', depth + 1); }
+        if (e.kind === 'directory') { if (depth < 5) await go(e, pre + name + '/', depth + 1); }
         else if (/\.xlsx?$/i.test(name)) { let t = 0; try { t = (await e.getFile()).lastModified; } catch (err) {} out.push({ path: pre + name, t, h: e }); }
       }
     }
     await go(h, '', 0); return out;
+  }
+  // Đọc cả thư mục gốc; file trong thư mục chung "01-03-05 …" được tính như nằm ở thư mục chính (bước 03 đọc ở đó)
+  async function walkRoot(h) {
+    const list = await walk(h), sub = await L.findSub(h, '03');
+    if (!sub) return list;
+    const pre = sub.name + '/';
+    return list.map((f) => f.path.startsWith(pre) ? Object.assign({}, f, { path: f.path.slice(pre.length) }) : f);
   }
   async function scanShared() {
     let h = await L.getDir();
@@ -376,7 +383,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       if (!h) { h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); await L.saveDir(h); showDir(); }
       else if ((await h.requestPermission({ mode: 'read' })) !== 'granted') return;
       document.querySelectorAll('[data-scanstat]').forEach((el) => { el.textContent = 'Đang xem thư mục “' + h.name + '”...'; });
-      useList(await walk(h), h.name); route();
+      useList(await walkRoot(h), h.name); route();
     } catch (e) { if (!e || e.name !== 'AbortError') toast('Không đọc được thư mục: ' + ((e && (e.message || e.name)) || e)); }
   }
   document.querySelectorAll('[data-scan]').forEach((b) => b.addEventListener('click', scanShared));
@@ -392,22 +399,22 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
   /* ---------- Dữ liệu đầu vào ---------- */
   function renderTree() {
     const m = mm(), li = (ic, f, d, st, kids) => '<li>' + ic + ' <span class="f">' + esc(f) + '</span>' + (d ? ' <span class="d">' + esc(d) + '</span>' : '') + (st ? ' ' + sns(st) : '') + (kids ? '<ul>' + kids + '</ul>' : '') + '</li>';
-    $('tree').innerHTML = '<ul>' +
-      '<li class="top">📂 <span class="f">Dữ liệu sàn</span> <span class="d">thư mục chung</span><ul>' +
-      li('📄', 'Bảng kê hóa đơn, Bán hàng, Chi tiết doanh thu', 'xuất từ MISA', ['03', '05', '06']) +
-      li('📄', 'Tổng hợp đơn, DOANH THU CHI TIẾT ĐƠN SÀN, Tong_hop_don_hang_TIKTOK', '', ['03', '04', '05']) +
-      li('📄', 'Báo cáo Shopee tổng hợp kèm TikTok', 'kết quả bước 02', ['03', '04', '05', '06']) +
-      li('📄', 'Bồi thường có giá, Chi_tiet_don_hang_theo_kenh', '', ['04', '05']) +
-      li('📁', 'Tiền về ví shopee', '', ['01', '05'], li('📁', 'Tháng ' + m, 'my_balance_transaction_report từng shop')) +
-      li('📁', 'doanh thu và phí shopee', '', ['01', '04', '05'], li('📁', 'Tháng ' + m, 'file Income từng shop')) +
-      li('📁', 'doanh thu và phí tiktok', '', ['01', '05'], li('📁', 'Tháng ' + m, 'file income TikTok từng shop')) +
-      li('📁', 'Báo cáo đơn sàn', 'BaoCao_Shopee_YYYY-MM, file đơn TikTok', ['02', '04']) +
-      li('📁', 'KET_QUA', 'bước 01 và 03 tự ghi kết quả vào đây', ['01', '03']) +
-      li('📁', 'Lưu trữ', 'file MISA các tháng cũ') + '</ul></li>' +
-      '<li class="top">📂 <span class="f">Kế toán</span> <span class="d">thư mục riêng</span><ul>' +
-      li('📁', 'Báo cáo doanh thu', 'SR, VP, TRADE, SAN, báo cáo tháng trước', ['07']) +
-      li('📁', 'Giá nhập', 'giá nhập tháng trước, sổ chi tiết mua hàng, bán hàng', ['08']) +
-      li('📁', 'Ngân hàng', 'sao kê, sổ tiền gửi AMIS', ['09']) + '</ul></li></ul>';
+    const T = 'THÁNG ' + m + '-' + L.dataMonth().y;
+    $('tree').innerHTML = '<ul><li class="top">📂 <span class="f">DỮ LIỆU LAMI</span> <span class="d">thư mục gốc, kết nối ở Cài đặt</span><ul>' +
+      li('📂', '01-03-05 Dữ liệu sàn (thư mục chung)', '', ['01', '03', '05'],
+        li('📁', 'Tiền về ví shopee', '', ['01', '05'], li('📁', T, 'my_balance_transaction_report từng shop') + li('📁', 'BS ' + T, 'bổ sung giữa tháng, máy bỏ qua')) +
+        li('📁', 'doanh thu và phí shopee', '', ['01', '05'], li('📁', T, 'file Income từng shop')) +
+        li('📁', 'doanh thu và phí tiktok', '', ['01', '05'], li('📁', T, 'file income TikTok từng shop')) +
+        li('📁', 'Báo cáo đơn sàn', 'SHOPEE, TIKTOK', ['02']) +
+        li('📄', 'Bảng kê, Bán hàng, Chi tiết doanh thu, Tổng hợp đơn, DOANH THU CHI TIẾT ĐƠN SÀN, Báo cáo Shopee tổng hợp, Tong_hop_don_hang_TIKTOK', 'để ngay đây', ['03']) +
+        li('📁', 'KET_QUA', 'bước 01 và 03 tự ghi kết quả vào đây', ['01', '03'])) +
+      li('📂', '04 Đối chiếu Shopee eShop', 'Tổng hợp đơn đã cập nhật, Bảng kê, Chi tiết đơn theo kênh, BaoCao_Shopee_YYYY-MM', ['04'], li('📁', 'Income Shopee', '', null, li('📁', T, 'bản sao file Income'))) +
+      li('📂', '05 Bồi thường có giá', 'Bảng kê cả năm, Bán hàng bồi thường, danh sách cũ', ['05']) +
+      li('📂', '06 Tính thưởng kho', 'Bảng kê, Chi tiết doanh thu, Báo cáo Shopee tổng hợp', ['06']) +
+      li('📂', '07 Báo cáo doanh thu', 'SR, VP, TRADE, SAN, báo cáo tháng trước', ['07']) +
+      li('📂', '08 Giá nhập gần nhất', 'giá nhập tháng trước, sổ mua hàng, sổ bán hàng', ['08']) +
+      li('📂', '09 Đối chiếu ngân hàng', 'sao kê, sổ tiền gửi AMIS', ['09']) +
+      li('📁', 'Lưu trữ', 'file tháng cũ, máy bỏ qua') + '</ul></li></ul>';
   }
   function renderInputs() {
     renderTree();
@@ -429,18 +436,29 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
   }
   $('mk').addEventListener('click', async () => {
     const h = await L.getDir();
-    if (!h) { toast('Hãy kết nối thư mục chung ở Trang chủ trước'); return; }
+    if (!h) { toast('Hãy kết nối thư mục gốc ở Cài đặt trước'); return; }
     try {
       if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
-      const sub = async (d, name, isMonth) => {
-        for await (const [n, e] of d.entries()) if (e.kind === 'directory' && (isMonth ? +((/\d+/.exec(n) || [])[0]) === mm() : cmp(n) === cmp(name))) return [e, false];
+      const dm = L.dataMonth(), T = 'THÁNG ' + dm.m + '-' + dm.y;
+      const isT = (n) => { if (/^(bs|bo ?sung)/.test(plain(n))) return false; const ns = (n.match(/\d+/g) || []).map(Number); return ns[0] === dm.m && (!ns.some((x) => x > 1999) || ns.includes(dm.y)); };
+      const sub = async (d, name, test) => {
+        for await (const [n, e] of d.entries()) if (e.kind === 'directory' && (test ? test(n) : cmp(n) === cmp(name))) return [e, false];
         return [await d.getDirectoryHandle(name, { create: true }), true];
       };
       let made = 0;
-      for (const top of ['Tiền về ví shopee', 'doanh thu và phí shopee', 'doanh thu và phí tiktok']) { const [d, a] = await sub(h, top); const [, b] = await sub(d, 'Tháng ' + mm(), true); made += a + b; }
-      for (const top of ['Báo cáo đơn sàn', 'Lưu trữ']) { const [, a] = await sub(h, top); made += a; }
+      const hasStep = async (c) => !!(await L.findSub(h, c));
+      if (!(await hasStep('04')) && !(await hasStep('06'))) {
+        for (const n of ['04 Đối chiếu Shopee eShop', '05 Bồi thường có giá', '06 Tính thưởng kho', '07 Báo cáo doanh thu', '08 Giá nhập gần nhất', '09 Đối chiếu ngân hàng']) { const [, a] = await sub(h, n); made += a; }
+      }
+      let san = await L.findSub(h, '05a');
+      if (!san) { san = await h.getDirectoryHandle('01-03-05 Dữ liệu sàn (thư mục chung)', { create: true }); made++; }
+      for (const top of ['Tiền về ví shopee', 'doanh thu và phí shopee', 'doanh thu và phí tiktok']) { const [d, a] = await sub(san, top); const [, b] = await sub(d, T, isT); made += a + b; }
+      for (const top of ['Báo cáo đơn sàn', 'KET_QUA']) { const [, a] = await sub(san, top); made += a; }
+      const s04 = await L.findSub(h, '04');
+      if (s04) { const [d, a] = await sub(s04, 'Income Shopee'); const [, b] = await sub(d, T, isT); made += a + b; }
+      { const [, a] = await sub(h, 'Lưu trữ'); made += a; }
       toast(made ? 'Đã tạo ' + made + ' thư mục trong “' + h.name + '”' : 'Các thư mục đã có đủ');
-      useList(await walk(h), h.name); renderInputs();
+      useList(await walkRoot(h), h.name); renderInputs();
     } catch (e) { toast('Không tạo được thư mục: ' + ((e && (e.message || e.name)) || e)); }
   });
 

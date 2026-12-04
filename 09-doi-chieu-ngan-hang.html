@@ -2184,7 +2184,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('pick').addEventListener('click', async () => {
       try {
         const h = await window.showDirectoryPicker({ id: 'doi-chieu-ngan-hang', mode: 'readwrite' });
-        try { await kv('dir', h); } catch (e) {}
+        try { await kv('dir', h); } catch (e) {} try { if (window.LAMI) await LAMI.setStepDir('09', h); } catch (e) {}
         await useDir(h);
       } catch (e) {
         if (e && e.name === 'AbortError') return;
@@ -2192,11 +2192,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         fstat('Trình duyệt không cho mở thư mục ở đây. Hãy dùng nút <b>Chọn thư mục (cách khác)</b>, hoặc mở file index.html / link GitHub Pages bằng Chrome hoặc Edge.');
       }
     });
-    kv('dir').then((h) => {
+    (window.LAMI ? kv('dir').then(async (o) => { let m = await LAMI.getKV('dir:09'); if (!m && o) { await LAMI.setStepDir('09', o); m = o; } return m || LAMI.getDir(); }) : kv('dir')).then((h) => {
       if (!h) return;
       $('again').hidden = false; $('again').textContent = `Dùng lại thư mục "${h.name}"`;
       $('again').addEventListener('click', async () => {
-        try { if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return; await useDir(h); }
+        try { if (window.LAMI) { const r = await LAMI.openStepDir('09'); if (!r) return; h = r.h; } else if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return; await useDir(h); }
         catch (e) { $('again').hidden = true; fstat('Không mở lại được thư mục lần trước, bạn bấm <b>Kết nối thư mục</b> để chọn lại nhé.'); }
       });
     }).catch(() => {});

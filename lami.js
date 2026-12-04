@@ -368,6 +368,34 @@
 
   /* ---------- nguồn tháng sau ---------- */
   function getKV(k) { try { return kv(k).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } }
+  /* ---------- thư mục từng bước: thư mục gốc (Cài đặt) chứa các thư mục con đánh số "01-03-05 ...", "04 ...", "05 ..." ---------- */
+  function stepNums(name) { var m = /^\s*(\d{1,2}(?:\s*[-,]\s*\d{1,2})*)(?!\d)/.exec(String(name || '')); return m ? m[1].split(/\s*[-,]\s*/).map(Number) : []; }
+  async function findSub(root, code) {
+    var n = parseInt(code, 10), part = String(code).replace(/^\d+/, ''), best = null, score = -1;
+    try {
+      for await (var en of root.entries()) {
+        var name = en[0], e = en[1]; if (e.kind !== 'directory') continue;
+        var ns = stepNums(name); if (ns.indexOf(n) < 0) continue;
+        var sc = part === 'a' ? (ns.length > 1 ? 2 : 1) : (ns.length === 1 ? 2 : 1);
+        if (sc > score) { score = sc; best = e; }
+      }
+    } catch (e) {}
+    return best;
+  }
+  async function perm(h, mode) {
+    try { if ((await h.queryPermission({ mode: mode || 'readwrite' })) === 'granted') return true; return (await h.requestPermission({ mode: mode || 'readwrite' })) === 'granted'; } catch (e) { return false; }
+  }
+  /* Trả về { h, how: 'own'|'sub'|'root', root } — own: thư mục riêng đã chọn ở bước đó; sub: thư mục con đánh số trong thư mục gốc */
+  async function openStepDir(code, mode) {
+    var own = await getKV('dir:' + code);
+    if (own && await perm(own, mode)) return { h: own, how: 'own' };
+    var root = await getDir(); if (!root || !(await perm(root, mode))) return null;
+    var sub = await findSub(root, code);
+    return { h: sub || root, how: sub ? 'sub' : 'root', root: root };
+  }
+  async function stepDirName(code) { var own = await getKV('dir:' + code); if (own) return own.name; var root = await getDir(); return root ? root.name : null; }
+  function setStepDir(code, h) { return kv('dir:' + code, h).catch(function () {}); }
+  function forgetStepDir(code) { return kv('dir:' + code, undefined, true).catch(function () {}); }
   function setCarry(id, o) { return kv('carry:' + id, { name: o.name, blob: o.blob, t: o.t || Date.now(), set: Date.now() }); }
   function clearCarry(id) { return kv('carry:' + id, undefined, true); }
   var dd = function (t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
@@ -424,7 +452,7 @@
   var cs = document.currentScript;
   window.LAMI = { embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,
     settings: settings, setSetting: setSetting, workMonth: workMonth, dataMonth: dataMonth, doneMap: doneMap, setDone: setDone, overrides: overrides, setOverride: setOverride,
-    fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, setKV: function (k, v) { return kv(k, v); }, delKV: function (k) { return kv(k, undefined, true); }, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
+    fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, openStepDir: openStepDir, stepDirName: stepDirName, setStepDir: setStepDir, forgetStepDir: forgetStepDir, findSub: findSub, stepNums: stepNums, setKV: function (k, v) { return kv(k, v); }, delKV: function (k) { return kv(k, undefined, true); }, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
   applyTheme();
   if (cs && cs.dataset && cs.dataset.step) { inTool = true; curStep = cs.dataset.step; curPart = cs.dataset.part || '';
     if (embedded) { strip_(curStep); return; } side(cs.dataset.step); strip_(cs.dataset.step); }
