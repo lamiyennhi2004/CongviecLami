@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Công việc LAMI ở NVU</title>
-<link rel="icon" href="assets/logo-96.png">
+<link rel="icon" href="logo-96.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
@@ -181,14 +181,14 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
-<script src="assets/lami.js"></script>
+<script src="lami.js"></script>
 <main>
   <!-- ===== TRANG CHỦ ===== -->
   <section class="view" id="v-trang-chu" aria-labelledby="t1">
     <div class="hero">
       <svg class="spark" width="22" height="22" viewBox="0 0 24 24" style="left:30%;top:16px" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
       <svg class="spark" width="14" height="14" viewBox="0 0 24 24" style="right:24%;bottom:22px" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
-      <img src="assets/logo.png" alt="Logo Công việc LAMI ở NVU">
+      <img src="logo.png" alt="Logo Công việc LAMI ở NVU">
       <div class="tx">
         <div class="hi" id="hi">Chào LAMI!</div>
         <h1 id="t1">Công việc LAMI ở NVU</h1>
@@ -290,7 +290,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
   const monthText = () => { const [y, m] = L.workMonth().split('-'); return 'tháng ' + (+m) + '/' + y; };
   const when = (t) => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const day = (t) => { const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
-  const sn = (n) => { const g = stg(n); return '<a class="sn" style="background:' + g.c + ';color:' + g.d + '" href="tools/' + L.byN[n].file + '" title="' + esc(L.byN[n].title) + '">' + n + '</a>'; };
+  const sn = (n) => { const g = stg(n); return '<a class="sn" style="background:' + g.c + ';color:' + g.d + '" href="' + L.byN[n].file + '" title="' + esc(L.byN[n].title) + '">' + n + '</a>'; };
   const sns = (a) => '<span class="sx">' + a.map(sn).join('') + '</span>';
   let toastT = 0;
   const toast = (t) => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 2400); };
@@ -311,7 +311,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     $('mcount').textContent = c + '/' + L.STEPS.length; $('mlabel').textContent = monthText();
     $('ringC').style.strokeDashoffset = 351.9 * (1 - c / L.STEPS.length);
     const nx = L.STEPS.find((s) => !done[s.n]);
-    $('next').href = nx ? 'tools/' + nx.file : '#ket-qua';
+    $('next').href = nx ? nx.file : '#ket-qua';
     $('next').innerHTML = nx ? '<span class="em" style="background:' + stg(nx.n).c + '">' + nx.ic + '</span><div><small>Bước tiếp theo · ' + nx.n + '</small><b>' + esc(nx.title) + '</b></div>'
       : '<span class="em" style="background:#ddf4e8">🎉</span><div><small>Xong cả ' + L.STEPS.length + ' bước</small><b>Hết việc ' + monthText() + '!</b></div>';
     const lr = L.log()[0];
@@ -320,10 +320,10 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       L.STEPS.filter((s) => s.stage === g.id).map((s) => {
         const lo = lastOf(s.n);
         return '<article class="step' + (done[s.n] ? ' done' : '') + '"><span class="no"><span>' + s.ic + '</span><i>' + s.n + '</i></span>' +
-          '<a class="tt" href="tools/' + s.file + '">' + esc(s.title) + '</a>' +
+          '<a class="tt" href="' + s.file + '">' + esc(s.title) + '</a>' +
           '<label class="tick" title="Đã làm"><input type="checkbox" data-n="' + s.n + '"' + (done[s.n] ? ' checked' : '') + ' aria-label="Đã làm bước ' + s.n + '"><span>✓</span></label>' +
           '<span class="sb">' + esc(s.sub) + '</span>' +
-          ((s.needs.length || s.shared || lo || s.parts) ? '<div class="more">' + (s.parts ? s.parts.map((pt) => '<a class="tag" href="tools/' + s.file + '#' + (pt.id === 'b' ? 'boi-thuong' : 'tien-rut') + '">' + pt.ic + ' ' + esc(pt.title) + '</a>').join('') : '') + (s.needs.length ? '<span class="tag">Cần trước</span>' + s.needs.map(sn).join('') : '') +
+          ((s.needs.length || s.shared || lo || s.parts) ? '<div class="more">' + (s.parts ? s.parts.map((pt) => '<a class="tag" href="' + s.file + '#' + (pt.id === 'b' ? 'boi-thuong' : 'tien-rut') + '">' + pt.ic + ' ' + esc(pt.title) + '</a>').join('') : '') + (s.needs.length ? '<span class="tag">Cần trước</span>' + s.needs.map(sn).join('') : '') +
             (s.shared ? '<span class="tag sh">📂 Thư mục chung</span>' : '') + (lo ? '<a class="tag rs" href="#ket-qua" title="' + esc(lo.name) + '">📤 ' + when(lo.t) + '</a>' : '') + '</div>' : '') +
           '</article>';
       }).join('') + '</section>').join('');
@@ -475,7 +475,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
         if (lgHit) return '<li><div class="ln"><span class="ok">✓</span><span class="nm">' + esc(lgHit.name) + '<small>Đã lưu hoặc tải lúc ' + when(lgHit.t) + '</small></span></div>' + carryRow(r) + '</li>';
         return '<li><div class="ln"><span class="no2">○</span><span class="nm">' + esc(show) + '<small>' + (scanRes ? 'Chưa thấy trong thư mục “' + esc(scanLabel) + '”' : 'Chưa có') + '</small></span></div>' + carryRow(r) + '</li>';
       }).join('');
-      return '<article class="card rc"><span class="no" style="background:' + g.c + '">' + s.ic + '</span><h3><a href="tools/' + s.file + '">' + esc(s.title) + '</a> ' + sn(s.n) + '</h3>' +
+      return '<article class="card rc"><span class="no" style="background:' + g.c + '">' + s.ic + '</span><h3><a href="' + s.file + '">' + esc(s.title) + '</a> ' + sn(s.n) + '</h3>' +
         '<ul>' + (rows || '<li><span class="no2">○</span><span class="nm">Bước này không tạo file</span></li>') + '</ul></article>';
     }).join('');
     $('histList').innerHTML = lg.length ? lg.slice(0, 80).map((x) => '<li>' + sn(x.n) + ' <b>' + esc(x.name) + '</b> <span class="none">· ' + when(x.t) + '</span></li>').join('') : '<li class="none">Chưa có lần lưu hoặc tải nào được ghi lại.</li>';
@@ -525,7 +525,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       const hay = plain([s.n, s.title, s.inputs.map((x) => x.join(' ')).join(' '), s.outputs.map((r) => r.ex + ' ' + r.to).join(' ')].join(' '));
       if (q && !hay.includes(q)) return '';
       const g = stg(s.n);
-      return '<article class="card ds"><header><span class="em" style="background:' + g.c + '">' + s.ic + '</span>' + sn(s.n) + '<h3>' + esc(s.title) + '</h3><a href="tools/' + s.file + '">Mở công cụ ›</a></header>' +
+      return '<article class="card ds"><header><span class="em" style="background:' + g.c + '">' + s.ic + '</span>' + sn(s.n) + '<h3>' + esc(s.title) + '</h3><a href="' + s.file + '">Mở công cụ ›</a></header>' +
         (s.note ? '<p class="none" style="margin-bottom:8px">' + esc(s.note) + '</p>' : '') +
         '<div class="cols"><div><h4>File đầu vào</h4><ul class="in">' + s.inputs.map((x) => '<li><span class="code">' + esc(x[0]) + '</span><small>' + esc(x[1]) + '</small></li>').join('') + '</ul></div>' +
         '<div><h4>File kết quả' + (s.usedBy.length ? ' · dùng cho bước ' + s.usedBy.join(', ') : '') + '</h4>' + (s.outputs.length ? s.outputs.map(outRow).join('') : '<p class="none">Không có.</p>') + '</div></div></article>';

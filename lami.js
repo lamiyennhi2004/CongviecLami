@@ -287,7 +287,7 @@
     '.shade{display:none;position:fixed;inset:0;background:rgba(40,12,20,.35);z-index:2147482999}' +
     '@media (max-width:899px){.side{transform:translateX(-105%);box-shadow:0 0 30px rgba(0,0,0,.25)}.open .side{transform:none}.fab{display:block}.open .shade{display:block}.open .fab{left:auto;right:14px}}' +
     '@media (prefers-reduced-motion:reduce){.side,a.it{transition:none}}';
-  var host = null, base = '', page = '';
+  var host = null, base = '', page = '', inTool = false;
   function side(active) {
     page = active;
     if (!host) {
@@ -310,19 +310,19 @@
     };
     var nd = STEPS.filter(function (x) { return done[x.n]; }).length, wmn = workMonth().split('-');
     var h = '<style>' + CSS + '</style><div class="wrap"><div class="shade"></div><aside class="side" aria-label="Menu LAMI">' +
-      '<a class="brand" href="' + home + '#trang-chu"><img src="' + base + 'assets/logo-96.png" alt=""><span><b>LAMI</b><small>Công việc ở NVU</small></span></a>' +
+      '<a class="brand" href="' + home + '#trang-chu"><img src="logo-96.png" alt=""><span><b>LAMI</b><small>Công việc ở NVU</small></span></a>' +
       '<div class="pg" title="Tiến độ tháng làm việc">T' + (+wmn[1]) + ' <i><b style="width:' + (nd * 100 / STEPS.length) + '%"></b></i> ' + nd + '/' + STEPS.length + '</div><nav>' +
-      item('trang-chu', (base ? home : '') + '#trang-chu', '🏠', 'Trang chủ') +
-      item('du-lieu-dau-vao', (base ? home : '') + '#du-lieu-dau-vao', '📥', 'Dữ liệu đầu vào') +
-      item('ket-qua', (base ? home : '') + '#ket-qua', '📤', 'Kết quả') +
-      item('ten-du-lieu', (base ? home : '') + '#ten-du-lieu', '📁', 'Tên dữ liệu');
+      item('trang-chu', (inTool ? home : '') + '#trang-chu', '🏠', 'Trang chủ') +
+      item('du-lieu-dau-vao', (inTool ? home : '') + '#du-lieu-dau-vao', '📥', 'Dữ liệu đầu vào') +
+      item('ket-qua', (inTool ? home : '') + '#ket-qua', '📤', 'Kết quả') +
+      item('ten-du-lieu', (inTool ? home : '') + '#ten-du-lieu', '📁', 'Tên dữ liệu');
     STAGES.forEach(function (g, gi) {
       h += '<div class="g"><span style="background:' + g.d + '"></span>' + esc(g.name) + '</div>';
       STEPS.filter(function (s) { return s.stage === g.id; }).forEach(function (s) {
-        h += item(s.n, (base ? '' : 'tools/') + s.file, s.ic, s.title, s.n, done[s.n], g);
+        h += item(s.n, s.file, s.ic, s.title, s.n, done[s.n], g);
       });
     });
-    h += '</nav><div class="foot">' + item('cai-dat', (base ? home : '') + '#cai-dat', '⚙️', 'Cài đặt') + '</div></aside>' +
+    h += '</nav><div class="foot">' + item('cai-dat', (inTool ? home : '') + '#cai-dat', '⚙️', 'Cài đặt') + '</div></aside>' +
       '<button class="fab" type="button" aria-expanded="false">☰ Menu</button></div>';
     host.shadowRoot.innerHTML = h;
     var w = host.shadowRoot.querySelector('.wrap'), fab = host.shadowRoot.querySelector('.fab');
@@ -422,6 +422,6 @@
     settings: settings, setSetting: setSetting, workMonth: workMonth, dataMonth: dataMonth, doneMap: doneMap, setDone: setDone, overrides: overrides, setOverride: setOverride,
     fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
   applyTheme();
-  if (cs && cs.dataset && cs.dataset.step) { base = '../'; curStep = cs.dataset.step; curPart = cs.dataset.part || '';
+  if (cs && cs.dataset && cs.dataset.step) { inTool = true; curStep = cs.dataset.step; curPart = cs.dataset.part || '';
     if (embedded) { strip_(curStep); return; } side(cs.dataset.step); strip_(cs.dataset.step); }
 })();
