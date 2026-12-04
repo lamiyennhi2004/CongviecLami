@@ -276,7 +276,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 
   const truthy = (v) => !(v === null || v === undefined || v === '' || v === 0 || v === false || (typeof v === 'number' && isNaN(v)));
   const firstNum = (s) => { const m = /\d+/.exec(s); return m ? parseInt(m[0], 10) : null; };
-  const thangFromFolder = (folder, year) => { const n = firstNum(folder); return n !== null ? `Tháng ${n}/${year}` : folder; };
+  const thangFromFolder = (folder, year) => { const n = firstNum(folder), y = /(?:^|\D)(20\d{2})(?:\D|$)/.exec(folder); return n !== null ? `Tháng ${n}/${y ? y[1] : year}` : folder; };
   const base = (n) => n.replace(/^.*[\\/]/, '');
   const shopShopee = (f) => { const b = base(f); const m = /\d{8}_\d{8}_(.+)\.xlsx$/.exec(b); return m ? m[1] : b; };
   const shopTiktok = (f) => { const b = base(f); const m = /\(UTC[+-]\d+\)_(.+)\.xlsx$/.exec(b); return m ? m[1] : b; };
@@ -651,10 +651,12 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
       }
       if (!best) continue;
       const pre = best.prefix + '/', d = best.depth;
-      const subs = new Set(), files = [];
+      const subs = new Set(), files = [], skipped = new Set();
+      const isExtra = (n) => /(^|[^a-z])(bs|bo ?sung)([^a-z]|$)/.test(String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase());
       for (const it of items) {
         const p = it.parts.join('/');
         if (!p.startsWith(pre)) continue;
+        if (it.parts.length > d + 1 && isExtra(it.parts[d + 1])) { skipped.add(it.parts[d + 1]); continue; }   // thư mục bổ sung (BS T11, BỔ SUNG...): bỏ qua
         if (it.dir && it.parts.length === d + 2) subs.add(it.parts[d + 1]);
         if (!it.dir && it.parts.length === d + 3) {
           subs.add(it.parts[d + 1]);
@@ -662,7 +664,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         }
       }
       const parentPath = best.prefix.split('/').slice(0, -1).join('/');
-      found[k] = { label: best.prefix, subs: [...subs], files, out: dirOf ? (dirOf(parentPath) || dirOf(best.prefix)) : null,
+      found[k] = { label: best.prefix, subs: [...subs], files, skipped: [...skipped], out: dirOf ? (dirOf(parentPath) || dirOf(best.prefix)) : null,
         outPath: (parentPath || best.prefix) + '/ket_qua' };
     }
     for (const k of KEYS) {
@@ -670,7 +672,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
       if (!f) { el.className = 'src'; el.textContent = `Chưa thấy thư mục "${ST[k].folder}"`; continue; }
       const months = GopSan.sortSubs(f.subs.filter((s) => f.files.some((x) => x.sub === s)));
       el.className = 'src' + (f.files.length ? ' ok' : '');
-      el.innerHTML = `<b>${esc(f.label)}</b><br>${f.files.length} file Excel trong ${months.length} thư mục` + (months.length ? `: ${esc(months.join(', '))}` : '');
+      el.innerHTML = `<b>${esc(f.label)}</b><br>${f.files.length} file Excel trong ${months.length} thư mục` + (months.length ? `: ${esc(months.join(', '))}` : '') + (f.skipped.length ? `<br><small>Bỏ qua thư mục bổ sung: ${esc(f.skipped.join(', '))}</small>` : '');
     }
     refresh();
     return KEYS.filter((k) => found[k] && found[k].files.length).length;
