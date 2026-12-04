@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/logo-96.png">
+<title>Gộp báo cáo Shopee & TikTok Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<style>
+  :root {
+    --bg: #eef1f7; --surface: #ffffff; --ink: #121a2b; --muted: #5d6881; --line: #dfe4ee;
+    --shopee: #ee4d2d; --shopee-soft: #fff0ec;
+    --tiktok: #0f1220; --tiktok-accent: #fe2c55; --tiktok-cyan: #19d3cf; --tiktok-soft: #eef0f6;
+    --ok: #12805c; --warn: #b4540a; --err: #c0262d;
+    --shadow: 0 1px 2px rgba(18,26,43,.06), 0 8px 24px -12px rgba(18,26,43,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d111c; --surface: #161c2c; --ink: #eef1f8; --muted: #9aa5bf; --line: #27304a;
+      --shopee: #ff6a4d; --shopee-soft: #2a1a18;
+      --tiktok: #eef1f8; --tiktok-soft: #1d2438;
+      --ok: #3ecf9b; --warn: #f0a85a; --err: #ff8a8f;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -14px rgba(0,0,0,.6);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Be Vietnam Pro", "Segoe UI", system-ui, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+
+  header.top { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .mark { position: relative; width: 46px; height: 46px; flex: none; }
+  .mark i { position: absolute; width: 30px; height: 30px; border-radius: 9px; }
+  .mark i:nth-child(1) { left: 0; top: 0; background: var(--shopee); }
+  .mark i:nth-child(2) { right: 0; bottom: 0; background: var(--tiktok); border: 2px solid var(--bg); box-shadow: -3px -3px 0 var(--tiktok-cyan), 3px 3px 0 var(--tiktok-accent); }
+  h1 { font-size: clamp(22px, 4vw, 30px); line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+  header.top p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .drop { position: relative; background: var(--surface); border-radius: 16px; padding: 30px 22px; text-align: center; cursor: pointer; box-shadow: var(--shadow);
+    border: 2px dashed var(--line); transition: border-color .15s, background .15s, transform .15s; display: block; }
+  .drop:hover, .drop:focus-within, .drop.over { border-color: var(--shopee); background: var(--shopee-soft); }
+  .drop:focus-within { outline: 2px solid var(--shopee); outline-offset: 2px; }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .drop svg { width: 34px; height: 34px; color: var(--shopee); margin-bottom: 8px; }
+  .drop strong { display: block; font-size: 16px; font-weight: 700; }
+  .drop span { color: var(--muted); font-size: 13.5px; }
+  .hint { margin: 12px 2px 0; color: var(--muted); font-size: 13px; }
+  .hint b { color: var(--ink); font-weight: 600; }
+
+  .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+  .lane { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; min-height: 150px; }
+  .lane-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .lane.shopee .lane-head { background: var(--shopee-soft); }
+  .lane.tiktok .lane-head { background: var(--tiktok-soft); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .shopee .dot { background: var(--shopee); }
+  .tiktok .dot { background: var(--tiktok-accent); box-shadow: -3px 0 0 var(--tiktok-cyan); margin-left: 3px; }
+  .lane-head h2 { margin: 0; font-size: 15px; font-weight: 700; flex: 1; }
+  .badge { font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+  .items { list-style: none; margin: 0; padding: 6px 8px; overflow: auto; max-height: 300px; flex: 1; }
+  .items li { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 10px; }
+  .items li:hover { background: var(--bg); }
+  .items .name { flex: 1; min-width: 0; }
+  .items .name b { display: block; font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .items .name small { color: var(--muted); font-size: 12px; }
+  .month { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 8px; flex: none; }
+  .shopee .month { background: var(--shopee-soft); color: var(--shopee); }
+  .tiktok .month { background: var(--tiktok-soft); color: var(--ink); }
+  .x { border: 0; background: transparent; color: var(--muted); cursor: pointer; width: 26px; height: 26px; border-radius: 8px; font-size: 18px; line-height: 1; flex: none; }
+  .x:hover { background: var(--line); color: var(--err); }
+  .x:focus-visible { outline: 2px solid var(--shopee); }
+  .empty { color: var(--muted); font-size: 13.5px; padding: 26px 16px; text-align: center; margin: auto; }
+  .unknown { grid-column: 1 / -1; background: var(--surface); border-radius: 12px; border: 1px dashed var(--warn); padding: 10px 14px; font-size: 13px; color: var(--warn); display: none; }
+  .unknown ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+
+  .actions { display: flex; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+  .actions .sum { flex: 1; color: var(--muted); font-size: 14px; min-width: 160px; }
+  .actions .sum b { color: var(--ink); }
+  button.btn { font: inherit; font-weight: 600; border-radius: 12px; padding: 11px 20px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); transition: transform .1s, box-shadow .15s; }
+  button.btn:hover:not(:disabled) { border-color: var(--muted); }
+  button.btn:focus-visible { outline: 2px solid var(--shopee); outline-offset: 2px; }
+  button.btn.primary { background: linear-gradient(135deg, var(--shopee), #ff7a4f); border: 0; color: #fff; padding: 12px 26px; box-shadow: 0 8px 18px -8px var(--shopee); }
+  button.btn.primary:hover:not(:disabled) { transform: translateY(-1px); }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+  #result { display: none; margin-top: 22px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .tile { background: var(--surface); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); border-top: 4px solid var(--line); }
+  .tile.s { border-top-color: var(--shopee); } .tile.t { border-top-color: var(--tiktok-accent); } .tile.r { border-top-color: var(--tiktok-cyan); }
+  .tile small { color: var(--muted); font-size: 13px; display: block; }
+  .tile strong { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tile em { font-style: normal; color: var(--muted); font-size: 13px; margin-left: 4px; }
+  .done { margin: 0 0 12px; font-weight: 700; color: var(--ok); }
+  details { margin-top: 14px; background: var(--surface); border-radius: 12px; border: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+  #log { margin: 0; padding: 0 14px 12px; font-family: Consolas, "SFMono-Regular", monospace; font-size: 12.5px; white-space: pre-wrap; max-height: 240px; overflow: auto; }
+  #log .warn { color: var(--warn); } #log .err { color: var(--err); } #log .ok { color: var(--ok); font-weight: 600; }
+
+  @media (max-width: 720px) {
+    .pick, .lanes, .tiles { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<script src="../assets/lami.js" data-step="02"></script>
+<main>
+  <header class="top">
+    <div class="mark" aria-hidden="true"><i></i><i></i></div>
+    <div>
+      <h1>Gộp báo cáo Shopee &amp; TikTok Shop</h1>
+      <p>Chọn file hoặc cả thư mục, nhận về một file Excel tổng hợp.</p>
+    </div>
+  </header>
+
+  <section class="pick">
+    <label class="drop" id="dropFiles">
+      <input id="inFiles" type="file" accept=".xlsx" multiple aria-label="Chọn file Excel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+      <strong>Chọn file Excel</strong>
+      <span>Bấm để chọn nhiều file .xlsx cùng lúc</span>
+    </label>
+    <label class="drop" id="dropDir">
+      <input id="inDir" type="file" webkitdirectory directory multiple aria-label="Chọn thư mục">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <strong>Chọn cả thư mục</strong>
+      <span>Lấy mọi file .xlsx trong thư mục, kể cả thư mục con</span>
+    </label>
+  </section>
+  <p class="hint">Bạn cũng có thể <b>kéo thả</b> file hoặc thư mục vào bất kỳ đâu trên trang. Tên file có “shopee” sẽ vào cột Shopee, có “tiktok” sẽ vào cột TikTok.</p>
+
+  <section class="lanes" aria-live="polite">
+    <div class="lane shopee">
+      <div class="lane-head"><span class="dot"></span><h2>Shopee</h2><span class="badge" id="cS">0 file</span></div>
+      <ul class="items" id="lS"></ul>
+    </div>
+    <div class="lane tiktok">
+      <div class="lane-head"><span class="dot"></span><h2>TikTok Shop</h2><span class="badge" id="cT">0 file</span></div>
+      <ul class="items" id="lT"></ul>
+    </div>
+    <div class="unknown" id="unk"></div>
+  </section>
+
+  <div class="actions">
+    <div class="sum" id="sum">Chưa có file nào.</div>
+    <button class="btn" id="clear" disabled>Xóa danh sách</button>
+    <button class="btn primary" id="run" disabled>Gộp và tải Excel</button>
+  </div>
+
+  <section id="result">
+    <p class="done" id="done"></p>
+    <div class="tiles" id="tiles"></div>
+    <details id="logbox"><summary>Nhật ký xử lý</summary><pre id="log"></pre></details>
+  </section>
+</main>
+
+<script>
+const files = []; // {file, kind, thang, shop, loai}
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+
+function log(msg, cls) {
+  const s = document.createElement('span');
+  if (cls) s.className = cls;
+  s.textContent = msg + '\n';
+  logEl.appendChild(s);
+}
+
+/* ---------- Nhận diện file theo tên ---------- */
+function detect(name) {
+  const lower = name.toLowerCase();
+  if (lower.includes('shopee')) {
+    const base = name.replace(/\.xlsx$/i, '');
+    return { kind: 'shopee', thang: base.slice(-2), shop: '', loai: 'orders' };
+  }
+  if (lower.includes('tiktok')) {
+    const m = name.match(/T(\d{1,2})[_\-]?TIKTOK/i);
+    const thang = m ? 'Tháng ' + parseInt(m[1], 10) : 'Không rõ tháng';
+    const s = name.match(/TIKTOK[_\-]+(.+?)\.xlsx$/i);
+    const shop = s ? s[1].replace(/^[_\- ]+|[_\- ]+$/g, '') : 'Không rõ shop';
+    const isReturn = /tr[aả].?h[aà]ng|ho[aà]n.?ti[eề]n|refund|return/i.test(name);
+    return { kind: 'tiktok', thang, shop, loai: isReturn ? 'returns' : 'orders' };
+  }
+  return { kind: 'none', thang: '', shop: '', loai: '' };
+}
+
+/* ---------- Đọc Excel ---------- */
+function norm(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'object' && !(v instanceof Date)) {
+    if ('result' in v) return norm(v.result);
+    if (v.richText) return v.richText.map(t => t.text).join('');
+    if ('text' in v) return typeof v.text === 'object' ? norm(v.text) : v.text;
+    if ('error' in v) return v.error;
+    return String(v);
+  }
+  return v;
+}
+
+async function readSheet(file, preferredSheet) {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await file.arrayBuffer());
+  let ws = preferredSheet ? wb.getWorksheet(preferredSheet) : null;
+  if (!ws) {
+    if (preferredSheet) log(`  [!] ${file.name}: không có sheet "${preferredSheet}", dùng sheet đầu tiên`, 'warn');
+    ws = wb.worksheets[0];
+  }
+  const rows = [];
+  const cols = ws.columnCount;
+  for (let r = 1; r <= ws.rowCount; r++) {
+    const row = ws.getRow(r), arr = [];
+    for (let c = 1; c <= cols; c++) arr.push(norm(row.getCell(c).value));
+    rows.push(arr);
+  }
+  return rows;
+}
+
+function looksLikeDescription(row) {
+  const texts = row.filter(c => typeof c === 'string');
+  if (!texts.length) return false;
+  const long = texts.filter(c => c.trim().split(/\s+/).length > 3).length;
+  return long >= Math.max(1, Math.floor(texts.length / 2));
+}
+const hasData = r => r && r.some(c => c !== null && c !== '');
+
+/* ---------- Định dạng sheet ---------- */
+function styleSheet(ws, headerColor, fontSize, freezeCols, widths) {
+  const head = ws.getRow(1);
+  head.height = 28;
+  head.eachCell({ includeEmpty: true }, cell => {
+    cell.font = { name: 'Arial', bold: true, color: { argb: 'FFFFFFFF' }, size: fontSize };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: headerColor } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+  });
+  for (let r = 2; r <= ws.rowCount; r++) {
+    ws.getRow(r).eachCell({ includeEmpty: true }, cell => { cell.font = { name: 'Arial', size: fontSize }; });
+  }
+  ws.views = [{ state: 'frozen', xSplit: freezeCols, ySplit: 1 }];
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(1, ws.rowCount), column: ws.columnCount } };
+  widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+}
+
+/* ---------- Gộp ---------- */
+async function merge() {
+  logEl.innerHTML = '';
+  $('result').style.display = 'block';
+  $('done').textContent = 'Đang xử lý...';
+  $('done').style.color = 'var(--muted)';
+  $('tiles').innerHTML = '';
+  $('run').disabled = true;
+  const shopee = { header: null, rows: [] };
+  const ttOrders = { header: null, rows: [] };
+  const ttReturns = { header: null, rows: [] };
+  let errors = 0;
+
+  for (const f of files) {
+    if (f.kind === 'none') { log(`Bỏ qua: ${f.file.name} (không nhận diện được Shopee hay TikTok)`, 'warn'); continue; }
+    try {
+      if (f.kind === 'shopee') {
+        const rows = await readSheet(f.file, 'Shopee_Orders');
+        if (!rows.length) { log(`Bỏ qua: ${f.file.name} (file trống)`, 'warn'); continue; }
+        if (!shopee.header) shopee.header = rows[0];
+        const data = rows.slice(1).filter(hasData);
+        data.forEach(r => shopee.rows.push([String(f.thang), ...r]));
+        log(`Shopee: ${f.file.name} -> Tháng ${f.thang} (${data.length} dòng)`);
+      } else {
+        const rows = await readSheet(f.file, null);
+        if (!rows.length) { log(`Bỏ qua: ${f.file.name} (file trống)`, 'warn'); continue; }
+        const target = f.loai === 'orders' ? ttOrders : ttReturns;
+        if (!target.header) target.header = rows[0];
+        const start = rows.length > 1 && looksLikeDescription(rows[1]) ? 2 : 1;
+        const data = rows.slice(start).filter(hasData);
+        data.forEach(r => target.rows.push([f.thang, 'TikTok ' + f.shop, ...r]));
+        log(`TikTok: ${f.file.name} -> ${f.thang} | TikTok ${f.shop} | ${f.loai === 'orders' ? 'Đơn hàng' : 'Đơn trả hàng'} (${data.length} dòng)`);
+      }
+    } catch (e) {
+      errors++;
+      log(`[LỖI] Không đọc được ${f.file.name}: ${e.message}`, 'err');
+    }
+  }
+
+  const wb = new ExcelJS.Workbook();
+  const hdr = h => h.map(v => v === null ? '' : v);
+  const tw = (first, header) => [...first, ...header].map(h => Math.min(Math.max(12, String(h ?? '').length + 2), 30));
+
+  if (shopee.header) {
+    const ws = wb.addWorksheet('Shopee_Orders');
+    ws.addRow(['Tháng', ...hdr(shopee.header)]);
+    shopee.rows.forEach(r => ws.addRow(r));
+    styleSheet(ws, 'FF2E7D32', 10, 2, [8, ...shopee.header.map(() => 16)]);
+    ws.getColumn(1).numFmt = '@'; // giữ số 0 đứng đầu: "01"
+  }
+  if (ttOrders.header) {
+    const ws = wb.addWorksheet('TikTok - Tất cả đơn hàng');
+    ws.addRow(['Tháng', 'Tên Shop', ...hdr(ttOrders.header)]);
+    ttOrders.rows.forEach(r => ws.addRow(r));
+    styleSheet(ws, 'FF4472C4', 11, 2, tw(['Tháng', 'Tên Shop'], ttOrders.header));
+  }
+  if (ttReturns.header) {
+    const ws = wb.addWorksheet('TikTok - Đơn trả hoàn tiền');
+    ws.addRow(['Tháng', 'Tên Shop', ...hdr(ttReturns.header)]);
+    ttReturns.rows.forEach(r => ws.addRow(r));
+    styleSheet(ws, 'FF4472C4', 11, 2, tw(['Tháng', 'Tên Shop'], ttReturns.header));
+  }
+
+  if (!wb.worksheets.length) {
+    $('done').textContent = 'Không có dữ liệu nào để gộp.';
+    $('done').style.color = 'var(--err)';
+    $('logbox').open = true;
+    $('run').disabled = false;
+    return;
+  }
+
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (window.lamiLuu?lamiLuu('Tong_hop_Shopee_TikTok.xlsx'):'Tong_hop_Shopee_TikTok.xlsx');
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+
+  const tile = (cls, label, n) => `<div class="tile ${cls}"><small>${label}</small><strong>${n.toLocaleString('vi-VN')}</strong><em>dòng</em></div>`;
+  let html = '';
+  if (shopee.header) html += tile('s', 'Shopee_Orders', shopee.rows.length);
+  if (ttOrders.header) html += tile('t', 'TikTok, tất cả đơn hàng', ttOrders.rows.length);
+  if (ttReturns.header) html += tile('r', 'TikTok, đơn trả hoàn tiền', ttReturns.rows.length);
+  $('tiles').innerHTML = html;
+  $('done').textContent = 'Xong. File ' + (window.lamiTen?lamiTen('Tong_hop_Shopee_TikTok.xlsx'):'Tong_hop_Shopee_TikTok.xlsx') + ' đã được tải về.';
+  $('done').style.color = 'var(--ok)';
+  if (errors) { log(`\n${errors} file bị lỗi, xem các dòng [LỖI] ở trên`, 'warn'); $('logbox').open = true; }
+  $('run').disabled = false;
+}
+
+/* ---------- Giao diện ---------- */
+function laneItem(f, i) {
+  const li = document.createElement('li');
+  const name = document.createElement('div'); name.className = 'name';
+  const b = document.createElement('b'); b.textContent = f.file.name; b.title = f.file.name;
+  const sm = document.createElement('small');
+  sm.textContent = f.kind === 'shopee' ? 'Đơn hàng' : `${f.shop} · ${f.loai === 'orders' ? 'Đơn hàng' : 'Đơn trả hàng'}`;
+  name.append(b, sm);
+  const m = document.createElement('span'); m.className = 'month';
+  m.textContent = f.kind === 'shopee' ? 'T' + f.thang : f.thang.replace('Tháng ', 'T');
+  const x = document.createElement('button'); x.className = 'x'; x.type = 'button';
+  x.textContent = '×'; x.setAttribute('aria-label', 'Bỏ ' + f.file.name);
+  x.onclick = () => { files.splice(i, 1); render(); };
+  li.append(name, m, x);
+  return li;
+}
+
+function render() {
+  const lS = $('lS'), lT = $('lT');
+  lS.innerHTML = ''; lT.innerHTML = '';
+  let nS = 0, nT = 0; const unknown = [];
+  files.forEach((f, i) => {
+    if (f.kind === 'shopee') { lS.appendChild(laneItem(f, i)); nS++; }
+    else if (f.kind === 'tiktok') { lT.appendChild(laneItem(f, i)); nT++; }
+    else unknown.push({ f, i });
+  });
+  [[lS, nS], [lT, nT]].forEach(([ul, n]) => {
+    if (!n) { const e = document.createElement('li'); e.className = 'empty'; e.textContent = 'Chưa có file'; ul.appendChild(e); }
+  });
+  $('cS').textContent = nS + ' file'; $('cT').textContent = nT + ' file';
+
+  const unk = $('unk');
+  if (unknown.length) {
+    unk.style.display = 'block';
+    unk.innerHTML = '<b>Không nhận diện được ' + unknown.length + ' file</b> (tên không có “shopee” hoặc “tiktok”), sẽ bị bỏ qua:<ul></ul>';
+    unknown.forEach(({ f }) => { const li = document.createElement('li'); li.textContent = f.file.name; unk.querySelector('ul').appendChild(li); });
+  } else unk.style.display = 'none';
+
+  $('sum').innerHTML = files.length ? `<b>${nS + nT}</b> file sẵn sàng gộp` : 'Chưa có file nào.';
+  $('run').disabled = !(nS + nT);
+  $('clear').disabled = !files.length;
+}
+
+function addFiles(list) {
+  for (const file of list) {
+    if (!/\.xlsx$/i.test(file.name) || file.name.startsWith('~$')) continue;
+    if (files.some(f => f.file.name === file.name && f.file.size === file.size)) continue;
+    files.push({ file, ...detect(file.name) });
+  }
+  files.sort((a, b) => a.file.name.localeCompare(b.file.name));
+  render();
+}
+
+/* Kéo thả cả thư mục: duyệt đệ quy */
+function readAllEntries(reader) {
+  return new Promise((resolve, reject) => {
+    const all = [];
+    (function next() {
+      reader.readEntries(batch => { if (!batch.length) resolve(all); else { all.push(...batch); next(); } }, reject);
+    })();
+  });
+}
+async function collect(entry, out) {
+  if (entry.isFile) {
+    await new Promise(res => entry.file(f => { out.push(f); res(); }, res));
+  } else if (entry.isDirectory) {
+    const children = await readAllEntries(entry.createReader());
+    for (const c of children) await collect(c, out);
+  }
+}
+
+$('inFiles').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('inDir').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => {
+  e.preventDefault(); $('dropFiles').classList.add('over'); $('dropDir').classList.add('over');
+}));
+['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => {
+  e.preventDefault();
+  if (ev === 'dragleave' && e.relatedTarget) return;
+  $('dropFiles').classList.remove('over'); $('dropDir').classList.remove('over');
+}));
+document.addEventListener('drop', async e => {
+  const items = e.dataTransfer.items;
+  if (items && items.length && items[0].webkitGetAsEntry) {
+    const entries = [...items].map(i => i.webkitGetAsEntry()).filter(Boolean);
+    const out = [];
+    for (const en of entries) await collect(en, out);
+    addFiles(out);
+  } else addFiles(e.dataTransfer.files);
+});
+
+$('clear').onclick = () => { files.length = 0; $('result').style.display = 'none'; logEl.innerHTML = ''; render(); };
+$('run').onclick = merge;
+render();
+</script>
+</body>
+</html>

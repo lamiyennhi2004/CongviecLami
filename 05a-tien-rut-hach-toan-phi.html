@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../assets/logo-96.png">
+<title>Đối chiếu doanh thu - phí - tiền rút Shopee và TikTok</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1d2433;--muted:#667085;--line:#e1e5ec;--accent:#1f4e78;--accent-text:#fff;--soft:#eaf1f8;--bad:#c0392b;--badbg:#fdecea;--ok:#1e7e46;--okbg:#e8f5ec;--warnbg:#fff4d6;--neg:#b42318;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1a2029;--text:#e7ebf2;--muted:#9aa5b5;--line:#2c3542;--accent:#5b9bd5;--accent-text:#0d1218;--soft:#222c3a;--bad:#ff8a7a;--badbg:#3a1f1c;--ok:#6fd49a;--okbg:#17301f;--warnbg:#3a3114;--neg:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1a2029;--text:#e7ebf2;--muted:#9aa5b5;--line:#2c3542;--accent:#5b9bd5;--accent-text:#0d1218;--soft:#222c3a;--bad:#ff8a7a;--badbg:#3a1f1c;--ok:#6fd49a;--okbg:#17301f;--warnbg:#3a3114;--neg:#ff8a7a;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:4px 0 6px}
+h2{font-size:17px;margin:0 0 6px}
+h3{font-size:15px;margin:14px 0 6px}
+.lead{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.opt{font-weight:400;color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:13px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-text);border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--text);font-weight:500;border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;margin:8px 0 12px;background:var(--soft)}
+.drop.over{border-color:var(--accent)}
+.info{background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.grid{border-collapse:collapse;width:100%;font-size:13px}
+.grid th,.grid td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.grid th{background:var(--soft);font-weight:600}
+.grid.num td,.grid.num th{text-align:right}.grid.num td.l,.grid.num th:first-child{text-align:left}
+.grid .neg{color:var(--neg)}.grid .strong{font-weight:700}
+.grid tr.tot td{font-weight:700;background:var(--soft)}
+.grid tr.dim{opacity:.55}
+.fname{max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.inp{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);min-width:150px}
+.inp.bad{border-color:var(--bad);background:var(--badbg)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft)}
+.tag.income{background:var(--okbg);color:var(--ok)}.tag.balance{background:var(--soft);color:var(--accent)}
+.x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+.status{min-height:22px;margin-top:10px;font-size:14px}.status.ok{color:var(--ok)}.status.warn{color:var(--bad)}
+#warns ul,#log ul{margin:6px 0;padding-left:20px}#warns li{margin:3px 0}
+.okmsg{background:var(--okbg);color:var(--ok);padding:8px 12px;border-radius:8px}
+#warns h3{background:var(--warnbg);padding:6px 12px;border-radius:8px 8px 0 0;margin-bottom:0}
+#warns ul{background:var(--warnbg);margin-top:0;padding:8px 12px 8px 32px;border-radius:0 0 8px 8px}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.rules li{margin:3px 0;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+.tag.tiktok{background:#fff0e2;color:#c0561a}
+:root{--bg:#fff9e8;--g1:#ffd3e4;--g2:#fff0ae;--g3:#ffdfe9;--card:#fffffff0;--text:#3b2a3a;--muted:#8a6f82;--line:#f4dcc6;--accent:#c93a71;--accent-text:#fff;--soft:#fff4dc;--sh:0 6px 20px rgba(201,58,113,.10)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d1722;--g1:#2d1b31;--g2:#2e2917;--g3:#2b2418;--card:#2a2130f0;--text:#f6e9f2;--muted:#c3a9bb;--line:#47344d;--accent:#ff8fb8;--accent-text:#2a1020;--soft:#382a3f;--sh:0 6px 20px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#1d1722;--g1:#2d1b31;--g2:#2e2917;--g3:#2b2418;--card:#2a2130f0;--text:#f6e9f2;--muted:#c3a9bb;--line:#47344d;--accent:#ff8fb8;--accent-text:#2a1020;--soft:#382a3f;--sh:0 6px 20px rgba(0,0,0,.35)}
+body{font-family:"Nunito","Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background-color:var(--bg);background-image:radial-gradient(circle at 8% 0%,var(--g1) 0,transparent 42%),radial-gradient(circle at 95% 8%,var(--g2) 0,transparent 40%),radial-gradient(circle at 50% 100%,var(--g3) 0,transparent 45%);background-attachment:fixed}
+h1{font-size:24px;text-align:center;margin:6px 0 4px;color:var(--accent)}
+.lead{text-align:center;max-width:720px;margin:0 auto 14px}
+.card{border-radius:20px;box-shadow:var(--sh);backdrop-filter:blur(6px)}
+.btn{border-radius:999px;padding:9px 18px;box-shadow:0 3px 10px rgba(201,58,113,.18)}
+.btn.ghost{box-shadow:none}
+.drop{border:2px dashed var(--accent);border-radius:16px;background:var(--soft)}
+.tablewrap{border-radius:14px;border-color:var(--line)}
+.grid th{background:var(--soft);color:var(--accent)}
+.grid tr.tot td{background:var(--soft);color:var(--accent)}
+.inp,select{border-radius:10px}
+.info{border-radius:12px}
+.nav{display:flex;justify-content:center;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:8px 18px;cursor:pointer;box-shadow:var(--sh)}
+.tab.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.wrap.staff>section:not(#rosSec){display:none!important}
+.wrap:not(.staff) #rosSec{display:none}
+.addbox{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 6px 2px 12px;font-size:13px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+</head>
+<body>
+<script src="../assets/lami.js" data-step="05" data-part="a"></script>
+<div class="wrap">
+<h1>💸 Đối chiếu doanh thu - phí - tiền rút Shopee và TikTok 🌸</h1>
+<p class="lead">Tải file của tháng mới lên, trang sẽ tính doanh thu, phí, trả hàng, doanh thu khác, tiền rút và “số tiền cần rút” cho từng shop. Dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu.</p>
+<div class="nav"><button class="tab on" type="button" data-t="main">📊 Đối chiếu</button><button class="tab" type="button" data-t="staff">👩‍💼 Nhân viên phụ trách</button></div>
+
+<section class="card">
+<h2>1. Dữ liệu cũ <span class="opt">(bỏ qua nếu đây là lần đầu)</span></h2>
+<p class="muted">Chọn file Excel tổng hợp của lần trước (file bạn đã tải về từ trang này). Cần có các tháng trước để tính phần rút quét số dư tháng trước.</p>
+<div class="row"><label class="btn ghost" for="pickBase">Chọn file dữ liệu cũ</label><button class="btn ghost" id="clearBase" type="button">Bỏ dữ liệu cũ</button></div>
+<input class="vh" id="pickBase" type="file" accept=".xlsx">
+<div class="info" id="baseInfo" hidden></div>
+</section>
+
+<section class="card">
+<h2>2. File của tháng mới</h2>
+<p class="muted">Cho cả thư mục có các file Income đã phát hành và báo cáo ví (my_balance_transaction_report) của nhiều shop Shopee, cùng các file income TikTok (có sheet Lịch sử rút tiền). Trang tự nhận shop và tháng từ tên file; shop mới cũng được nhận từ tên file.</p>
+<div class="drop" id="drop">
+<div class="row" style="justify-content:center"><label class="btn" for="pickDir">Chọn thư mục</label><label class="btn ghost" for="pickFiles">Chọn nhiều file</label></div>
+<div class="muted" style="margin-top:8px">hoặc kéo thả thư mục hoặc file vào đây</div>
+</div>
+<input class="vh" id="pickDir" type="file" webkitdirectory multiple>
+<input class="vh" id="pickFiles" type="file" accept=".xlsx" multiple>
+<div id="items"></div>
+</section>
+
+<section class="card">
+<div class="row"><button class="btn" id="runBtn" type="button" disabled>3. Tính đối chiếu</button></div>
+<div class="status" id="status"></div>
+</section>
+
+<section id="out" hidden>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Số tiền cần rút</h2><label class="muted">Tháng <select id="monthSel"></select></label></div>
+<p class="muted">Số tiền cần rút = doanh thu về ví + quảng cáo + điều chỉnh − tiền rút của tháng đó. Số âm là rút nhiều hơn tiền của tháng.</p>
+<div id="monthTable"></div>
+</div>
+<div class="card" id="warns"></div>
+<div class="card">
+<div class="row"><button class="btn" id="dlBtn" type="button" disabled>Tải file Excel đầy đủ</button><span class="muted" id="dlInfo"></span></div>
+<p class="muted">File Excel có bảng tổng hợp theo shop và tháng, kiểm tra số dư, chi tiết từng đơn của phí khác và doanh thu khác, cùng dữ liệu gốc; các bảng đều có bộ lọc. Lưu file này để làm “dữ liệu cũ” cho tháng sau.</p>
+<div class="row" style="margin-top:6px"><button class="btn ghost" id="dlBtn2" type="button" disabled>Tải file phí giao không thành công (không xuất hóa đơn)</button><span class="muted" id="dlInfo2"></span></div>
+<div class="row" style="margin-top:6px"><button class="btn" id="dlBtn3" type="button" disabled>Tải file Doanh thu cần rút (nhân viên chỉnh sửa được)</button><span class="muted" id="dlInfo3"></span></div>
+<div id="log"></div>
+</div>
+</section>
+
+<section class="card" id="rosSec">
+<h2>👩‍💼 Phân công nhân viên phụ trách</h2>
+<p class="muted">Sửa tên nhân viên hoặc trạng thái từng gian hàng, trang nhớ trên máy này và đưa vào file Doanh thu cần rút. Trong file Excel, cột Nhân viên phụ trách cũng sửa tay được, các ô tổng theo nhân viên tự tính lại.</p>
+<div class="addbox"><b>➕ Thêm nhân viên mới</b>
+<div class="row"><input class="inp" id="nsName" list="stList" placeholder="Tên nhân viên"><button class="btn" id="nsAdd" type="button">Thêm nhân viên</button></div>
+<div class="chips" id="nsList"></div></div>
+<div class="addbox"><b>➕ Thêm gian hàng mới</b>
+<div class="row"><input class="inp" id="nkKey" placeholder="Mã shop theo tên file, vd NVSG_SHOPEE_ABC hoặc TIKTOK ABC"><input class="inp" id="nkName" placeholder="Tên hiển thị trong file"><input class="inp" id="nkPn" list="pnList" placeholder="Pháp nhân"><input class="inp" id="nkSt" list="stList" placeholder="Nhân viên phụ trách"><button class="btn" id="nkAdd" type="button">Thêm gian hàng</button></div></div>
+<datalist id="stList"></datalist><datalist id="pnList"></datalist>
+<div class="tablewrap" id="roster"></div>
+</section>
+
+<section class="card" hidden style="display:none">
+<h3 style="margin-top:0">Quy tắc tính</h3>
+<ul class="rules">
+<li>Doanh thu = giá sản phẩm + mã ưu đãi do người bán chịu (các dòng Order trong file Income).</li>
+<li>Trả hàng lấy số hoàn tiền thực tế; bồi thường và các khoản Shopee hoàn lại tính vào doanh thu khác; quảng cáo, SBS, cấn trừ tính vào phí khác.</li>
+<li>Trong báo cáo ví, ngày rút có tổng tròn triệu là rút của tháng đó; ngày rút có tổng lẻ là rút hết số dư tháng trước.</li>
+<li>TikTok: DT = số tiền đã quyết toán (nên không có số điều chỉnh), Tiền rút = lệnh rút thuộc tiền của tháng đó (lệnh rút đầu tháng trả nốt tháng trước không tính). Quảng cáo TikTok để trống.</li>
+<li>Mỗi tháng tính riêng; phần lệch của tháng trước ghi ở dòng tháng trước.</li>
+</ul>
+</section>
+</div>
+<script>
+const TK=(function(){
+const LAB={'Tổng doanh thu':'rev','Total Revenue':'rev','Tổng phí':'fee','Total Fees':'fee','Điều chỉnh':'adj','Total adjustments':'adj','Tổng số tiền quyết toán':'sett','Total settlement amount':'sett'};
+const num=v=>{const x=Number(String(v).replace(/,/g,''));return isNaN(x)?null:x};
+const ymKey=(y,m)=>y*12+m;
+function shopName(f){const m=f.match(/TIKTOK[_\s]*([^.]*)\.xlsx?$/i);if(!m)return f.replace(/\.xlsx?$/i,'');let s=m[1].replace(/_/g,' ').trim()||'1';if(s.toUpperCase()==='PHILIS')s='PHILIPS';return 'TIKTOK '+s.toUpperCase()}
+const fixRef=w=>{let R=0,C=0;for(const k in w){if(k[0]==='!')continue;const c=XLSX.utils.decode_cell(k);if(c.r>R)R=c.r;if(c.c>C)C=c.c}w['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:R,c:C}})};
+const sh=(wb,ks)=>{const n=wb.SheetNames.find(x=>ks.some(k=>x.normalize('NFC').toLowerCase().includes(k)));const w=n?wb.Sheets[n]:null;if(w)fixRef(w);return w};
+function tkRead(buf,fname,S,errs){const f={name:fname};
+  try{
+    const wb=XLSX.read(buf,{type:'array'});
+    const rs=sh(wb,['báo cáo','report']);
+    if(!rs){errs.push(f.name+': không có sheet báo cáo');return}
+    const d={},rows=XLSX.utils.sheet_to_json(rs,{header:1,defval:null,raw:true});
+    let ym=null;
+    for(const r of rows){
+      const c=r.filter(x=>x!==null&&x!=='');if(c.length<2)continue;
+      const lab=String(c[0]).trim(),val=c[c.length-1];
+      if(lab==='Khoảng thời gian'||lab==='Time period:'){const m=String(val).match(/(\d{4})[\/.-](\d{1,2})/);if(m)ym=[+m[1],+m[2]];continue}
+      const k=LAB[lab];if(k){const v=num(val);if(v!==null)d[k]=v}
+    }
+    if(!ym){const m=f.name.match(/T(\d{1,2})[_\s-]/);if(m)ym=[new Date().getFullYear(),+m[1]]}
+    if(!ym||d.sett===undefined){errs.push(f.name+': không đọc được tháng hoặc số quyết toán');return}
+    const od=sh(wb,['chi tiết đơn hàng','order details']),ad=[];
+    if(od){const R=XLSX.utils.sheet_to_json(od,{header:1,defval:null,raw:true});
+      const hi=R.findIndex((r,i)=>i<3&&r.some(c=>/justment amount|số tiền điều chỉnh/i.test(String(c||''))));
+      if(hi>=0){const H=R[hi].map(c=>String(c||'').trim().toLowerCase());
+        const ia=H.findIndex(c=>c.includes('justment amount')||c.includes('số tiền điều chỉnh')),ir=H.findIndex(c=>c.includes('related order id')||c.includes('id đơn hàng liên quan'));
+        for(const r of R.slice(hi+1)){const L=String(r[1]||'').toLowerCase();
+          const vc=L.includes('vận chuyển')||L.includes('logistics'),nt=L.includes('nền tảng')||L.includes('platform');
+          if(!(vc||nt)||r[0]===null)continue;
+          ad.push({id:String(r[0]),rel:ir>=0&&r[ir]?String(r[ir]):'',dt:String(r[3]||''),t:vc?'vc':'nt',a:ia>=0?num(r[ia]):null});
+        }
+        const mi=ad.filter(x=>x.a===null);if(mi.length===1)mi[0].a=(d.adj||0)-ad.reduce((s,x)=>s+(x.a||0),0);
+      }}
+    const ws=sh(wb,['rút tiền','withdrawal']);
+    const wd=[];
+    if(!ws)errs.push(f.name+': không thấy sheet Lịch sử rút tiền');
+    else for(const r of XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true})){
+      const ty=String(r[0]||'').trim().toLowerCase();
+      if(!(ty==='withdrawal'||ty.includes('rút'))||r[2]===null||num(r[3])===null)continue;
+      let ds;if(typeof r[2]==='number'){const p=XLSX.SSF.parse_date_code(r[2]);ds=p.y+'/'+String(p.m).padStart(2,'0')+'/'+String(p.d).padStart(2,'0')}else ds=String(r[2]).trim().replace(/-/g,'/');
+      wd.push({d:ds,a:Math.abs(num(r[3]))});
+    }
+    const shop=shopName(f.name);
+    S[shop+'|'+ymKey(ym[0],ym[1])]={shop,y:ym[0],m:ym[1],rev:d.rev||0,fee:d.fee||0,adj:d.adj||0,sett:d.sett,wd,ad};
+  }catch(e){errs.push(f.name+': '+e.message)}
+}
+
+/*COMPUTE*/
+function compute(S,OPEN){
+  const by={};
+  Object.values(S).forEach(r=>{(by[r.shop]=by[r.shop]||[]).push(r)});
+  const out=[];
+  Object.keys(by).sort((a,b)=>a.localeCompare(b,'vi',{numeric:true})).forEach(shop=>{
+    const ms=by[shop].sort((a,b)=>ymKey(a.y,a.m)-ymKey(b.y,b.m));
+    const wds=[];ms.forEach(r=>r.wd.forEach(w=>wds.push(w)));
+    wds.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+    const last=ms[ms.length-1],lw=[...last.wd].sort((a,b)=>a.d<b.d?-1:1);
+    const sumW=wds.reduce((s,w)=>s+w.a,0),sumS=ms.reduce((s,r)=>s+r.sett,0);
+    const F=last.sett-lw.slice(1).reduce((s,w)=>s+w.a,0);
+    let auto=Math.max(0,Math.round(sumW-sumS+F));
+    if(ms.length===1&&lw.length&&+lw[0].d.slice(8,10)>7)auto=0;
+    const O=(OPEN[shop]!==undefined&&OPEN[shop]!=='')?Number(OPEN[shop]):auto;
+    const bk=[{k:'O',ym:-1,left:O}].concat(ms.map(r=>({k:r,ym:ymKey(r.y,r.m),left:r.sett})));
+    const inM=new Map(),af=new Map();let un=0;
+    wds.forEach(w=>{
+      const wy=ymKey(+w.d.slice(0,4),+w.d.slice(5,7));let rem=w.a;
+      for(const b of bk){
+        if(rem<=0.5)break;if(b.left<=0.5)continue;if(b.ym>wy)break;
+        const t=Math.min(b.left,rem);b.left-=t;rem-=t;
+        if(b.k!=='O'){const mp=b.ym===wy?inM:af;mp.set(b.k,(mp.get(b.k)||0)+t)}
+      }
+      if(rem>0.5)un+=rem;
+    });
+    out.push({shop,auto,O,un,rows:ms.map(r=>{const i=inM.get(r)||0,a=af.get(r)||0,need=r.sett-i,nt=(r.ad||[]).filter(x=>x.t==='nt').reduce((s,x)=>s+(x.a||0),0),vc=(r.ad||[]).filter(x=>x.t==='vc').reduce((s,x)=>s+(x.a||0),0);return{...r,raw:r.wd.reduce((s,w)=>s+w.a,0),inM:i,need,aft:a,left:need-a,nt,vc,chk:r.rev+r.fee+nt+vc-r.sett}})});
+  });
+  return out;
+}
+/*END*/
+function readBase(buf){const n=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames;if(!n.includes('DL_TikTok'))return[];const ws=XLSX.read(buf,{type:'array',sheets:['DL_TikTok']}).Sheets['DL_TikTok'];return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null}).slice(1).filter(r=>r[0]).map(r=>({shop:String(r[0]),y:+r[1],m:+r[2],rev:+r[3],fee:+r[4],adj:+r[5],sett:+r[6],wd:JSON.parse(r[7]||'[]'),ad:JSON.parse(r[8]||'[]')}))}
+return{tkRead,compute,shopName,ymKey,readBase};})();
+</script>
+<script>
+const ROWSRC={"15": "NVU_SHOPEE_1", "16": "NVU_SHOPEE_LIFE_EASY", "17": "NVU_SHOPEE_SETUP", "20": "TT:1", "21": "TT:MICROSOFT", "22": "TT:AOC", "23": "TT:HARDWARE", "24": "TT:PHILIPS", "27": "NVHCM_SHOPEE_TECHMART", "28": "NVHCM_SHOPEE_HOMYTECH", "29": "NVHCM_SHOPEE_SMART_NEST", "31": "TT:TECHMART", "33": "NVSG_SHOPEE_WAREHOUSE", "34": "NVSG_SHOPEE_VIETNAM_AOC", "35": "NVSG_SHOPEE_FLASH_SALE_2", "36": "NVSG_SHOPEE_GEARS", "39": "NVCN1_SHOPEE_MONITOR", "40": "NVCN1_SHOPEE_PHILIPS", "41": "NVCN1_SHOPEE_FLASH_SALE", "42": "TT:FLASH SALE", "43": "TT:AUDIO&GEAR", "45": "NVCN3_SHOPEE_FLASH_SALE_3"};
+const TPL_B64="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";
+</script>
+<script>
+/* ===== CORE: đọc file Shopee, tính đối chiếu, ghi Excel ===== */
+const CORE = (function () {
+  const G = (typeof globalThis !== 'undefined') ? globalThis : window;
+  const KNOWN_SHOPS = ['NVCN1_SHOPEE_FLASH_SALE','NVCN1_SHOPEE_MONITOR','NVCN1_SHOPEE_PHILIPS','NVHCM_SHOPEE_HOMYTECH','NVHCM_SHOPEE_SMART_NEST','NVHCM_SHOPEE_TECHMART','NVSG_SHOPEE_FLASH_SALE_2','NVSG_SHOPEE_GEARS','NVSG_SHOPEE_VIETNAM_AOC','NVSG_SHOPEE_WAREHOUSE','NVU_SHOPEE_1','NVU_SHOPEE_LIFE_EASY','NVU_SHOPEE_SETUP'];
+  const ALIAS = { 'NVHCM_SHOPEE_AOC_VIETNAM': 'NVHCM_SHOPEE_TECHMART' };
+  const NHOM_COLS = { 'Piship ví': 'I', 'Giao KTC ví': 'K', 'Phí quảng cáo': 'L', 'Phí khác': 'M', 'Trả hàng điều chỉnh': 'O', 'Bồi thường': 'P', 'Shopee hoàn lại': 'Q' };
+  const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXY'.split('');
+
+  const ymLabel = ym => 'Tháng ' + (ym % 100) + '/' + Math.floor(ym / 100);
+  const labelYm = s => { const m = /Tháng\s+(\d+)\/(\d{4})/.exec(String(s)); return m ? (+m[2]) * 100 + (+m[1]) : null; };
+  const num = v => { if (typeof v === 'number') return v; if (v === null || v === undefined || v === '') return 0; const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? 0 : n; };
+  const oidOf = x => { if (x.id && x.id !== '-') return x.id; const m = /(\d{6}[0-9A-Z]{8,10})/.exec(x.ct || ''); return m ? m[1] : ''; };
+  const compact = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  function normShop(s) {
+    s = String(s || '').trim();
+    const m = /(N[A-Z0-9]+_SHOPEE_[A-Z0-9_]+?)\.xlsx$/.exec(s);
+    if (m) s = m[1];
+    s = s.replace(/\.+$/, '');
+    const h = Math.floor(s.length / 2);
+    if (s.length % 2 === 1 && s[h] === '_' && s.slice(0, h) === s.slice(h + 1)) s = s.slice(0, h);
+    return ALIAS[s] || s;
+  }
+  function resolveShop(raw, known) {
+    const up = String(raw).trim().toUpperCase().replace(/\.+$/, '');
+    const pool = Array.from(new Set(known.concat(Object.keys(ALIAS))));
+    let hit = pool.find(k => k === up);
+    if (!hit) {
+      const c = compact(up);
+      const cands = pool.filter(k => compact(k).endsWith(c));
+      if (cands.length === 1) hit = cands[0];
+      else if (cands.length > 1) { const e = cands.filter(k => k.endsWith('_' + up)); hit = (e.length === 1) ? e[0] : null; }
+    }
+    return ALIAS[hit || up] || hit || up;
+  }
+  function parseFileName(name) {
+    const m = /(\d{8})_(\d{8})_(.+?)\.xlsx?$/i.exec(name);
+    if (m) return { ym: +m[1].slice(0, 6), shopRaw: m[3] };
+    const f = /(N[A-Z0-9]+_SHOPEE_[A-Z0-9_]+?)\.xlsx?$/i.exec(name);
+    return f ? { ym: null, shopRaw: f[1] } : null;
+  }
+
+  /* ---------- phân loại giao dịch ví ---------- */
+  function classify(typ, ct, a) {
+    typ = String(typ || ''); ct = String(ct || '');
+    if (typ === 'Doanh Thu Đơn Hàng') return ['Doanh thu đơn hàng', 'Doanh thu đơn hàng'];
+    if (typ === 'Rút Tiền') return ['Rút tiền', 'Rút tiền'];
+    if (typ.startsWith('Cấn trừ')) return ['Phí quảng cáo', 'Nạp tiền quảng cáo (cấn trừ số dư ví)'];
+    if (ct.includes('vận chuyển không thành công')) return (a === -1620 || a === -2700) ? ['Piship ví', 'Điều chỉnh phí ship đơn giao không thành công - mức 1.620/2.700'] : ['Giao KTC ví', 'Điều chỉnh phí ship đơn giao không thành công - mức khác'];
+    if (ct.includes('do phát sinh Trả hàng')) return ['Trả hàng điều chỉnh', 'Điều chỉnh đơn hàng do phát sinh Trả hàng/Hoàn tiền'];
+    if (a > 0) {
+      if (ct.startsWith('Bồi thường cho các yêu cầu')) return ['Bồi thường', 'Bồi thường yêu cầu hoàn tiền/trả hàng trong thời gian khiếu nại kéo dài'];
+      if (/^(Bồi thường cho kiện|Bồi thường do bưu kiện|Compensation)/.test(ct)) return ['Bồi thường', 'Bồi thường kiện hàng/bưu kiện thất lạc'];
+      if (ct.startsWith('Bồi thường liên quan')) return ['Bồi thường', 'Bồi thường liên quan đến vận chuyển'];
+      if (ct.startsWith('Shopee thanh toán đơn hàng')) return ['Shopee hoàn lại', 'Shopee thanh toán đơn hàng'];
+      if (ct.includes('Pi-ship')) return ['Shopee hoàn lại', 'Shopee hoàn lại phí dịch vụ Pi-ship'];
+      if (ct.includes('phí hạ tầng')) return ['Shopee hoàn lại', 'Shopee hoàn lại phí hạ tầng'];
+      if (ct.includes('Xử Lý hoàn tiền')) return ['Shopee hoàn lại', 'Shopee xử lý hoàn tiền theo chương trình'];
+      if (ct.includes('số dư ví âm')) return ['Shopee hoàn lại', 'Shopee hoàn tiền cho tài khoản có số dư ví âm'];
+      if (ct.includes('lệch cước')) return ['Shopee hoàn lại', 'Shopee thanh toán lệch cước'];
+      return ['Shopee hoàn lại', 'Điều chỉnh cho đơn hàng (khác)'];
+    }
+    if (/^(Chi Phí SBS|SBS Charging)/.test(ct)) return ['Phí khác', 'Chi phí SBS'];
+    if (ct.startsWith('Shopee cấn trừ đơn hàng')) return ['Phí khác', 'Shopee cấn trừ đơn hàng'];
+    if (ct.startsWith('Khấu trừ hoa hồng')) return ['Phí khác', 'Khấu trừ hoa hồng tiếp thị liên kết'];
+    if (ct.includes('cấn trừ phí hạ tầng')) return ['Phí khác', 'Shopee cấn trừ phí hạ tầng'];
+    if (ct.includes('thu phí dịch vụ')) return ['Phí khác', 'Shopee thu phí dịch vụ từng lần'];
+    return ['Phí khác', 'Khoản trừ khác'];
+  }
+
+  /* ---------- đọc file ---------- */
+  function sheetNames(buf) { return G.XLSX.read(buf, { type: 'array', bookSheets: true }).SheetNames; }
+  function detectKind(buf) {
+    const n = sheetNames(buf);
+    if (n.includes('DL_DoanhThu') && n.includes('DL_Vi')) return 'base';
+    if (n.includes('Transaction Report')) return 'balance';
+    if (n.includes('Doanh thu') && (n.includes('Summary') || n.includes('Adjustment'))) return 'income';
+    const nn = n.map(x => x.normalize('NFC').toLowerCase());
+    if (nn.some(x => /báo cáo|report/.test(x)) && nn.some(x => /rút tiền|withdrawal/.test(x))) return 'tiktok';
+    return 'unknown';
+  }
+  function readIncome(buf) {
+    const wb = G.XLSX.read(buf, { type: 'array', sheets: ['Doanh thu'] });
+    const ws = wb.Sheets['Doanh thu'];
+    const A = G.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+    let hi = A.findIndex(r => r && r.includes('Mã đơn hàng') && r.includes('Giá sản phẩm'));
+    if (hi < 0) throw new Error('Không thấy dòng tiêu đề trong sheet Doanh thu');
+    const H = A[hi]; const ix = n => H.indexOf(n);
+    const c = { type: ix('Đơn hàng / Sản phẩm'), id: ix('Mã đơn hàng'), net: ix('Tổng tiền đã thanh toán'), gia: ix('Giá sản phẩm'), hoan: ix('Số tiền hoàn lại'), uu: ix('Mã ưu đãi do Người Bán chịu'), cd: ix('Phí cố định'), dv: ix('Phí Dịch Vụ'), xl: ix('Phí xử lý giao dịch'), hh: ix('Phí hoa hồng Tiếp thị liên kết'), ps: ix('Phí dịch vụ PiShip') };
+    const out = [];
+    for (let i = hi + 1; i < A.length; i++) {
+      const r = A[i]; if (!r || r[c.type] !== 'Order') continue;
+      out.push({ id: String(r[c.id] || ''), net: num(r[c.net]), gia: num(r[c.gia]), uu: num(r[c.uu]), hoan: num(r[c.hoan]), cd: num(r[c.cd]), dv: num(r[c.dv]), xl: num(r[c.xl]), hh: num(r[c.hh]), ps: num(r[c.ps]) });
+    }
+    return out;
+  }
+  function readBalance(buf) {
+    const wb = G.XLSX.read(buf, { type: 'array' });
+    const ws = wb.Sheets['Transaction Report'];
+    const A = G.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+    const hi = A.findIndex(r => r && r[0] === 'Ngày' && r.includes('Số tiền'));
+    if (hi < 0) throw new Error('Không thấy dòng tiêu đề trong báo cáo ví');
+    const H = A[hi]; const ix = n => H.indexOf(n);
+    const c = { d: ix('Ngày'), t: ix('Loại giao dịch'), ct: ix('Chi tiết'), id: ix('Mã đơn hàng'), a: ix('Số tiền'), bal: ix('Số dư Ví sau giao dịch') };
+    const out = [];
+    for (let i = hi + 1; i < A.length; i++) {
+      const r = A[i]; if (!r) continue;
+      const d = String(r[c.d] || '');
+      if (!/^\d{4}-\d{2}-\d{2}/.test(d) || typeof r[c.a] !== 'number') continue;
+      const [nhom, lk] = classify(r[c.t], r[c.ct], r[c.a]);
+      out.push({ date: d, ym: +d.slice(0, 4) * 100 + +d.slice(5, 7), typ: String(r[c.t] || ''), nhom, lk, amt: r[c.a], id: String(r[c.id] || ''), ct: String(r[c.ct] || ''), bal: typeof r[c.bal] === 'number' ? r[c.bal] : null });
+    }
+    return out;
+  }
+  function toYm(v) { if (typeof v === 'number') return v < 100 ? 202600 + v : v; const y = labelYm(v); return y; }
+  function readBase(buf) {
+    const names = sheetNames(buf);
+    const wb = G.XLSX.read(buf, { type: 'array', sheets: ['DL_DoanhThu', 'DL_Vi', 'Ghi chú tay'].filter(n => names.includes(n)) });
+    const A = G.XLSX.utils.sheet_to_json(wb.Sheets['DL_DoanhThu'], { header: 1, raw: true, defval: null });
+    const B = G.XLSX.utils.sheet_to_json(wb.Sheets['DL_Vi'], { header: 1, raw: true, defval: null });
+    const hdr = (arr, k) => { for (let i = 0; i < Math.min(4, arr.length); i++) if (arr[i] && arr[i][0] === k) return i; return 0; };
+    const ha = hdr(A, 'Shop'), hb = hdr(B, 'Ngày');
+    const dt = [], vi = [], notes = [];
+    for (let i = ha + 1; i < A.length; i++) { const r = A[i]; if (!r || !r[0]) continue; dt.push({ shop: normShop(r[0]), ym: toYm(r[1]), id: String(r[2] || ''), net: num(r[3]), gia: num(r[4]), uu: num(r[5]), hoan: num(r[6]), cd: num(r[7]), dv: num(r[8]), xl: num(r[9]), hh: num(r[10]), ps: num(r[11]) }); }
+    for (let i = hb + 1; i < B.length; i++) { const r = B[i]; if (!r || !r[1] || typeof r[5] !== 'number') continue; vi.push({ date: String(r[0]), shop: normShop(r[1]), ym: toYm(r[2]), typ: String(r[3]), nhom: String(r[4]), amt: r[5], id: String(r[6] || ''), ct: String(r[7] || ''), bal: typeof r[8] === 'number' ? r[8] : null, lk: String(r[9] || '') }); }
+    if (wb.Sheets['Ghi chú tay']) {
+      const N = G.XLSX.utils.sheet_to_json(wb.Sheets['Ghi chú tay'], { header: 1, raw: true, defval: null });
+      for (let i = 1; i < N.length; i++) { const r = N[i]; if (r && r[0] && r[1] && r[2] && r[3]) notes.push({ shop: normShop(r[0]), ym: toYm(r[1]), col: String(r[2]).trim().toUpperCase(), text: String(r[3]) }); }
+    }
+    return { dt, vi, notes };
+  }
+
+  /* ---------- tính toán ---------- */
+  function compute(dt, vi) {
+    const key = (s, y) => s + '|' + y;
+    const D = new Map(), W = new Map(), shopSet = new Set(), keySet = new Map();
+    for (const r of dt) {
+      const k = key(r.shop, r.ym); keySet.set(k, [r.shop, r.ym]); shopSet.add(r.shop);
+      let a = D.get(k); if (!a) { a = { n: 0, net: 0, gia: 0, uu: 0, hoan: 0, cd: 0, dv: 0, xl: 0, hh: 0, ps: 0 }; D.set(k, a); }
+      a.n++; a.net += r.net; a.gia += r.gia; a.uu += r.uu; a.hoan += r.hoan; a.cd += r.cd; a.dv += r.dv; a.xl += r.xl; a.hh += r.hh; a.ps += r.ps;
+    }
+    const days = new Map();
+    for (const r of vi) {
+      const k = key(r.shop, r.ym); keySet.set(k, [r.shop, r.ym]); shopSet.add(r.shop);
+      let a = W.get(k); if (!a) { a = { own: 0, sweep: 0 }; W.set(k, a); }
+      a[r.nhom] = (a[r.nhom] || 0) + r.amt;
+      if (r.nhom === 'Rút tiền') { const dk = r.shop + '|' + r.date.slice(0, 10); days.set(dk, (days.get(dk) || 0) + r.amt); }
+    }
+    const isRound = t => Math.round(-t) % 1000000 === 0;
+    for (const r of vi) if (r.nhom === 'Rút tiền') { const t = days.get(r.shop + '|' + r.date.slice(0, 10)); r.dayTotal = t; r.loaiRut = isRound(t) ? 'Rút của tháng' : 'Rút quét tháng trước'; }
+    for (const r of vi) if (r.nhom === 'Rút tiền') { const a = W.get(key(r.shop, r.ym)); if (r.loaiRut === 'Rút của tháng') a.own += r.amt; else a.sweep += r.amt; }
+    const shops = Array.from(shopSet).sort();
+    const rows = []; const info = {};
+    for (const s of shops) {
+      const ks = Array.from(keySet.values()).filter(x => x[0] === s).sort((a, b) => a[1] - b[1]);
+      const blk = [];
+      for (const [, ym] of ks) {
+        const k = key(s, ym), d = D.get(k) || { n: 0, net: 0, gia: 0, uu: 0, hoan: 0, cd: 0, dv: 0, xl: 0, hh: 0, ps: 0 }, w = W.get(k) || { own: 0, sweep: 0 };
+        const o = { shop: s, ym, label: ymLabel(ym), n: d.n };
+        o.C = d.gia + d.uu; o.D = d.cd; o.E = d.dv; o.F = d.xl; o.G = d.hh; o.H = d.ps; o.N = d.hoan;
+        o.J = d.net - o.C - o.N - (o.D + o.E + o.F + o.G + o.H);
+        for (const [nh, col] of Object.entries(NHOM_COLS)) o[col] = w[nh] || 0;
+        o.R = COLS.slice(2, 17).reduce((t, c) => t + o[c], 0);
+        o.wdt = w['Doanh thu đơn hàng'] || 0;
+        o.S = o.wdt - (o.C + o.D + o.E + o.F + o.G + o.H + o.J + o.N);
+        o.T = o.R + o.S; o.U = w.own; o.V = o.T + o.U; o.W = w.sweep;
+        blk.push(o);
+      }
+      blk.forEach((o, i) => { o.X = i < blk.length - 1 ? -blk[i + 1].W : 0; o.Y = o.V - o.X; });
+      rows.push(...blk);
+      // số dư đầu kỳ / cuối kỳ từ ví
+      const mine = vi.filter(r => r.shop === s);
+      if (mine.length) {
+        const lastYm = Math.max(...mine.map(r => r.ym)); const lastRows = mine.filter(r => r.ym === lastYm);
+        const mx = lastRows.reduce((m, r) => r.date > m ? r.date : m, '');
+        const endRow = lastRows.find(r => r.date === mx && r.bal !== null) || lastRows.find(r => r.bal !== null);
+        const end = endRow ? endRow.bal : 0; const sum = mine.reduce((t, r) => t + r.amt, 0);
+        info[s] = { opening: end - sum, end };
+      } else info[s] = { opening: 0, end: 0 };
+    }
+    return { rows, shops, info };
+  }
+
+  /* ---------- ghi Excel ---------- */
+  const F = 'Arial', NF = '#,##0;(#,##0);-';
+  const fill = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c } });
+  const thin = { style: 'thin', color: { argb: 'FFBBBBBB' } };
+  const border = { top: thin, left: thin, bottom: thin, right: thin };
+
+  const HDR = ['Shop', 'Tháng', 'Doanh thu', 'Phí cố định', 'Phí dịch vụ', 'Phí xử lý giao dịch', 'Phí hoa hồng TTLK', 'Phí Piship trên income', 'Phí Piship trên ví', 'Phí giao không thành công / vận chuyển trên income', 'Phí giao không thành công trên ví (không được xuất hóa đơn)', 'Phí khác - quảng cáo / marketing', 'Phí khác - SBS, cấn trừ, khác', 'Trả hàng - sao kê doanh thu', 'Trả hàng - sao kê điều chỉnh', 'Doanh thu khác - bồi thường', 'Doanh thu khác - Shopee hoàn lại / thanh toán', 'Còn lại sau phí (theo bảng)', 'Chênh lệch ví so với income', 'Tiền về ví thực tế', 'Rút tiền của tháng (ngày rút tròn triệu)', 'Số tiền cần rút của tháng', 'Rút quét số dư tháng trước (ngày rút lẻ)', 'Đã rút bù ở tháng sau', 'Chênh lệch còn lại sau rút bù'];
+  const HCOL = ['1F4E78', '1F4E78', '1F4E78', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', '8E3B46', '8E3B46', '375623', '375623', '404040', '404040', '404040', '5B2C83', '5B2C83', '5B2C83', '5B2C83', '5B2C83'];
+
+  async function buildWorkbook(dt, vi, res, opts) {
+    opts = opts || {}; const manual = opts.notes || [];
+    const EJ = G.ExcelJS; const wb = new EJ.Workbook();
+    wb.calcProperties = { fullCalcOnLoad: true };
+    const sm = wb.addWorksheet('Tổng hợp'), cn = wb.addWorksheet('Cần rút tháng mới nhất'), ck = wb.addWorksheet('Kiểm tra số dư'), bk = wb.addWorksheet('Phí khác & DT khác'), dtl = wb.addWorksheet('Chi tiết DT khác & Phí khác'), gc = wb.addWorksheet('Ghi chú'), mt = wb.addWorksheet('Ghi chú tay'), dv = wb.addWorksheet('DL_Vi'), dd = wb.addWorksheet('DL_DoanhThu');
+    const MON = '#,##0';
+    const head = (ws, row, vals, color) => vals.forEach((h, i) => { const c = ws.getCell(row, i + 1); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(color || '1F4E78'); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = border; });
+
+    /* --- dữ liệu thô: dòng 1 = subtotal, dòng 2 = tiêu đề, dữ liệu từ dòng 3 --- */
+    const nd = Math.max(dt.length + 2, 3), nv = Math.max(vi.length + 2, 3);
+    dd.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${nd})&" dòng)"`, result: `Tổng theo bộ lọc (${dt.length} dòng)` };
+    head(dd, 2, ['Shop', 'Tháng', 'Mã đơn hàng', 'Tổng tiền đã thanh toán', 'Giá sản phẩm', 'Mã ưu đãi do Người Bán chịu', 'Số tiền hoàn lại', 'Phí cố định', 'Phí Dịch Vụ', 'Phí xử lý giao dịch', 'Phí hoa hồng TTLK', 'Phí dịch vụ PiShip'], '7F7F7F');
+    const ddKeys = ['net', 'gia', 'uu', 'hoan', 'cd', 'dv', 'xl', 'hh', 'ps'];
+    dt.forEach((r, i) => { const row = dd.getRow(i + 3); row.values = [r.shop, ymLabel(r.ym), r.id, r.net, r.gia, r.uu, r.hoan, r.cd, r.dv, r.xl, r.hh, r.ps]; for (let c = 4; c <= 12; c++) row.getCell(c).numFmt = MON; });
+    for (let c = 4; c <= 12; c++) { const L_ = COLS[c - 1]; const cell = dd.getCell(1, c); cell.value = { formula: `SUBTOTAL(109,${L_}3:${L_}${nd})`, result: dt.reduce((t, r) => t + r[ddKeys[c - 4]], 0) }; cell.numFmt = MON; cell.font = { name: F, bold: true }; cell.fill = fill('FFF2CC'); }
+    dd.getCell('A1').font = { name: F, bold: true }; dd.getCell('A1').fill = fill('FFF2CC');
+    dd.autoFilter = { from: { row: 2, column: 1 }, to: { row: nd, column: 12 } }; dd.views = [{ state: 'frozen', ySplit: 2 }];
+    [28, 14, 22, 20, 18, 20, 16, 14, 14, 16, 16, 16].forEach((w, i) => dd.getColumn(i + 1).width = w);
+
+    dv.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${nv})&" dòng)"`, result: `Tổng theo bộ lọc (${vi.length} dòng)` };
+    head(dv, 2, ['Ngày', 'Shop', 'Tháng', 'Loại giao dịch', 'Nhóm', 'Số tiền', 'Mã đơn hàng', 'Chi tiết', 'Số dư ví sau GD', 'Loại khoản', 'Ngày (yyyy-mm-dd)', 'Tổng rút của shop trong ngày', 'Loại rút'], '7F7F7F');
+    vi.forEach((r, i) => {
+      const n = i + 3; const row = dv.getRow(n); row.values = [r.date, r.shop, ymLabel(r.ym), r.typ, r.nhom, r.amt, r.id, r.ct, r.bal, r.lk];
+      row.getCell(6).numFmt = MON; row.getCell(9).numFmt = MON;
+      if (r.nhom === 'Rút tiền') {
+        row.getCell(11).value = r.date.slice(0, 10);
+        row.getCell(12).value = { formula: `SUMIFS($F$3:$F$${nv},$B$3:$B$${nv},B${n},$K$3:$K$${nv},K${n},$E$3:$E$${nv},"Rút tiền")`, result: r.dayTotal }; row.getCell(12).numFmt = MON;
+        row.getCell(13).value = { formula: `IF(MOD(ROUND(-L${n},0),1000000)=0,"Rút của tháng","Rút quét tháng trước")`, result: r.loaiRut };
+      }
+    });
+    { const cell = dv.getCell('F1'); cell.value = { formula: `SUBTOTAL(109,F3:F${nv})`, result: vi.reduce((t, r) => t + r.amt, 0) }; cell.numFmt = MON; cell.font = { name: F, bold: true }; dv.getCell('A1').font = { name: F, bold: true }; for (let c = 1; c <= 13; c++) dv.getCell(1, c).fill = fill('FFF2CC'); }
+    dv.autoFilter = { from: { row: 2, column: 1 }, to: { row: nv, column: 13 } }; dv.views = [{ state: 'frozen', ySplit: 2 }];
+    [20, 28, 14, 22, 20, 16, 20, 40, 16, 44, 14, 18, 22].forEach((w, i) => dv.getColumn(i + 1).width = w);
+    const Dr = c => `DL_DoanhThu!$${c}$3:$${c}$${nd}`, Vr = c => `DL_Vi!$${c}$3:$${c}$${nv}`;
+
+    /* --- chỉ mục ví theo shop|tháng|nhóm để ghi chú --- */
+    const viBy = new Map();
+    for (const x of vi) { const k = x.shop + '|' + x.ym + '|' + x.nhom; if (!viBy.has(k)) viBy.set(k, []); viBy.get(k).push(x); }
+    const colNames = { L: 'Phí quảng cáo', M: 'Phí khác', P: 'Bồi thường', Q: 'Shopee hoàn lại' };
+    const money = n => { const s = Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return (n < 0 ? '-' : '') + s; };
+    function noteFor(shop, ym, nhom) {
+      const items = (viBy.get(shop + '|' + ym + '|' + nhom) || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+      if (!items.length) return null;
+      const byL = {}; items.forEach(x => { byL[x.lk] = byL[x.lk] || [0, 0]; byL[x.lk][0]++; byL[x.lk][1] += x.amt; });
+      let t = 'Gồm ' + items.length + ' khoản, tổng ' + money(items.reduce((s, x) => s + x.amt, 0)) + ':\n' + Object.entries(byL).map(([k, v]) => '- ' + k + ': ' + v[0] + ' khoản = ' + money(v[1])).join('\n') + '\nChi tiết:\n';
+      const MAXI = 25; t += items.slice(0, MAXI).map(x => (oidOf(x) || (x.date.slice(5, 10) + ' ' + x.lk.slice(0, 28))) + ': ' + money(x.amt)).join('\n');
+      if (items.length > MAXI) t += '\n... và ' + (items.length - MAXI) + ' khoản khác, xem sheet "Chi tiết DT khác & Phí khác".';
+      return t;
+    }
+
+    /* --- Tổng hợp --- */
+    sm.getCell('A1').value = 'ĐỐI CHIẾU DOANH THU - PHÍ - TIỀN RÚT THEO SHOP VÀ THÁNG (VNĐ)'; sm.getCell('A1').font = { name: F, bold: true, size: 13 };
+    sm.getCell('A2').value = 'Quy ước: doanh thu và doanh thu khác là số dương; phí và trả hàng là số âm (trong ngoặc). Mỗi tháng tính riêng: doanh thu, điều chỉnh, rút của tháng đó; phần lệch của tháng trước tính ở dòng tháng trước. Rê chuột vào tiêu đề cột hoặc ô có góc đỏ để xem giải thích.'; sm.getCell('A2').font = { name: F, italic: true };
+    head(sm, 4, HDR.map((h, i) => h), null);
+    HDR.forEach((h, i) => { sm.getCell(4, i + 1).fill = fill(HCOL[i]); });
+    sm.getRow(4).height = 78;
+    const hnote = { J: 'Số tính ra: Tổng tiền đã thanh toán trừ (doanh thu + hoàn lại + các phí trên income). Gồm phí vận chuyển và các khoản khác trong income.', K: 'Điều chỉnh phí ship của đơn giao không thành công (mức khác 1.620 và 2.700) trong ví. Khoản này không được xuất hóa đơn. Xem file riêng "phí giao không thành công".', N: 'Số tiền hoàn lại của các đơn trả hàng/hoàn tiền (cột Số tiền hoàn lại trong file Income).', O: 'Số hoàn tiền thực tế trừ vào ví khi có trả hàng/hoàn tiền (không dùng giá sản phẩm).', S: 'Doanh Thu Đơn Hàng trong ví trừ doanh thu ròng theo income. Khác 0 là hai nguồn lệch nhau hoặc thiếu file.', T: 'Tổng tiền thực tế vào/ra ví trong tháng, không tính rút: Còn lại sau phí cộng chênh lệch ví so với income.', U: 'Các ngày rút có tổng tiền đúng bội số 1.000.000 là rút tiền của chính tháng này.', V: 'Số tiền tháng này còn phải rút = Tiền về ví thực tế + Rút tiền của tháng (rút là số âm). Âm nghĩa là rút nhiều hơn tiền của tháng.', W: 'Các ngày rút có tổng tiền lẻ (không tròn triệu) là rút hết số dư còn lại của tháng trước. Hiện ở dòng tháng này nhưng thuộc về tháng trước.', X: 'Số tiền của tháng này đã được rút bù trong tháng sau (lấy từ cột Rút quét của dòng tháng sau).', Y: 'Còn lại sau khi trừ phần rút bù = Số tiền cần rút trừ Đã rút bù. Bằng 0 là tháng đã rút xong. Dương: còn tiền chưa rút hoặc được rút sau bằng số tròn. Âm: đã rút dư.' };
+    for (const [c, t] of Object.entries(hnote)) sm.getCell(`${c}4`).note = t;
+    let r = 5; const sub = {}; const rowAt = {};
+    for (const s of res.shops) {
+      const rs = res.rows.filter(x => x.shop === s); const s0 = r, e0 = r + rs.length - 1;
+      rs.forEach((o, idx) => {
+        const crit = `${Dr('A')},$A${r},${Dr('B')},$B${r}`, vc = `${Vr('B')},$A${r},${Vr('C')},$B${r}`;
+        const set = (col, formula, result) => { sm.getCell(`${col}${r}`).value = { formula, result }; };
+        sm.getCell(`A${r}`).value = s; sm.getCell(`B${r}`).value = o.label;
+        set('C', `SUMIFS(${Dr('E')},${crit})+SUMIFS(${Dr('F')},${crit})`, o.C);
+        set('D', `SUMIFS(${Dr('H')},${crit})`, o.D); set('E', `SUMIFS(${Dr('I')},${crit})`, o.E); set('F', `SUMIFS(${Dr('J')},${crit})`, o.F);
+        set('G', `SUMIFS(${Dr('K')},${crit})`, o.G); set('H', `SUMIFS(${Dr('L')},${crit})`, o.H);
+        set('J', `SUMIFS(${Dr('D')},${crit})-C${r}-N${r}-SUM(D${r}:H${r})`, o.J); set('N', `SUMIFS(${Dr('G')},${crit})`, o.N);
+        for (const [nh, col] of Object.entries(NHOM_COLS)) set(col, `SUMIFS(${Vr('F')},${vc},${Vr('E')},"${nh}")`, o[col]);
+        set('R', `SUM(C${r}:Q${r})`, o.R);
+        set('S', `SUMIFS(${Vr('F')},${vc},${Vr('E')},"Doanh thu đơn hàng")-(C${r}+SUM(D${r}:H${r})+J${r}+N${r})`, o.S);
+        set('T', `R${r}+S${r}`, o.T);
+        set('U', `SUMIFS(${Vr('F')},${vc},${Vr('M')},"Rút của tháng")`, o.U);
+        set('V', `T${r}+U${r}`, o.V);
+        set('W', `SUMIFS(${Vr('F')},${vc},${Vr('M')},"Rút quét tháng trước")`, o.W);
+        if (idx < rs.length - 1) set('X', `-W${r + 1}`, o.X); else sm.getCell(`X${r}`).value = 0;
+        set('Y', `V${r}-X${r}`, o.Y);
+        for (const [col, nh] of Object.entries(colNames)) if (Math.abs(o[col]) > 0.5) { const t = noteFor(s, o.ym, nh); if (t) sm.getCell(`${col}${r}`).note = t; }
+        rowAt[s + '|' + o.ym] = r; r++;
+      });
+      sm.getCell(`A${r}`).value = 'Cộng ' + s;
+      for (let ci = 3; ci <= 25; ci++) { const c = COLS[ci - 1]; const v = rs.reduce((t, o) => t + (o[c] || 0), 0); sm.getCell(r, ci).value = { formula: `SUM(${c}${s0}:${c}${e0})`, result: v }; }
+      for (let ci = 1; ci <= 25; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true }; c.fill = fill('DDEBF7'); }
+      sub[s] = [s0, r]; r++;
+    }
+    sm.getCell(`A${r}`).value = 'TỔNG CỘNG TẤT CẢ SHOP';
+    for (let ci = 3; ci <= 25; ci++) { const c = COLS[ci - 1]; const v = res.rows.reduce((t, o) => t + (o[c] || 0), 0); sm.getCell(r, ci).value = { formula: Object.values(sub).map(x => `${c}${x[1]}`).join('+'), result: v }; }
+    for (let ci = 1; ci <= 25; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('C00000'); }
+    const last = r;
+    for (let rr = 5; rr <= last; rr++) for (let ci = 1; ci <= 25; ci++) { const c = sm.getCell(rr, ci); c.border = border; if (!c.font || c.font.name !== F) c.font = { name: F }; if (ci >= 3) c.numFmt = NF; }
+    sm.getColumn(1).width = 30; sm.getColumn(2).width = 14; for (let i = 3; i <= 25; i++) sm.getColumn(i).width = 15;
+    sm.views = [{ state: 'frozen', xSplit: 2, ySplit: 4 }];
+    sm.autoFilter = { from: { row: 4, column: 1 }, to: { row: last - 1, column: 25 } };
+    sm.addConditionalFormatting({ ref: `S5:S${last}`, rules: [{ type: 'expression', formulae: ['AND(ISNUMBER(S5),ABS(S5)>0.5)'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFE699' } } } }] });
+    for (const mn of manual) { const rr = rowAt[mn.shop + '|' + mn.ym]; if (rr && /^[A-Y]$/.test(mn.col)) sm.getCell(`${mn.col}${rr}`).note = mn.text; }
+    head(mt, 1, ['Shop', 'Tháng', 'Cột', 'Nội dung ghi chú'], '7F7F7F');
+    manual.forEach((mn, i) => { mt.getRow(i + 2).values = [mn.shop, ymLabel(mn.ym), mn.col, mn.text]; });
+    mt.getCell('F1').value = 'Thêm dòng mới để ghi chú vào một ô của bảng Tổng hợp: Shop, Tháng (ví dụ Tháng 7/2026), Cột (chữ cái, ví dụ S), Nội dung. Trang web sẽ giữ lại các ghi chú này.'; mt.getCell('F1').font = { name: F, italic: true };
+    [28, 14, 8, 90].forEach((w, i) => mt.getColumn(i + 1).width = w); mt.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(manual.length + 1, 2), column: 4 } };
+
+    /* --- Cần rút tháng mới nhất --- */
+    const latest = Math.max(...res.rows.map(x => x.ym)); const lr = res.rows.filter(x => x.ym === latest);
+    cn.getCell('A1').value = 'SỐ TIỀN CẦN RÚT - ' + ymLabel(latest).toUpperCase(); cn.getCell('A1').font = { name: F, bold: true, size: 13 };
+    head(cn, 3, ['Shop', 'DT (Doanh thu đơn hàng về ví)', 'Quảng cáo', 'Điều chỉnh (không gồm quảng cáo)', 'Tiền rút trong tháng', 'Số tiền cần rút']);
+    cn.getRow(3).height = 36; let k = 4;
+    for (const o of lr) {
+      const sr = rowAt[o.shop + '|' + o.ym]; const vc = `${Vr('B')},$A${k},${Vr('C')},"${o.label}"`;
+      cn.getCell(`A${k}`).value = o.shop;
+      cn.getCell(`B${k}`).value = { formula: `SUMIFS(${Vr('F')},${vc},${Vr('E')},"Doanh thu đơn hàng")`, result: o.wdt };
+      cn.getCell(`C${k}`).value = { formula: `'Tổng hợp'!L${sr}`, result: o.L };
+      cn.getCell(`D${k}`).value = { formula: `'Tổng hợp'!T${sr}-B${k}-C${k}`, result: o.T - o.wdt - o.L };
+      cn.getCell(`E${k}`).value = { formula: `'Tổng hợp'!U${sr}`, result: o.U };
+      cn.getCell(`F${k}`).value = { formula: `B${k}+C${k}+D${k}+E${k}`, result: o.V };
+      for (let ci = 1; ci <= 6; ci++) { const c = cn.getCell(k, ci); c.font = { name: F, bold: ci === 6 }; c.border = border; if (ci > 1) c.numFmt = NF; }
+      k++;
+    }
+    cn.autoFilter = { from: { row: 3, column: 1 }, to: { row: k - 1, column: 6 } };
+    cn.getCell(`A${k}`).value = 'TỔNG';
+    for (let ci = 2; ci <= 6; ci++) { const c = COLS[ci - 1]; cn.getCell(k, ci).value = { formula: `SUBTOTAL(109,${c}4:${c}${k - 1})`, result: lr.reduce((t, o) => t + (ci === 2 ? o.wdt : ci === 3 ? o.L : ci === 4 ? o.T - o.wdt - o.L : ci === 5 ? o.U : o.V), 0) }; }
+    for (let ci = 1; ci <= 6; ci++) { const c = cn.getCell(k, ci); c.font = { name: F, bold: true }; c.fill = fill('DDEBF7'); c.border = border; if (ci > 1) c.numFmt = NF; }
+    cn.getColumn(1).width = 30; for (let i = 2; i <= 6; i++) cn.getColumn(i).width = 20;
+
+    /* --- Kiểm tra số dư --- */
+    ck.getCell('A1').value = 'KIỂM TRA SỐ DƯ VÍ THEO SHOP (VNĐ)'; ck.getCell('A1').font = { name: F, bold: true, size: 13 };
+    head(ck, 3, ['Shop', 'Số dư đầu kỳ (suy ra)', 'Rút quét ở tháng đầu (số dư trước đó)', 'Tồn từ trước kỳ chưa rút', 'Tổng chênh lệch còn lại các tháng', 'Số dư cuối kỳ tính được', 'Số dư cuối kỳ theo báo cáo ví', 'Chênh lệch']);
+    ck.getRow(3).height = 48; let q = 4;
+    for (const s of res.shops) {
+      const [s0, sr] = sub[s]; const rs = res.rows.filter(x => x.shop === s); const inf = res.info[s];
+      const d = inf.opening + rs[0].W, e = rs.reduce((t, o) => t + o.Y, 0);
+      ck.getCell(`A${q}`).value = s; ck.getCell(`B${q}`).value = inf.opening; ck.getCell(`B${q}`).font = { name: F, color: { argb: 'FF0000FF' } };
+      ck.getCell(`C${q}`).value = { formula: `'Tổng hợp'!W${s0}`, result: rs[0].W };
+      ck.getCell(`D${q}`).value = { formula: `B${q}+C${q}`, result: d };
+      ck.getCell(`E${q}`).value = { formula: `'Tổng hợp'!Y${sr}`, result: e };
+      ck.getCell(`F${q}`).value = { formula: `D${q}+E${q}`, result: d + e };
+      ck.getCell(`G${q}`).value = inf.end; ck.getCell(`G${q}`).font = { name: F, color: { argb: 'FF0000FF' } };
+      ck.getCell(`H${q}`).value = { formula: `F${q}-G${q}`, result: d + e - inf.end };
+      for (let ci = 1; ci <= 8; ci++) { const c = ck.getCell(q, ci); if (!(ci === 2 || ci === 7)) c.font = { name: F }; c.border = border; if (ci > 1) c.numFmt = NF; }
+      q++;
+    }
+    ck.autoFilter = { from: { row: 3, column: 1 }, to: { row: q - 1, column: 8 } };
+    ck.getCell(`A${q + 1}`).value = 'Số dư cuối kỳ = (số dư đầu kỳ + rút quét tháng đầu, vì rút là số âm) + tổng chênh lệch còn lại các tháng. Chữ xanh lấy từ cột "Số dư Ví sau giao dịch" của giao dịch mới nhất.'; ck.getCell(`A${q + 1}`).font = { name: F, italic: true };
+    [30, 18, 20, 18, 20, 18, 20, 14].forEach((w, i) => ck.getColumn(i + 1).width = w);
+
+    /* --- Phí khác & DT khác (tổng theo loại khoản) --- */
+    bk.getCell('A1').value = 'CÁC KHOẢN TRONG "PHÍ KHÁC" VÀ "DOANH THU KHÁC" (lấy từ báo cáo ví)'; bk.getCell('A1').font = { name: F, bold: true, size: 13 };
+    head(bk, 3, ['Cột trong bảng Tổng hợp', 'Loại khoản', 'Số dòng', 'Số tiền (đ)']);
+    const colName = { 'Phí quảng cáo': 'Phí khác - quảng cáo / marketing', 'Phí khác': 'Phí khác - SBS, cấn trừ, khác', 'Bồi thường': 'Doanh thu khác - bồi thường', 'Shopee hoàn lại': 'Doanh thu khác - Shopee hoàn lại / thanh toán' };
+    const order = Object.keys(colName); const pairs = new Map();
+    for (const x of vi) if (colName[x.nhom]) pairs.set(x.nhom + '|' + x.lk, [x.nhom, x.lk]);
+    const pl = Array.from(pairs.values()).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]) || a[1].localeCompare(b[1], 'vi'));
+    let z = 4;
+    for (const [nh, lk] of pl) {
+      const cnt = vi.filter(x => x.nhom === nh && x.lk === lk), sum = cnt.reduce((t, x) => t + x.amt, 0);
+      bk.getCell(`A${z}`).value = colName[nh]; bk.getCell(`B${z}`).value = lk;
+      bk.getCell(`C${z}`).value = { formula: `COUNTIFS(${Vr('E')},"${nh}",${Vr('J')},B${z})`, result: cnt.length };
+      bk.getCell(`D${z}`).value = { formula: `SUMIFS(${Vr('F')},${Vr('E')},"${nh}",${Vr('J')},B${z})`, result: sum };
+      for (let ci = 1; ci <= 4; ci++) { const c = bk.getCell(z, ci); c.font = { name: F }; c.border = border; if (ci >= 3) c.numFmt = NF; }
+      z++;
+    }
+    bk.autoFilter = { from: { row: 3, column: 1 }, to: { row: z - 1, column: 4 } };
+    bk.getCell(`A${z}`).value = 'TỔNG (theo bộ lọc)'; bk.getCell(`C${z}`).value = { formula: `SUBTOTAL(109,C4:C${z - 1})`, result: 0 }; bk.getCell(`D${z}`).value = { formula: `SUBTOTAL(109,D4:D${z - 1})`, result: 0 };
+    for (let ci = 1; ci <= 4; ci++) { const c = bk.getCell(z, ci); c.font = { name: F, bold: true }; c.fill = fill('DDEBF7'); c.border = border; if (ci >= 3) c.numFmt = NF; }
+    bk.getCell(`A${z + 2}`).value = 'Phí khác = các khoản Shopee trừ từ ví mà không phải phí đơn hàng, trả hàng hay phí ship. Doanh thu khác = các khoản dương Shopee cộng vào ví ngoài doanh thu đơn hàng. Chi tiết từng đơn xem sheet "Chi tiết DT khác & Phí khác".'; bk.getCell(`A${z + 2}`).font = { name: F, italic: true };
+    [44, 78, 10, 20].forEach((w, i) => bk.getColumn(i + 1).width = w);
+
+    /* --- Chi tiết DT khác & Phí khác: từng khoản --- */
+    const dRows = vi.filter(x => colName[x.nhom]).sort((a, b) => a.shop < b.shop ? -1 : a.shop > b.shop ? 1 : a.ym - b.ym || order.indexOf(a.nhom) - order.indexOf(b.nhom) || (a.date < b.date ? -1 : 1));
+    const nl = Math.max(dRows.length + 2, 3);
+    dtl.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${nl})&" dòng)"`, result: `Tổng theo bộ lọc (${dRows.length} dòng)` };
+    head(dtl, 2, ['Shop', 'Tháng', 'Cột trong bảng Tổng hợp', 'Loại khoản', 'Mã đơn hàng', 'Ngày', 'Số tiền', 'Chi tiết'], '7F7F7F');
+    dRows.forEach((x, i) => { const row = dtl.getRow(i + 3); row.values = [x.shop, ymLabel(x.ym), colName[x.nhom], x.lk, oidOf(x), x.date, x.amt, x.ct]; row.getCell(7).numFmt = MON; });
+    { const c = dtl.getCell('G1'); c.value = { formula: `SUBTOTAL(109,G3:G${nl})`, result: dRows.reduce((t, x) => t + x.amt, 0) }; c.numFmt = MON; for (let ci = 1; ci <= 8; ci++) { dtl.getCell(1, ci).fill = fill('FFF2CC'); dtl.getCell(1, ci).font = { name: F, bold: true }; } }
+    dtl.autoFilter = { from: { row: 2, column: 1 }, to: { row: nl, column: 8 } }; dtl.views = [{ state: 'frozen', ySplit: 2 }];
+    [28, 14, 40, 56, 22, 20, 16, 80].forEach((w, i) => dtl.getColumn(i + 1).width = w);
+
+    /* --- Ghi chú --- */
+    const notes = ['CÁCH ĐỌC BẢNG "TỔNG HỢP"',
+      'Mỗi dòng là một shop trong một tháng. Còn lại sau phí = doanh thu + phí + trả hàng + doanh thu khác (cột C đến Q). Các bảng đều có bộ lọc; dòng "Cộng" của từng shop nằm trong bảng nên khi lọc theo Shop hoặc Tháng bạn bỏ chọn dòng "Cộng" nếu không cần.',
+      'Màu tiêu đề: xanh = doanh thu; cam = các cột phí (kề nhau, D đến M); đỏ rượu = hai cột trả hàng (N, O); xanh lá = hai cột doanh thu khác (P, Q); xám = tổng; tím = phần rút tiền (U đến Y).',
+      'Doanh thu = Giá sản phẩm + Mã ưu đãi do Người Bán chịu (dòng Order, sheet DL_DoanhThu). Trả hàng - sao kê doanh thu = cột Số tiền hoàn lại.',
+      'Phí giao không thành công / vận chuyển trên income = Tổng tiền đã thanh toán trừ (doanh thu + hoàn lại + các phí trên income). File income không có cột vận chuyển riêng nên số này là số tính ra.',
+      'Các cột "trên ví" lấy từ báo cáo ví. Piship ví = điều chỉnh phí ship giao không thành công đúng -1.620 hoặc -2.700. Phí giao không thành công trên ví (không được xuất hóa đơn) = điều chỉnh phí ship giao không thành công mức khác. Trả hàng - sao kê điều chỉnh = số hoàn tiền thực tế trên ví.',
+      'Phí khác và Doanh thu khác: rê chuột vào ô có góc đỏ trong bảng Tổng hợp để xem đơn nào bao nhiêu; danh sách đầy đủ ở sheet "Chi tiết DT khác & Phí khác" (lọc theo Shop, Tháng, Cột).',
+      'Chênh lệch ví so với income (cột S) = Doanh Thu Đơn Hàng trong ví trừ doanh thu ròng theo income. Khác 0 (tô vàng) là dữ liệu hai nguồn lệch nhau hoặc thiếu file một nguồn.',
+      'Ý NGHĨA CÁC CỘT TÍM (RÚT TIỀN)',
+      'Rút tiền của tháng (U): trong báo cáo ví, những ngày rút có tổng đúng bội số 1.000.000 là rút tiền của chính tháng đó.',
+      'Số tiền cần rút của tháng (V): tiền về ví thực tế của tháng trừ phần đã rút của tháng. Đây là số bạn còn phải rút cho tháng đó (âm nghĩa là đã rút nhiều hơn tiền của tháng).',
+      'Rút quét số dư tháng trước (W): những ngày rút có tổng lẻ (không tròn triệu) là rút hết số dư còn lại của tháng trước. Số này hiện ở dòng của tháng rút nhưng thuộc về tháng trước.',
+      'Đã rút bù ở tháng sau (X): phần của tháng này đã được rút bù ở tháng sau (bằng cột W của dòng tháng sau).',
+      'Chênh lệch còn lại sau rút bù (Y) = V trừ X. Bằng 0 là tháng đó đã rút xong. Khác 0 thường là tiền của tháng được rút sau bằng số tròn (tháng sau sẽ âm bù lại), hoặc rút dư/rút thiếu.',
+      'Ví dụ: shop A tháng 9 còn 456.210.015 trong ví, ngày 2/10 rút đúng 456.210.015 (số lẻ). Tháng 9: V = 456.210.015, X = 456.210.015, Y = 0. Tháng 10 dòng W = -456.210.015.',
+      'Nếu một ngày rút lẻ thực ra là rút của chính tháng đó, hoặc ngày rút quét tình cờ tròn triệu, cách phân loại sẽ lệch. Cột "Loại rút" trong sheet DL_Vi cho thấy từng ngày để kiểm tra.',
+      'Sheet DL_Vi và DL_DoanhThu: dòng 1 là tổng theo bộ lọc (SUBTOTAL), dòng 2 là tiêu đề có bộ lọc. Lọc xong dòng 1 tự cộng các dòng đang hiển thị.',
+      'Tháng sau: mở trang web, chọn file tổng hợp này làm "dữ liệu cũ" rồi chọn thư mục file Income và báo cáo ví của tháng mới. Shop mới được nhận từ tên file.',
+      'Gộp shop: NVHCM_SHOPEE_AOC_VIETNAM được gộp vào NVHCM_SHOPEE_TECHMART.'];
+    notes.forEach(n => gc.addRow([n])); gc.getColumn(1).width = 150; gc.getCell('A1').font = { name: F, bold: true };
+    for (let i = 2; i <= notes.length; i++) { const c = gc.getCell(`A${i}`); c.font = { name: F, bold: notes[i - 1].startsWith('Ý NGHĨA') }; c.alignment = { wrapText: true, vertical: 'top' }; }
+    return wb;
+  }
+
+  /* ---------- file riêng: phí giao không thành công trên ví ---------- */
+  async function buildInvoiceWorkbook(vi) {
+    const EJ = G.ExcelJS; const wb = new EJ.Workbook(); wb.calcProperties = { fullCalcOnLoad: true };
+    const ws = wb.addWorksheet('Tổng hợp'), dl = wb.addWorksheet('Chi tiết');
+    const MON = '#,##0';
+    const rows = vi.filter(x => x.nhom === 'Giao KTC ví' || x.nhom === 'Piship ví').sort((a, b) => a.shop < b.shop ? -1 : a.shop > b.shop ? 1 : a.ym - b.ym || (a.date < b.date ? -1 : 1));
+    const n = Math.max(rows.length + 2, 3);
+    dl.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${n})&" dòng)"`, result: `Tổng theo bộ lọc (${rows.length} dòng)` };
+    ['Shop', 'Tháng', 'Loại', 'Ngày', 'Mã đơn hàng', 'Số tiền', 'Chi tiết'].forEach((h, i) => { const c = dl.getCell(2, i + 1); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('7F7F7F'); c.alignment = { horizontal: 'center' }; });
+    rows.forEach((x, i) => { const row = dl.getRow(i + 3); row.values = [x.shop, ymLabel(x.ym), x.nhom === 'Giao KTC ví' ? 'Phí giao không thành công (không được xuất hóa đơn)' : 'Phí Piship trên ví (1.620/2.700)', x.date, oidOf(x), x.amt, x.ct]; row.getCell(6).numFmt = MON; });
+    { const c = dl.getCell('F1'); c.value = { formula: `SUBTOTAL(109,F3:F${n})`, result: rows.reduce((t, x) => t + x.amt, 0) }; c.numFmt = MON; for (let ci = 1; ci <= 7; ci++) { dl.getCell(1, ci).fill = fill('FFF2CC'); dl.getCell(1, ci).font = { name: F, bold: true }; } }
+    dl.autoFilter = { from: { row: 2, column: 1 }, to: { row: n, column: 7 } }; dl.views = [{ state: 'frozen', ySplit: 2 }];
+    [28, 14, 50, 20, 22, 16, 80].forEach((w, i) => dl.getColumn(i + 1).width = w);
+    // tổng hợp theo shop-tháng
+    const keys = new Map(); for (const x of rows) { const k = x.shop + '|' + x.ym; if (!keys.has(k)) keys.set(k, [x.shop, x.ym]); }
+    ws.getCell('A1').value = 'PHÍ GIAO KHÔNG THÀNH CÔNG TRÊN VÍ THEO SHOP VÀ THÁNG (VNĐ)'; ws.getCell('A1').font = { name: F, bold: true, size: 13 };
+    ws.getCell('A2').value = 'Cột C, D là khoản không được xuất hóa đơn. Cột E, F là phí Piship trên ví (1.620/2.700) để tham khảo. Chi tiết từng đơn ở sheet "Chi tiết".'; ws.getCell('A2').font = { name: F, italic: true };
+    ['Shop', 'Tháng', 'Giao không thành công - số dòng', 'Giao không thành công - số tiền (không xuất HĐ)', 'Piship ví - số dòng', 'Piship ví - số tiền'].forEach((h, i) => { const c = ws.getCell(4, i + 1); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(i < 4 ? '1F4E78' : '7F7F7F'); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; });
+    ws.getRow(4).height = 48; let r = 5;
+    const sorted = Array.from(keys.values()).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);
+    const RV = c => `'Chi tiết'!$${c}$3:$${c}$${n}`; const T1 = 'Phí giao không thành công (không được xuất hóa đơn)', T2 = 'Phí Piship trên ví (1.620/2.700)';
+    for (const [s, ym] of sorted) {
+      const a = rows.filter(x => x.shop === s && x.ym === ym && x.nhom === 'Giao KTC ví'), b = rows.filter(x => x.shop === s && x.ym === ym && x.nhom === 'Piship ví');
+      ws.getCell(`A${r}`).value = s; ws.getCell(`B${r}`).value = ymLabel(ym);
+      ws.getCell(`C${r}`).value = { formula: `COUNTIFS(${RV('A')},$A${r},${RV('B')},$B${r},${RV('C')},"${T1}")`, result: a.length };
+      ws.getCell(`D${r}`).value = { formula: `SUMIFS(${RV('F')},${RV('A')},$A${r},${RV('B')},$B${r},${RV('C')},"${T1}")`, result: a.reduce((t, x) => t + x.amt, 0) };
+      ws.getCell(`E${r}`).value = { formula: `COUNTIFS(${RV('A')},$A${r},${RV('B')},$B${r},${RV('C')},"${T2}")`, result: b.length };
+      ws.getCell(`F${r}`).value = { formula: `SUMIFS(${RV('F')},${RV('A')},$A${r},${RV('B')},$B${r},${RV('C')},"${T2}")`, result: b.reduce((t, x) => t + x.amt, 0) };
+      for (let ci = 1; ci <= 6; ci++) { const c = ws.getCell(r, ci); c.font = { name: F }; if (ci > 2) c.numFmt = '#,##0;(#,##0);-'; }
+      r++;
+    }
+    ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: Math.max(r - 1, 5), column: 6 } };
+    ws.getCell(`A${r}`).value = 'TỔNG (theo bộ lọc)';
+    for (let ci = 3; ci <= 6; ci++) { const c = COLS[ci - 1]; const vals = sorted.map(([s, ym]) => rows.filter(x => x.shop === s && x.ym === ym && x.nhom === (ci <= 4 ? 'Giao KTC ví' : 'Piship ví'))); ws.getCell(r, ci).value = { formula: `SUBTOTAL(109,${c}5:${c}${r - 1})`, result: vals.reduce((t, g) => t + (ci % 2 === 1 ? g.length : g.reduce((u, x) => u + x.amt, 0)), 0) }; }
+    for (let ci = 1; ci <= 6; ci++) { const c = ws.getCell(r, ci); c.font = { name: F, bold: true }; c.fill = fill('DDEBF7'); if (ci > 2) c.numFmt = '#,##0;(#,##0);-'; }
+    [30, 14, 18, 24, 16, 18].forEach((w, i) => ws.getColumn(i + 1).width = w); ws.views = [{ state: 'frozen', ySplit: 4 }];
+    return wb;
+  }
+
+  /* ---------- quy trình tổng ---------- */
+  // files: [{name, buf, kind, shop, ym}]  (kind: income|balance|base)
+  function mergeData(base, newItems) {
+    let dt = base ? base.dt.slice() : [], vi = base ? base.vi.slice() : [];
+    const log = [];
+    for (const it of newItems) {
+      if (it.kind === 'income') {
+        const rows = readIncome(it.buf).map(r => Object.assign(r, { shop: it.shop, ym: it.ym }));
+        dt = dt.filter(r => !(r.shop === it.shop && r.ym === it.ym)); dt.push(...rows);
+        log.push({ name: it.name, msg: `Income ${it.shop} ${ymLabel(it.ym)}: ${rows.length} đơn Order` });
+      } else if (it.kind === 'balance') {
+        const rows = readBalance(it.buf).map(r => Object.assign(r, { shop: it.shop }));
+        const yms = new Set(rows.map(r => r.ym));
+        vi = vi.filter(r => !(r.shop === it.shop && yms.has(r.ym))); vi.push(...rows);
+        log.push({ name: it.name, msg: `Ví ${it.shop} ${Array.from(yms).map(ymLabel).join(', ')}: ${rows.length} giao dịch` });
+      }
+    }
+    return { dt, vi, log, notes: base && base.notes ? base.notes : [] };
+  }
+  return { KNOWN_SHOPS, ALIAS, ymLabel, normShop, resolveShop, parseFileName, detectKind, readBase, readIncome, readBalance, mergeData, compute, buildWorkbook, buildInvoiceWorkbook, classify, labelYm };
+})();
+if (typeof module !== 'undefined') module.exports = CORE;
+
+</script>
+<script>
+/* ===== UI ===== */
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tick = () => new Promise(r => setTimeout(r, 30));
+  const fmt = n => { n = Math.round(n); if (n === 0) return '-'; const s = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return n < 0 ? '(' + s + ')' : s; };
+  let TKB = [], base = null, baseName = '', items = [], result = null, outBlob = null, outName = '', outBlob2 = null, outName2 = '', dlNs = null, busy = false;
+
+  (async () => { try { if (window.claude && window.claude.use) dlNs = await window.claude.use('downloads'); } catch (e) { dlNs = null; } })();
+
+  function knownShops() {
+    const s = new Set(CORE.KNOWN_SHOPS);
+    if (base) { base.dt.forEach(r => s.add(r.shop)); base.vi.forEach(r => s.add(r.shop)); }
+    items.forEach(i => { if (i.shop) s.add(i.shop); });
+    return Array.from(s).sort();
+  }
+  function setStatus(msg, kind) { const el = $('#status'); el.textContent = msg || ''; el.className = 'status ' + (kind || ''); }
+
+  async function readFileBuf(f) { return await f.arrayBuffer(); }
+
+  async function addFiles(list) {
+    const arr = Array.from(list).filter(f => /\.xlsx$/i.test(f.name) && !/^~\$/.test(f.name));
+    if (!arr.length) { setStatus('Không thấy file .xlsx nào.', 'warn'); return; }
+    setStatus('Đang nhận diện ' + arr.length + ' file...');
+    for (let i = 0; i < arr.length; i++) {
+      const f = arr[i];
+      try {
+        const buf = await readFileBuf(f); const kind = CORE.detectKind(buf);
+        if (kind === 'base') { await loadBase(f.name, buf); continue; }
+        if (items.some(x => x.name === f.name && x.size === f.size)) continue;
+        if (kind === 'tiktok') { const S0 = {}, E = []; TK.tkRead(buf, f.name, S0, E); const r = Object.values(S0)[0]; if (!r) items.push({ name: f.name, size: f.size, buf: null, kind: 'unknown', shop: '', ym: null, err: E[0] || 'Không đọc được file TikTok' }); else items.push({ name: f.name, size: f.size, buf: null, kind: 'tiktok', shop: r.shop, ym: r.y * 100 + r.m, tk: r }); continue; }
+        const p = CORE.parseFileName(f.name);
+        const known = knownShops();
+        items.push({ name: f.name, size: f.size, buf, kind, shop: p ? CORE.resolveShop(p.shopRaw, known) : '', ym: p ? p.ym : null });
+      } catch (e) { items.push({ name: f.name, size: f.size, buf: null, kind: 'unknown', shop: '', ym: null, err: String(e.message || e) }); }
+      if (i % 5 === 4) await tick();
+    }
+    setStatus('');
+    renderItems();
+  }
+  async function loadBase(name, buf) {
+    setStatus('Đang đọc file dữ liệu cũ (có thể mất vài chục giây)...'); await tick();
+    base = CORE.readBase(buf); baseName = name; TKB = TK.readBase(buf);
+    const yms = Array.from(new Set(base.vi.map(r => r.ym).concat(base.dt.map(r => r.ym)))).sort((a, b) => a - b);
+    $('#baseInfo').innerHTML = '<strong>' + esc(name) + '</strong><br>' + base.dt.length.toLocaleString('vi-VN') + ' dòng doanh thu, ' + base.vi.length.toLocaleString('vi-VN') + ' giao dịch ví, ' + (yms.length ? CORE.ymLabel(yms[0]) + ' đến ' + CORE.ymLabel(yms[yms.length - 1]) : '');
+    $('#baseInfo').hidden = false; setStatus('');
+    renderItems();
+  }
+
+  function renderItems() {
+    const box = $('#items'); const real = items.filter(i => i.kind === 'income' || i.kind === 'balance' || i.kind === 'tiktok');
+    const dl = '<datalist id="shopList">' + knownShops().map(s => '<option value="' + esc(s) + '">').join('') + '</datalist>';
+    if (!items.length) { box.innerHTML = '<p class="muted">Chưa có file nào. Chọn thư mục hoặc nhiều file ở trên.</p>'; $('#runBtn').disabled = true; return; }
+    let h = dl + '<div class="tablewrap"><table class="grid"><thead><tr><th>File</th><th>Loại</th><th>Shop</th><th>Tháng</th><th></th></tr></thead><tbody>';
+    items.forEach((it, i) => {
+      const kind = it.kind === 'income' ? 'Income (doanh thu)' : it.kind === 'balance' ? 'Báo cáo ví' : it.kind === 'tiktok' ? 'Income TikTok' : 'Không nhận diện';
+      const ok = it.kind === 'unknown' ? '' : (!it.shop || !it.ym ? ' bad' : '');
+      h += '<tr class="' + (it.kind === 'unknown' ? 'dim' : '') + '"><td class="fname" title="' + esc(it.name) + '">' + esc(it.name) + '</td><td><span class="tag ' + it.kind + '">' + kind + '</span></td>';
+      if (it.kind === 'unknown') h += '<td colspan="2" class="muted">' + esc(it.err || 'Bỏ qua file này') + '</td>';
+      else h += '<td><input list="shopList" class="inp' + ok + '" data-i="' + i + '" data-f="shop" value="' + esc(it.shop) + '"></td><td><input type="month" class="inp' + ok + '" data-i="' + i + '" data-f="ym" value="' + (it.ym ? Math.floor(it.ym / 100) + '-' + String(it.ym % 100).padStart(2, '0') : '') + '"></td>';
+      h += '<td><button class="x" data-del="' + i + '" aria-label="Bỏ file">×</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    const inc = real.filter(i => i.kind === 'income').length, bal = real.filter(i => i.kind === 'balance').length;
+    h += '<p class="muted">' + inc + ' file Income, ' + bal + ' file ví, ' + real.filter(i => i.kind === 'tiktok').length + ' file TikTok. Kiểm tra cột Shop và Tháng (ô đỏ là chưa nhận diện được), sửa nếu cần.</p>';
+    box.innerHTML = h;
+    $('#runBtn').disabled = !real.length || busy;
+  }
+
+  document.addEventListener('input', e => {
+    const t = e.target; if (!t.dataset || t.dataset.i === undefined) return;
+    const it = items[+t.dataset.i]; if (!it) return;
+    if (t.dataset.f === 'shop') { it.shop = t.value.trim().toUpperCase(); t.classList.toggle('bad', !it.shop); }
+    else { const m = /^(\d{4})-(\d{2})$/.exec(t.value); it.ym = m ? (+m[1]) * 100 + (+m[2]) : null; t.classList.toggle('bad', !it.ym); }
+  });
+  document.addEventListener('click', e => {
+    const d = e.target.closest('[data-del]'); if (d) { items.splice(+d.dataset.del, 1); renderItems(); }
+  });
+
+  $('#pickDir').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  $('#pickFiles').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  $('#pickBase').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { await loadBase(f.name, await readFileBuf(f)); } catch (err) { setStatus('Không đọc được file dữ liệu cũ: ' + (err.message || err), 'warn'); } });
+  $('#clearBase').addEventListener('click', () => { TKB = []; base = null; baseName = ''; $('#baseInfo').hidden = true; renderItems(); });
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', async e => {
+    const dt = e.dataTransfer; const files = [];
+    const walk = async entry => {
+      if (entry.isFile) await new Promise(r => entry.file(f => { files.push(f); r(); }, r));
+      else if (entry.isDirectory) { const rd = entry.createReader(); let batch; do { batch = await new Promise(r => rd.readEntries(r, () => r([]))); for (const en of batch) await walk(en); } while (batch.length); }
+    };
+    if (dt.items && dt.items.length && dt.items[0].webkitGetAsEntry) { for (const it of Array.from(dt.items)) { const en = it.webkitGetAsEntry(); if (en) await walk(en); } }
+    else files.push(...Array.from(dt.files));
+    addFiles(files);
+  });
+
+  $('#runBtn').addEventListener('click', run);
+  const comp = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const rowOfSP = k => Object.keys(ROWSRC).find(r => ROWSRC[r] === k) || (/FLASH_SALE_3$/.test(k) ? '45' : null);
+  const rowOfTK = s => Object.keys(ROWSRC).find(r => ROWSRC[r].startsWith('TT:') && 'TIKTOK' + comp(ROWSRC[r].slice(3)) === comp(s));
+  let ROS = {}, CUS = [], STAFF = []; try { ROS = JSON.parse(localStorage.getItem('ros_v1') || '{}'); CUS = JSON.parse(localStorage.getItem('cus_v1') || '[]'); STAFF = JSON.parse(localStorage.getItem('staff_v1') || '[]'); } catch (e) { }
+  const tv = v => v === null || v === undefined ? '' : String(v.richText ? v.richText.map(x => x.text).join('') : v);
+  function leaves(ws) { const o = []; let g = ''; for (let r = 14; r <= 45; r++) { if (r === 25) continue; if (ws.getCell('I' + r).formula) o.push({ r, n: tv(ws.getCell('B' + r).value), p: g, c: tv(ws.getCell('C' + r).value), j: tv(ws.getCell('J' + r).value) }); else g = tv(ws.getCell('B' + r).value); } return o; }
+  const tkYm = r => r.y * 100 + r.m;
+
+  async function run() {
+    if (busy) return; busy = true; $('#runBtn').disabled = true; $('#out').hidden = true; outBlob = outBlob2 = null;
+    ['#dlBtn', '#dlBtn2', '#dlBtn3'].forEach(s => $(s).disabled = true);
+    try {
+      const real = items.filter(i => ['income', 'balance', 'tiktok'].includes(i.kind));
+      const bad = real.filter(i => !i.shop || !i.ym);
+      if (bad.length) { setStatus('Còn ' + bad.length + ' file chưa có Shop hoặc Tháng (ô đỏ). Điền xong rồi bấm lại.', 'warn'); busy = false; $('#runBtn').disabled = false; return; }
+      setStatus('Đang đọc và tính...'); await tick();
+      const m = CORE.mergeData(base, real.filter(i => i.kind !== 'tiktok'));
+      const S = {}; TKB.forEach(r => S[r.shop + '|' + TK.ymKey(r.y, r.m)] = r);
+      real.filter(i => i.kind === 'tiktok').forEach(i => { const r = Object.assign({}, i.tk, { shop: i.shop, y: Math.floor(i.ym / 100), m: i.ym % 100 }); S[r.shop + '|' + TK.ymKey(r.y, r.m)] = r; m.log.push({ msg: 'TikTok ' + r.shop + ' ' + CORE.ymLabel(i.ym) + ': ' + r.wd.length + ' lệnh rút, ' + r.ad.length + ' đơn bồi thường' }); });
+      const tk = TK.compute(S, {});
+      const hasSP = m.dt.length + m.vi.length > 0;
+      const res = hasSP ? CORE.compute(m.dt, m.vi) : { rows: [], shops: [], info: {} };
+      result = { m, res, tk, S, newYms: new Set(real.map(i => i.ym)), real };
+      renderResult();
+      const latest = Math.max(...Array.from($('#monthSel').options).map(o => +o.value)), tag = String(latest % 100).padStart(2, '0') + '_' + Math.floor(latest / 100);
+      setStatus('Đang tạo file Excel...'); await tick();
+      const wb = hasSP ? await CORE.buildWorkbook(m.dt, m.vi, res, { notes: m.notes }) : new ExcelJS.Workbook();
+      addTk(wb, tk, S);
+      outName = 'doi_chieu_shopee_tiktok_den_thang_' + tag + '.xlsx';
+      outBlob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      $('#dlBtn').disabled = false; $('#dlInfo').textContent = outName + ' (' + (outBlob.size / 1048576).toFixed(1) + ' MB)';
+      if (hasSP) {
+        const wb2 = await CORE.buildInvoiceWorkbook(m.vi);
+        outName2 = 'phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_' + tag + '.xlsx';
+        outBlob2 = new Blob([await wb2.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        $('#dlBtn2').disabled = false; $('#dlInfo2').textContent = outName2;
+      }
+      $('#dlBtn3').disabled = false; $('#dlInfo3').textContent = 'Chọn tháng ở bảng trên rồi bấm tải.';
+      setStatus('Xong.', 'ok');
+    } catch (e) { console.error(e); setStatus('Có lỗi: ' + (e.message || e), 'warn'); }
+    busy = false; $('#runBtn').disabled = false;
+  }
+
+  function addTk(wb, tk, S) {
+    const H = (ws, a, c) => a.forEach((t, i) => { const x = ws.getCell(1, i + 1); x.value = t; x.font = { bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c } }; x.alignment = { wrapText: true, horizontal: 'center', vertical: 'middle' }; ws.getColumn(i + 1).width = i < 2 ? 24 : 18; });
+    const a = wb.addWorksheet('TikTok tổng hợp');
+    H(a, ['Shop', 'Tháng', 'Doanh thu', 'Phí', 'Bồi thường do nền tảng', 'Bồi thường vận chuyển', 'Quyết toán', 'Tổng lệnh rút trong file', 'Đã rút trong tháng', 'Số cần rút còn lại', 'Đã rút bù ở tháng sau', 'Còn chưa rút', 'Kiểm tra (DT+Phí+BT-QT)'], '1F4E78');
+    tk.forEach(s => s.rows.forEach(r => a.addRow([s.shop, 'Tháng ' + r.m + '/' + r.y, r.rev, r.fee, r.nt, r.vc, r.sett, r.raw, r.inM, r.need, r.aft, r.left, r.chk])));
+    for (let c = 3; c <= 13; c++) a.getColumn(c).numFmt = '#,##0;[Red]-#,##0;-';
+    a.views = [{ state: 'frozen', ySplit: 1, xSplit: 2 }]; a.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(a.rowCount, 2), column: 13 } }; a.getRow(1).height = 45;
+    const b = wb.addWorksheet('TikTok bồi thường');
+    H(b, ['Shop', 'Tháng', 'Mã đơn hàng liên quan', 'ID điều chỉnh', 'Ngày quyết toán', 'Loại', 'Số tiền'], '7F7F7F');
+    Object.values(S).sort((x, y) => x.shop.localeCompare(y.shop, 'vi', { numeric: true }) || tkYm(x) - tkYm(y)).forEach(r => r.ad.forEach(x => b.addRow([r.shop, 'Tháng ' + r.m + '/' + r.y, x.rel, x.id, x.dt, x.t === 'nt' ? 'Do nền tảng' : 'Vận chuyển - kho vận', x.a])));
+    b.getColumn(7).numFmt = '#,##0;[Red]-#,##0;-'; b.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(b.rowCount, 2), column: 7 } };
+    const d = wb.addWorksheet('DL_TikTok');
+    H(d, ['Shop', 'Năm', 'Tháng', 'Doanh thu', 'Phí', 'Điều chỉnh', 'Quyết toán', 'Lệnh rút (JSON)', 'Bồi thường (JSON)'], '7F7F7F');
+    Object.values(S).forEach(r => d.addRow([r.shop, r.y, r.m, r.rev, r.fee, r.adj, r.sett, JSON.stringify(r.wd), JSON.stringify(r.ad)]));
+  }
+
+  function monthRows(ym) {
+    const o = [];
+    result.res.rows.filter(r => r.ym === ym).forEach(r => o.push({ shop: r.shop, v: [r.wdt, r.L, r.T - r.wdt - r.L, r.U, r.V] }));
+    result.tk.forEach(s => s.rows.forEach(r => { if (tkYm(r) === ym) o.push({ shop: s.shop, v: [r.sett, 0, 0, -r.inM, r.need] }); }));
+    return o;
+  }
+  function renderResult() {
+    const { res, tk, newYms, m } = result; $('#out').hidden = false;
+    const yms = Array.from(new Set(res.rows.map(r => r.ym).concat(tk.flatMap(s => s.rows.map(tkYm))))).sort((a, b) => b - a);
+    const sel = $('#monthSel'); sel.innerHTML = yms.map(y => '<option value="' + y + '">' + CORE.ymLabel(y) + '</option>').join('');
+    const newest = Math.max(...Array.from(newYms)); sel.value = String(yms.includes(newest) ? newest : yms[0]);
+    renderMonth(+sel.value);
+    const W = [];
+    res.rows.filter(r => newYms.has(r.ym) && Math.abs(r.S) > 0.5).forEach(r => W.push(r.shop + ' ' + r.label + ': ' + (r.S > 0 ? 'ví nhiều hơn doanh thu income ' : 'income nhiều hơn ví ') + fmt(Math.abs(r.S)) + ' đ (kiểm tra có thiếu file ' + (r.S > 0 ? 'Income' : 'ví') + ' không).'));
+    res.rows.filter(r => newYms.has(r.ym) && r.V < -0.5).forEach(r => W.push(r.shop + ' ' + r.label + ': số tiền cần rút âm ' + fmt(r.V) + ' đ (rút nhiều hơn tiền của tháng).'));
+    tk.filter(s => s.un > 0.5).forEach(s => W.push(s.shop + ': tiền rút nhiều hơn quyết toán đã nạp (' + fmt(s.un) + ' đ). Thiếu file các tháng trước?'));
+    res.shops.filter(s => !rowOfSP(s)).forEach(s => W.push('Shopee ' + s + ' chưa có trong mẫu, file Doanh thu cần rút sẽ tự thêm vào mục SHOP MỚI.'));
+    tk.filter(s => !rowOfTK(s.shop)).forEach(s => W.push(s.shop + ' chưa có trong mẫu, file Doanh thu cần rút sẽ tự thêm vào mục SHOP MỚI.'));
+    $('#warns').innerHTML = W.length ? '<h3>Cần xem lại</h3><ul>' + W.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>' : '<p class="okmsg">Không có cảnh báo.</p>';
+    $('#log').innerHTML = '<h3>Đã nhập</h3><ul>' + m.log.map(l => '<li>' + esc(l.msg) + '</li>').join('') + '</ul>';
+  }
+  function renderMonth(ym) {
+    const rows = monthRows(ym), tot = [0, 0, 0, 0, 0];
+    let h = '<div class="tablewrap"><table class="grid num"><thead><tr><th>Shop</th><th>DT</th><th>Quảng cáo</th><th>Điều chỉnh khác (gồm phí)</th><th>Rút của tháng</th><th>Số tiền cần rút</th></tr></thead><tbody>';
+    rows.forEach(r => { r.v.forEach((x, i) => tot[i] += x); h += '<tr><td class="l">' + esc(r.shop) + '</td>' + r.v.map((x, i) => '<td class="' + (i === 4 ? 'strong ' : '') + (x < 0 ? 'neg' : '') + '">' + fmt(x) + '</td>').join('') + '</tr>'; });
+    $('#monthTable').innerHTML = h + '<tr class="tot"><td class="l">Tổng</td>' + tot.map(x => '<td>' + fmt(x) + '</td>').join('') + '</tr></tbody></table></div>';
+  }
+  $('#monthSel').addEventListener('change', e => renderMonth(+e.target.value));
+
+  /* ---- file Doanh thu cần rút (mẫu có sẵn, nhân viên sửa được) ---- */
+  async function buildTpl(ym) {
+    const wb = new ExcelJS.Workbook(); await wb.xlsx.load(Uint8Array.from(atob(TPL_B64), c => c.charCodeAt(0)).buffer);
+    wb.calcProperties = { fullCalcOnLoad: true };
+    const ws = wb.worksheets[0], y = Math.floor(ym / 100), mo = ym % 100;
+    ws.name = 'DT RÚT T' + mo + '.' + y; ws.getCell('B1').value = 'DOANH THU CẦN RÚT THÁNG ' + mo + '/' + y;
+    ws.getRow(25).hidden = true;
+    const sp = {}, tkm = {};
+    result.res.rows.filter(r => r.ym === ym).forEach(r => { const k = rowOfSP(r.shop); if (k) sp[k] = r; });
+    result.tk.forEach(s => s.rows.forEach(r => { const k = tkYm(r) === ym && rowOfTK(s.shop); if (k) tkm[k] = r; }));
+    Object.keys(ROWSRC).forEach(k => {
+      let v = null; const a = sp[k], b = tkm[k];
+      if (a) v = [a.wdt, -a.U, a.L, a.T - a.wdt - a.L]; else if (b) v = [b.sett, b.inM, 0, 0];
+      if (v) ['D', 'E', 'F', 'G'].forEach((c, i) => { ws.getCell(c + k).value = Math.round(v[i]); });
+      if (ROS[k] && ROS[k].c !== undefined) ws.getCell('C' + k).value = ROS[k].c;
+      if (ROS[k] && ROS[k].j !== undefined) ws.getCell('J' + k).value = ROS[k].j || null;
+    });
+    const cl = o => JSON.parse(JSON.stringify(o));
+    ws.getCell('L13').style = cl(ws.getCell('J13').style); ws.getCell('L13').value = 'Pháp nhân'; ws.getColumn('L').width = 16;
+    [14, 26, 32, 38, 44].forEach(r => { ws.getCell('L' + r).style = cl(ws.getCell('K' + r).style); });
+    leaves(ws).forEach(x => { const o = ROS[x.r] || {}, c = ws.getCell('L' + x.r); c.style = cl(ws.getCell('J' + x.r).style); c.value = o.p !== undefined ? o.p : x.p; if (o.c !== undefined) ws.getCell('C' + x.r).value = o.c; if (o.j !== undefined) ws.getCell('J' + x.r).value = o.j || null; });
+    const nw = [], PF = k => { const m = /^(N[A-Z0-9]+?)_SHOPEE_/.exec(k); return m ? ({ NVSG: 'NVSG', NVHCM: 'NVHCM', NVCN1: 'CN 1', NVU: 'NGUYỄN VŨ' }[m[1]] || '') : ''; };
+    const usedCu = new Set(), add = (k, nm, v) => { const u = CUS.find(x => comp(x.k) === comp(k)); if (u) usedCu.add(u); nw.push({ n: u && u.n ? u.n : nm, p: u ? u.p : PF(k), c: u ? u.c : '', j: u ? u.j : '', v }); };
+    result.res.rows.filter(r => r.ym === ym && !rowOfSP(r.shop)).forEach(r => add(r.shop, r.shop.replace(/^(N[A-Z0-9]+?)_SHOPEE_(.*)$/, 'SHOPEE $2 ($1)').replace(/_/g, ' '), [r.wdt, -r.U, r.L, r.T - r.wdt - r.L]));
+    result.tk.forEach(s => s.rows.forEach(r => { if (tkYm(r) === ym && !rowOfTK(s.shop)) add(s.shop, s.shop, [r.sett, r.inM, 0, 0]); }));
+    CUS.filter(u => !usedCu.has(u)).forEach(u => nw.push({ n: u.n, p: u.p, c: u.c, j: u.j, v: [0, 0, 0, 0] }));
+    if (nw.length) {
+      const h = 46, e = h + nw.length, cp = (to, from) => { for (let c = 2; c <= 12; c++) ws.getCell(to, c).style = JSON.parse(JSON.stringify(ws.getCell(from, c).style)); };
+      cp(h, 44); ws.mergeCells('B' + h + ':C' + h); ws.getCell('B' + h).value = 'SHOP MỚI (chưa có trong mẫu)';
+      ['D', 'E', 'F', 'G', 'H'].forEach(c => ws.getCell(c + h).value = { formula: 'SUM(' + c + (h + 1) + ':' + c + e + ')' });
+      nw.forEach((x, i) => {
+        const r = h + 1 + i; cp(r, 45); ws.getCell('B' + r).value = x.n; ws.getCell('C' + r).value = x.c || 'Quản lý chung'; ws.getCell('J' + r).value = x.j || null; ws.getCell('L' + r).style = cl(ws.getCell('J45').style); ws.getCell('L' + r).value = x.p || '';
+        ['D', 'E', 'F', 'G'].forEach((c, k) => ws.getCell(c + r).value = Math.round(x.v[k]));
+        ws.getCell('H' + r).value = { formula: 'D' + r + '-E' + r + '+F' + r + '+G' + r };
+        ws.getCell('I' + r).value = { formula: 'D' + r + '/(1+LEN(C' + r + ')-LEN(SUBSTITUTE(C' + r + ',"+","")))' };
+        ws.getCell('K' + r).value = '☐'; ws.getCell('K' + r).dataValidation = { type: 'list', allowBlank: true, formulae: ['"☐,☑"'] };
+      });
+      ['C5', 'C6', 'C7', 'C8', 'C9', 'H5', 'H6', 'H7'].forEach(c => { ws.getCell(c).value = { formula: ws.getCell(c).value.formula.replace(/\$45\b/g, '$' + e) }; });
+      ws.getCell('H9').value = { formula: ws.getCell('H9').value.formula + '+H' + h };
+    }
+    /* nhân viên mới: chèn thêm dòng ngay trong bảng Doanh số theo nhân viên */
+    const known = ['B5', 'B6', 'B7', 'B8', 'B9'].map(c => String(ws.getCell(c).value).trim().toLowerCase());
+    const last = nw.length ? 46 + nw.length : 45, ns = [];
+    for (let r = 15; r <= last; r++) { if (!ws.getCell('I' + r).formula) continue; const v = ws.getCell('C' + r).value; String(v && v.richText ? v.richText.map(x => x.text).join('') : v || '').split('+').map(x => x.trim()).forEach(x => { if (x && !known.includes(x.toLowerCase()) && !/quản lý chung|chưa phân công/i.test(x) && !ns.includes(x)) ns.push(x); }); }
+    STAFF.forEach(x => { if (x && !known.includes(x.toLowerCase()) && !ns.includes(x)) ns.push(x); });
+    const k = ns.length, z = last + k;
+    if (k) insertAt10(ws, k);
+    ns.forEach((nm, i) => { const r = 10 + i; ws.getCell('B' + r).value = nm; ws.getCell('B' + r).style = cl(ws.getCell('B5').style); ws.getCell('C' + r).style = cl(ws.getCell('C5').style); ws.getCell('C' + r).value = { formula: 'SUMIF($C$' + (14 + k) + ':$C$' + z + ',"*"&B' + r + '&"*",$I$' + (14 + k) + ':$I$' + z + ')' }; });
+    if (k) ws.getCell('C' + (10 + k)).value = { formula: 'H8-SUM(C5:C' + (9 + k) + ')' };
+    ws.autoFilter = 'B' + (13 + k) + ':L' + z;
+    return new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  $('#dlBtn3').addEventListener('click', async () => {
+    try { const ym = +$('#monthSel').value; await saveBlob(await buildTpl(ym), 'DT_RUT_T' + (ym % 100) + '_' + Math.floor(ym / 100) + '.xlsx'); }
+    catch (e) { setStatus('Có lỗi: ' + (e.message || e), 'warn'); }
+  });
+  function insertAt10(ws, k) {
+    const sh = f => f.replace(/(\$?)([A-Z]{1,2})(\$?)(\d+)/g, (m, a, c, b, r) => +r >= 10 ? a + c + b + (+r + k) : m), cl = o => JSON.parse(JSON.stringify(o));
+    const mgs = (ws.model.merges || []).slice().map(String).filter(m => +/\d+/.exec(m)[0] >= 10);
+    mgs.forEach(m => ws.unMergeCells(m));
+    for (let r = 1; r < 10; r++) for (let c = 1; c <= 12; c++) { const x = ws.getCell(r, c); if (x.formula) x.value = { formula: sh(x.formula) }; }
+    for (let r = ws.rowCount; r >= 10; r--) {
+      const s0 = ws.getRow(r), d0 = ws.getRow(r + k); d0.height = s0.height; d0.hidden = s0.hidden;
+      for (let c = 1; c <= 12; c++) {
+        const a = ws.getCell(r, c), b = ws.getCell(r + k, c), f = a.formula, dv = a.dataValidation;
+        b.value = f ? { formula: sh(f) } : a.value; b.style = cl(a.style);
+        if (dv) b.dataValidation = dv; else delete ws.dataValidations.model[b.address];
+      }
+    }
+    for (let r = 10; r < 10 + k; r++) { const x = ws.getRow(r); x.height = ws.getRow(9).height; x.hidden = false; for (let c = 1; c <= 12; c++) { const q = ws.getCell(r, c); q.value = null; q.style = cl(ws.getCell(9, c).style); delete ws.dataValidations.model[q.address]; } }
+    mgs.forEach(m => ws.mergeCells(m.replace(/([A-Z]+)(\d+)/g, (q, c, r) => c + (+r + k))));
+    (ws.conditionalFormattings || []).forEach(cf => { cf.ref = sh(cf.ref); (cf.rules || []).forEach(r => { if (r.formulae) r.formulae = r.formulae.map(sh); }); });
+  }
+  let TPLW = null;
+  const sv = () => { try { localStorage.setItem('ros_v1', JSON.stringify(ROS)); localStorage.setItem('cus_v1', JSON.stringify(CUS)); localStorage.setItem('staff_v1', JSON.stringify(STAFF)); } catch (_) { } };
+  function renderRoster() {
+    if (!TPLW) return;
+    const inp = (a, v, ls) => '<input class="inp" ' + a + ' value="' + esc(v) + '"' + (ls ? ' list="' + ls + '"' : '') + '>';
+    const names = ['B5', 'B6', 'B7', 'B8', 'B9'].map(c => tv(TPLW.getCell(c).value)).concat(STAFF);
+    $('#stList').innerHTML = names.map(n => '<option value="' + esc(n) + '">').join('');
+    $('#pnList').innerHTML = ['NGUYỄN VŨ', 'NVHCM', 'NVSG', 'CN 1', 'CN 3'].map(n => '<option value="' + esc(n) + '">').join('');
+    $('#nsList').innerHTML = STAFF.map((n, i) => '<span class="chip">' + esc(n) + ' <button class="x" type="button" data-ds="' + i + '">×</button></span>').join('');
+    let h = '<table class="grid"><thead><tr><th>Gian hàng</th><th>Pháp nhân</th><th>Nhân viên phụ trách</th><th>Trạng thái</th><th></th></tr></thead><tbody>';
+    leaves(TPLW).forEach(x => { const o = ROS[x.r] || {}, g = f => o[f] !== undefined ? o[f] : x[f]; h += '<tr><td>' + esc(x.n) + '</td><td>' + inp('data-r="' + x.r + '" data-f="p"', g('p'), 'pnList') + '</td><td>' + inp('data-r="' + x.r + '" data-f="c"', g('c'), 'stList') + '</td><td>' + inp('data-r="' + x.r + '" data-f="j"', g('j')) + '</td><td></td></tr>'; });
+    CUS.forEach((x, i) => { h += '<tr><td>' + inp('data-u="' + i + '" data-f="n"', x.n) + '<div class="muted">mã file: ' + esc(x.k) + '</div></td><td>' + inp('data-u="' + i + '" data-f="p"', x.p, 'pnList') + '</td><td>' + inp('data-u="' + i + '" data-f="c"', x.c, 'stList') + '</td><td>' + inp('data-u="' + i + '" data-f="j"', x.j) + '</td><td><button class="x" type="button" data-du="' + i + '" title="Xóa">×</button></td></tr>'; });
+    $('#roster').innerHTML = h + '</tbody></table>';
+  }
+  $('#roster').addEventListener('input', e => { const x = e.target, d = x.dataset; if (d.r) (ROS[d.r] = ROS[d.r] || {})[d.f] = x.value; else if (d.u && CUS[d.u]) CUS[d.u][d.f] = x.value; sv(); });
+  $('#rosSec').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.du !== undefined) { CUS.splice(+d.du, 1); } else if (d.ds !== undefined) { STAFF.splice(+d.ds, 1); }
+    else if (b.id === 'nsAdd') { const n = $('#nsName').value.trim(); if (!n) return; if (!STAFF.includes(n)) STAFF.push(n); $('#nsName').value = ''; }
+    else if (b.id === 'nkAdd') { const k = $('#nkKey').value.trim(); if (!k) return; CUS.push({ k, n: $('#nkName').value.trim() || k, p: $('#nkPn').value.trim(), c: $('#nkSt').value.trim(), j: '' }); ['#nkKey', '#nkName', '#nkPn', '#nkSt'].forEach(q => $(q).value = ''); }
+    else return; sv(); renderRoster();
+  });
+  (async function initRoster() {
+    try { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(Uint8Array.from(atob(TPL_B64), c => c.charCodeAt(0)).buffer); TPLW = wb.worksheets[0]; renderRoster(); }
+    catch (e) { $('#roster').textContent = 'Không đọc được mẫu: ' + e.message; }
+  })();
+
+  async function saveBlob(blob, name) {
+    if (!blob) return;
+    if (!dlNs) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = (window.lamiLuu?lamiLuu(name, blob):name); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); setStatus('Đã tải ' + name + '.', 'ok'); return; }
+    try { await dlNs.save({ filename: (window.lamiLuu?lamiLuu(name, blob):name), data: blob }); setStatus('Đã lưu ' + name + '.', 'ok'); }
+    catch (e) { setStatus(e && e.code === 'declined' ? 'Bạn đã bỏ qua việc lưu file.' : 'Không lưu được file: ' + ((e && e.message) || e), 'warn'); }
+  }
+  $('#dlBtn').addEventListener('click', () => saveBlob(outBlob, outName));
+  $('#dlBtn2').addEventListener('click', () => saveBlob(outBlob2, outName2));
+  /* ---- LAMI: quét thư mục chung (3 thư mục sàn, đúng tháng dữ liệu) rồi tính luôn ---- */
+  const lamiPlain = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+  window.lamiQuet = async function (h, month) {
+    const pick = [], seen = [];
+    const isTop = (n) => { const p = lamiPlain(n); return /tien ?ve ?vi/.test(p) || (/doanh ?thu/.test(p) && /(shopee|tiktok)/.test(p)); };
+    const grab = async (d, depth) => { for await (const [n, e] of d.entries()) { if (/^[.~$]/.test(n)) continue; if (e.kind === 'file' && /\.xlsx$/i.test(n)) pick.push(await e.getFile()); else if (e.kind === 'directory' && depth < 2) await grab(e, depth + 1); } };
+    for await (const [n, e] of h.entries()) {
+      if (e.kind !== 'directory' || !isTop(n)) continue;
+      for await (const [m, f] of e.entries()) { const k = /\d+/.exec(m); if (f.kind === 'directory' && k && +k[0] === month) { seen.push(n + '/' + m); await grab(f, 0); } }
+    }
+    if (!pick.length) { setStatus('Không thấy file nào trong các thư mục “Tháng ' + month + '” của Tiền về ví, doanh thu và phí Shopee, TikTok.', 'warn'); return { n: 0, seen }; }
+    items = []; await addFiles(pick);
+    const real = items.filter((i) => ['income', 'balance', 'tiktok'].includes(i.kind)), bad = real.filter((i) => !i.shop || !i.ym);
+    if (real.length && !bad.length) { await run(); return { n: pick.length, seen, ran: !!result }; }
+    return { n: pick.length, seen, ran: false };
+  };
+  window.lamiBT = function () {
+    if (!result) return null;
+    const out = [];
+    (result.m.vi || []).filter((x) => x.nhom === 'Bồi thường').forEach((x) => { const m = /(\d{6}[0-9A-Z]{8,10})/.exec(x.ct || ''); out.push({ san: 'Shopee', shop: x.shop, oid: (x.id && x.id !== '-') ? x.id : (m ? m[1] : ''), amt: x.amt, date: String(x.date || '').slice(0, 10), lk: x.lk }); });
+    Object.values(result.S || {}).forEach((r) => (r.ad || []).forEach((x) => out.push({ san: 'TikTok', shop: r.shop, oid: x.rel || x.id, amt: x.a || 0, date: String(x.dt || '').slice(0, 10), lk: x.t === 'nt' ? 'Bồi thường do nền tảng' : 'Bồi thường vận chuyển' })));
+    return out;
+  };
+  renderItems();
+})();
+
+</script>
+<script>document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelector('.wrap').classList.toggle('staff',b.dataset.t==='staff');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));window.scrollTo(0,0)}))</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi" data-lami-host>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/logo-96.png">
+<title>Tiền rút, phí và bồi thường</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#170f12);--ink:light-dark(#3b2a2c,#f6e8ea);--muted:light-dark(#92767a,#c4a3a8);--card:light-dark(#fff,#231719);--line:light-dark(#f6dde2,#3f2930);--soft:light-dark(#fff0f3,#2e1d23);
+  --ok:light-dark(#137a4c,#5fd5a0);--okbg:light-dark(#ddf4e8,#173126);--warn:light-dark(#a04e00,#ffbe6b);--warnbg:light-dark(#fff1dc,#3a2a12);--blue:light-dark(#1d5fa8,#8cc4ff);--bluebg:light-dark(#eef7ff,#1b2838)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;gap:10px;padding:10px max(14px,2.5vw);flex-wrap:wrap;align-items:center}
+.tab{font:inherit;font-weight:700;border:0;cursor:pointer;border-radius:18px;padding:7px 16px 7px 8px;min-height:48px;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--muted);box-shadow:0 4px 14px rgba(216,27,96,.08)}
+.tab .i{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none}
+.tab small{display:block;font-weight:500;font-size:12px;line-height:1.2}
+.tab span:last-child{text-align:left;line-height:1.25}
+.tab.on{color:#fff;background:linear-gradient(135deg,#ff5c8a,#d81b60 55%,#c8101a);box-shadow:0 6px 16px rgba(216,27,96,.3)}
+.tab.on .i{background:rgba(255,255,255,.25)!important}
+.scan{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;white-space:nowrap;background:linear-gradient(135deg,#2bb673,#14875a);color:#fff;box-shadow:0 6px 16px rgba(20,135,90,.28)}
+.btn.ghost{background:var(--soft);color:light-dark(#d81b60,#ff8fb1);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #ff8fb1;outline-offset:2px}
+.st{font-size:13px;color:var(--muted);max-width:420px}
+.frames{flex:1;position:relative;min-height:0;border-top:2px dashed var(--line)}
+.frames>iframe,.frames>.panel{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.frames>[hidden]{display:none}
+.panel{overflow:auto;padding:20px max(14px,2.5vw) 60px}
+.panel h2{font:800 26px/1.1 "Baloo 2","Be Vietnam Pro",sans-serif;margin:0 0 4px}
+.lead{color:var(--muted);max-width:78ch;margin:0 0 14px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{background:var(--card);border-radius:20px;padding:12px 16px;box-shadow:0 6px 18px rgba(216,27,96,.07);border:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.k b{display:block;font:800 28px/1.1 "Baloo 2",sans-serif}.k small{color:var(--muted);font-size:13px}
+.k.on{outline:3px solid #ff8fb1}
+.k.g b{color:var(--ok)}.k.w b{color:var(--warn)}.k.b b{color:var(--blue)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px;flex:1 1 240px;max-width:380px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 6px 18px rgba(216,27,96,.07);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{position:sticky;top:0;background:var(--card);text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px dashed var(--line);vertical-align:top}
+td:nth-child(2),td:nth-child(10){white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;display:inline-block}
+.pill.g{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.b{background:var(--bluebg);color:var(--blue)}
+.neg{color:var(--warn)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:10px;max-width:90ch}
+@media (max-width:760px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.scan{margin-left:0}}
+</style>
+</head>
+<body>
+<script src="../assets/lami.js" data-step="05"></script>
+<div class="bar" role="tablist" aria-label="Các phần của bước 05">
+  <button class="tab" role="tab" type="button" data-t="a" id="tab-a"><span class="i" style="background:#ddf4e8">💸</span><span>Tiền rút và hạch toán phí<small>Income, báo cáo ví, rút tiền</small></span></button>
+  <button class="tab" role="tab" type="button" data-t="b" id="tab-b"><span class="i" style="background:#ffe1ea">🛡️</span><span>Bồi thường có giá<small>Bán hàng, Bảng kê, tra tên shop</small></span></button>
+  <button class="tab" role="tab" type="button" data-t="c" id="tab-c"><span class="i" style="background:#e9e4ff">🔗</span><span>Đối chiếu bồi thường<small>Sàn đã trả chưa</small></span></button>
+  <div class="scan"><button class="btn" id="scan" type="button">🔄 Quét lại dữ liệu</button><span class="st" id="st"></span></div>
+</div>
+<div class="frames">
+  <iframe id="f-a" title="Tiền rút và hạch toán phí" data-src="05a-tien-rut-hach-toan-phi.html" hidden></iframe>
+  <iframe id="f-b" title="Bồi thường có giá" data-src="05b-boi-thuong-co-gia.html" hidden></iframe>
+  <section class="panel" id="f-c" hidden aria-labelledby="ct">
+    <h2 id="ct">🔗 Đối chiếu bồi thường</h2>
+    <p class="lead">Ghép theo <b>mã đơn hàng</b>: danh sách “Bồi thường có giá” (từ MISA, có giá trị đơn) với các khoản sàn thật sự trả vào ví (Shopee: nhóm Bồi thường trong báo cáo ví; TikTok: điều chỉnh bồi thường vận chuyển, nền tảng). Biết đơn nào sàn đã trả, trả đủ chưa, và khoản nào sàn trả mà danh sách chưa có.</p>
+    <div id="cbody"><p class="empty">Bấm <b>🔄 Quét lại dữ liệu</b>, hoặc chạy xong cả thẻ Tiền rút và thẻ Bồi thường, rồi mở lại thẻ này.</p></div>
+  </section>
+</div>
+<script>
+{
+  const L = window.LAMI, $ = (id) => document.getElementById(id), esc = L.esc;
+  const tabs = document.querySelectorAll('.tab'), HASH = { a: 'tien-rut', b: 'boi-thuong', c: 'doi-chieu' };
+  const fmt = (n) => { n = Math.round(n || 0); if (!n) return '-'; const s = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return n < 0 ? '-' + s : s; };
+  const st = (t) => { $('st').innerHTML = t; };
+  function ensure(x) {
+    const f = $('f-' + x);
+    return new Promise((res) => {
+      const ready = () => { try { if (f.contentWindow && f.contentWindow.lamiQuet) return res(f.contentWindow); } catch (e) {} setTimeout(ready, 200); };
+      if (!f.getAttribute('src')) { f.src = f.dataset.src; f.addEventListener('load', ready, { once: true }); } else ready();
+    });
+  }
+  function show(t) {
+    tabs.forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    ['a', 'b', 'c'].forEach((x) => { $('f-' + x).hidden = x !== t; });
+    if (t !== 'c') ensure(t); else renderCompare();
+    try { history.replaceState(null, '', '#' + HASH[t]); } catch (e) {}
+  }
+  tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
+  const start = Object.keys(HASH).find((k) => '#' + HASH[k] === location.hash) || 'a';
+
+  /* ---------- quét lại dữ liệu ---------- */
+  const direct = !!window.showDirectoryPicker && !L.framed;
+  async function refreshScanLabel() {
+    if (!direct) { $('scan').disabled = true; st('Quét thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge. Ở đây bạn chọn file trong từng thẻ.'); return; }
+    const h = await L.getDir(), dm = L.dataMonth();
+    st(h ? 'Thư mục <b>' + esc(h.name) + '</b>, tháng dữ liệu ' + dm.m + '/' + dm.y : 'Chưa kết nối thư mục chung, bấm để chọn.');
+    $('scan').textContent = h ? '🔄 Quét lại dữ liệu' : '📂 Kết nối thư mục và quét';
+  }
+  $('scan').addEventListener('click', async () => {
+    let h = await L.getDir();
+    try {
+      if (!h) { h = await window.showDirectoryPicker({ id: 'lami-chung', mode: 'readwrite' }); await L.saveDir(h); }
+      if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return;
+    } catch (e) { if (!e || e.name !== 'AbortError') st('Không mở được thư mục: ' + esc((e && (e.message || e.name)) || e)); return; }
+    $('scan').disabled = true;
+    const dm = L.dataMonth();
+    try {
+      st('Đang quét thẻ Tiền rút (Tháng ' + dm.m + ')...');
+      const wa = await ensure('a'), ra = await wa.lamiQuet(h, dm.m);
+      st('Đang quét thẻ Bồi thường...');
+      const wb = await ensure('b'), rb = await wb.lamiQuet(h);
+      const msg = [];
+      msg.push(ra.n ? 'Tiền rút: ' + ra.n + ' file' + (ra.ran ? ', đã tính' : ', cần kiểm tra Shop/Tháng') : 'Tiền rút: không thấy file tháng ' + dm.m);
+      msg.push(rb.ran ? 'Bồi thường: đã chạy' : 'Bồi thường: thiếu file, xem thẻ');
+      st(esc(msg.join(' · ')));
+      show(ra.ran && rb.ran ? 'c' : (!ra.ran ? 'a' : 'b'));
+    } catch (e) { st('Có lỗi khi quét: ' + esc((e && e.message) || e)); }
+    $('scan').disabled = false;
+  });
+
+  /* ---------- đối chiếu bồi thường ---------- */
+  let rows = [], filt = 'all';
+  const K = (s) => String(s || '').toUpperCase().replace(/\s+/g, '');
+  function renderCompare() {
+    let A = null, W = null;
+    try { A = $('f-b').contentWindow && $('f-b').contentWindow.lamiBTList ? $('f-b').contentWindow.lamiBTList() : null; } catch (e) {}
+    try { W = $('f-a').contentWindow && $('f-a').contentWindow.lamiBT ? $('f-a').contentWindow.lamiBT() : null; } catch (e) {}
+    if (!A || !W) {
+      $('cbody').innerHTML = '<p class="empty">Cần chạy xong ' + [!W ? '<b>thẻ Tiền rút</b>' : '', !A ? '<b>thẻ Bồi thường</b>' : ''].filter(Boolean).join(' và ') + ' trước, hoặc bấm <b>🔄 Quét lại dữ liệu</b>.</p>';
+      return;
+    }
+    const wm = new Map();
+    W.forEach((x) => { const k = K(x.oid); if (!k) return; const o = wm.get(k) || { oid: x.oid, shop: x.shop, san: x.san, amt: 0, dates: [], lk: new Set() }; o.amt += x.amt || 0; if (x.date) o.dates.push(x.date); o.lk.add(x.lk); wm.set(k, o); });
+    const seen = new Set(); rows = [];
+    A.forEach((a) => {
+      const k = K(a.oid), w = k ? wm.get(k) : null;
+      if (w) seen.add(k);
+      const expect = !/gửi\/trả hàng lại/i.test(a.cls);
+      rows.push({ type: w ? 'paid' : (k ? (expect ? 'unpaid' : 'noexp') : 'nooid'), oid: a.oid, shop: a.shop, san: a.san || (w && w.san) || '', cls: a.cls, eshop: a.eshop, tien: a.tien, paid: w ? w.amt : 0, date: w ? w.dates.sort().slice(-1)[0] : '', lk: w ? [...w.lk].join(', ') : '' });
+    });
+    wm.forEach((w, k) => { if (!seen.has(k)) rows.push({ type: 'extra', oid: w.oid, shop: w.shop, san: w.san, cls: '', eshop: '', tien: 0, paid: w.amt, date: w.dates.sort().slice(-1)[0] || '', lk: [...w.lk].join(', ') }); });
+    const cnt = (t) => rows.filter((r) => t.includes(r.type)).length;
+    const sumPaid = rows.filter((r) => r.type === 'paid').reduce((s, r) => s + r.paid, 0);
+    $('cbody').innerHTML = '<div class="sum">' +
+      '<button class="k g" data-f="paid" type="button"><b>' + cnt(['paid']) + '</b><small>Đơn sàn đã trả · ' + fmt(sumPaid) + ' đ</small></button>' +
+      '<button class="k w" data-f="unpaid" type="button"><b>' + cnt(['unpaid']) + '</b><small>Trong danh sách, chưa thấy sàn trả</small></button>' +
+      '<button class="k b" data-f="extra" type="button"><b>' + cnt(['extra']) + '</b><small>Sàn đã trả, danh sách chưa có</small></button>' +
+      '<button class="k" data-f="all" type="button"><b>' + rows.length + '</b><small>Tất cả (' + cnt(['nooid']) + ' dòng không có mã đơn)</small></button></div>' +
+      '<div class="tools"><input type="search" id="cq" placeholder="Tìm mã đơn, shop, số chứng từ" aria-label="Tìm"><button class="btn ghost" id="cx" type="button">Tải Excel đối chiếu</button></div>' +
+      '<div class="card"><table><thead><tr><th>Tình trạng</th><th>Mã đơn hàng</th><th>Sàn</th><th>Shop</th><th>Số CT eShop</th><th>Phân loại</th><th>Giá trị đơn</th><th>Sàn đã trả</th><th>Chênh lệch</th><th>Ngày trả</th><th>Khoản trên ví</th></tr></thead><tbody id="ctb"></tbody></table></div>' +
+      '<p class="note">Khoản sàn trả lấy từ dữ liệu ví đã nạp ở thẻ Tiền rút (gồm cả dữ liệu cũ các tháng trước). Đơn bồi thường mới có thể chưa được trả trong các tháng đã nạp. Dòng “gửi/trả hàng lại cho khách” không chờ sàn trả nên không tính là chưa trả.</p>';
+    document.querySelectorAll('.k').forEach((b) => b.addEventListener('click', () => { filt = b.dataset.f; table(); }));
+    $('cq').addEventListener('input', table); $('cx').addEventListener('click', excel);
+    table();
+  }
+  const LBL = { paid: ['Sàn đã trả', 'g'], unpaid: ['Chưa thấy sàn trả', 'w'], extra: ['Danh sách chưa có', 'b'], noexp: ['Gửi lại hàng, không chờ trả', ''], nooid: ['Không có mã đơn', 'w'] };
+  const view = () => { const q = K($('cq') ? $('cq').value : ''); return rows.filter((r) => (filt === 'all' || r.type === filt) && (!q || K(r.oid + r.shop + r.eshop).includes(q))); };
+  function table() {
+    document.querySelectorAll('.k').forEach((b) => b.classList.toggle('on', b.dataset.f === filt));
+    const v = view();
+    $('ctb').innerHTML = v.length ? v.slice(0, 1500).map((r) => { const d = r.type === 'paid' ? r.paid - r.tien : 0;
+      return '<tr><td><span class="pill ' + LBL[r.type][1] + '">' + LBL[r.type][0] + '</span></td><td>' + esc(r.oid || '-') + '</td><td>' + esc(r.san) + '</td><td>' + esc(r.shop) + '</td><td>' + esc(r.eshop) + '</td><td>' + esc(r.cls) + '</td>' +
+        '<td class="n">' + fmt(r.tien) + '</td><td class="n">' + fmt(r.paid) + '</td><td class="n' + (d < -0.5 ? ' neg' : '') + '">' + (r.type === 'paid' ? fmt(d) : '') + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.lk) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="11" class="empty">Không có dòng nào.</td></tr>';
+  }
+  async function excel() {
+    let EJ = null; try { EJ = $('f-a').contentWindow.ExcelJS; } catch (e) {}
+    if (!EJ) { st('Chưa tải xong thư viện Excel, thử lại sau giây lát.'); return; }
+    const wb = new EJ.Workbook(), ws = wb.addWorksheet('Đối chiếu bồi thường');
+    const H = ['Tình trạng', 'Mã đơn hàng', 'Sàn', 'Shop', 'Số chứng từ eShop', 'Phân loại', 'Giá trị đơn', 'Sàn đã trả', 'Chênh lệch', 'Ngày trả', 'Khoản trên ví'];
+    ws.addRow(H); ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }; ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD81B60' } };
+    view().forEach((r) => ws.addRow([LBL[r.type][0], r.oid, r.san, r.shop, r.eshop, r.cls, r.tien || null, r.paid || null, r.type === 'paid' ? r.paid - r.tien : null, r.date, r.lk]));
+    [20, 22, 10, 26, 18, 40, 14, 14, 14, 12, 34].forEach((w, i) => { ws.getColumn(i + 1).width = w; if (i >= 6 && i <= 8) ws.getColumn(i + 1).numFmt = '#,##0;[Red]-#,##0'; });
+    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(ws.rowCount, 2), column: H.length } }; ws.views = [{ state: 'frozen', ySplit: 1 }];
+    const dm = L.dataMonth(), blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const name = (window.lamiLuu ? lamiLuu : String)('Đối chiếu bồi thường T' + dm.m + '-' + dm.y + '.xlsx');
+    const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  }
+
+  refreshScanLabel();
+  show(start);
+}
+</script>
+</body>
+</html>

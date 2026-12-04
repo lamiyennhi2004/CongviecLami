@@ -1,0 +1,427 @@
+/* LAMI - phần dùng chung cho trang chủ và 9 bước (bước 05 gồm 2 công cụ)
+   - danh sách bước, file đầu vào, file kết quả (tên dữ liệu)
+   - cài đặt (localStorage 'lami-settings'), tên file tùy chỉnh ('lami-names'), tiến độ ('lami-done-YYYY-MM')
+   - thư mục dữ liệu chung (IndexedDB 'lami-du-lieu-chung', khóa 'dir')
+   - đổi tên file tải về sang tiếng Việt có dấu: lamiTen(tenGoc)
+   - menu bên trái + dải "cần làm trước" trên đầu mỗi công cụ */
+(function () {
+  'use strict';
+  var STAGES = [
+    { id: 'A', c: '#ffe1ea', d: '#c2185b', name: 'Gộp dữ liệu sàn', note: 'Làm đầu tiên mỗi tháng: gom file thô của Shopee và TikTok thành file tổng hợp.' },
+    { id: 'B', c: '#ffe8d4', d: '#c25a0a', name: 'Dò soát và đối chiếu đơn', note: 'Dùng file tổng hợp ở giai đoạn 1 cùng file MISA (Bảng kê, Bán hàng, Chi tiết doanh thu).' },
+    { id: 'R', c: '#ddf4e8', d: '#137a4c', name: 'Tiền rút, phí và bồi thường', note: 'Một bước, hai thẻ: đối chiếu tiền rút, hạch toán phí rồi cập nhật bồi thường có giá.' },
+    { id: 'C', c: '#e9e4ff', d: '#5b3fc4', name: 'Báo cáo và tính thưởng', note: 'Chạy khi số liệu đơn sàn đã dò soát xong.' },
+    { id: 'D', c: '#fff1bf', d: '#8a6200', name: 'Kế toán', note: 'Độc lập với dữ liệu sàn, làm lúc nào cũng được.' }
+  ];
+  var STEPS = [
+    { n: '01', stage: 'A', ic: '🧺', file: '01-gop-du-lieu-san.html', title: 'Gộp dữ liệu sàn', sub: 'Tiền về ví, doanh thu và phí Shopee, TikTok', needs: [], shared: true,
+      inputs: [['Thư mục “Tiền về ví shopee”', 'Các file my_balance_transaction_report của từng shop, chia theo thư mục tháng'],
+        ['Thư mục “doanh thu và phí shopee”', 'File Income của Shopee, có sheet Doanh thu và Adjustment'],
+        ['Thư mục “doanh thu và phí tiktok”', 'File income TikTok, có sheet Order details hoặc Chi tiết đơn hàng']] },
+    { n: '02', stage: 'A', ic: '🧾', file: '02-gop-bao-cao-don.html', title: 'Gộp báo cáo đơn Shopee và TikTok', sub: 'Báo cáo đơn tổng hợp để tra tên shop', needs: [], shared: false,
+      inputs: [['BaoCao_Shopee_YYYY-MM.xlsx', 'Tên có chữ “shopee”, 2 ký tự cuối là tháng; sheet Shopee_Orders'],
+        ['T07_TIKTOK_<tên shop>.xlsx', 'Tên có chữ “tiktok”; có chữ “trả hàng”, “hoàn tiền”, “refund” hoặc “return” là file đơn trả']] },
+    { n: '03', stage: 'B', ic: '🔍', file: '03-do-soat-don-san.html', title: 'Dò soát đơn sàn', sub: 'Cập nhật Tổng hợp đơn và DOANH THU', needs: ['01', '02'], shared: true,
+      inputs: [['Tong_hop_don.xlsx', 'Bắt buộc; có sheet Kênh sàn và Bồi thường'],
+        ['Bang_ke_hoa_don.xlsx / Ban_hang.xlsx', 'Cần ít nhất 1 trong 2, xuất từ MISA'],
+        ['Chi_tiet_doanh_thu.xlsx', 'Chi tiết doanh thu - lợi nhuận, xuất từ MISA'],
+        ['Báo cáo Shopee tổng hợp', 'Kết quả bước 02'],
+        ['Tong_hop_don_hang_TIKTOK.xlsx', 'Có sheet “Tất cả đơn hàng”'],
+        ['DOANH_THU_CHI_TIET_DON_SAN.xlsx', 'Có sheet TỔNG HỢP; không có thì bỏ qua phần DOANH THU'],
+        ['Tiền về ví, doanh thu và chi phí Shopee / TikTok', 'Kết quả bước 01 (trong thư mục ket_qua)']],
+      note: 'Bước này nhận file theo nội dung, tên file không bắt buộc.' },
+    { n: '04', stage: 'B', ic: '⚖️', file: '04-doi-chieu-shopee-eshop.html', title: 'Đối chiếu Shopee và eShop', sub: 'Đơn hàng và Adjustment', needs: ['02', '03'], shared: true,
+      inputs: [['BaoCao_Shopee_YYYY-MM.xlsx', 'Sheet Shopee_Orders của tháng cần đối chiếu'],
+        ['Báo cáo Shopee tổng hợp', 'Tên có “Shopee tổng hợp” (bước 02)'],
+        ['Income....xlsx', 'File Income Shopee, trong các thư mục tháng'],
+        ['Chi_tiet_don_hang_theo_kenh.xlsx', 'Xuất từ eShop'],
+        ['Tổng hợp đơn', 'Tên có “tổng hợp đơn” (bước 03)'],
+        ['Phan_loai_kho.xlsx', 'Tuỳ chọn; không có thì lấy từ Báo cáo Shopee tổng hợp']] },
+    { n: '05', stage: 'R', ic: '💸', file: '05-tien-rut-va-boi-thuong.html', title: 'Tiền rút, phí và bồi thường', sub: 'Tiền rút, hạch toán phí và bồi thường có giá', needs: ['02'], shared: true,
+      parts: [{ id: 'a', ic: '💸', title: 'Tiền rút và hạch toán phí', file: '05a-tien-rut-hach-toan-phi.html' }, { id: 'b', ic: '🛡️', title: 'Bồi thường có giá', file: '05b-boi-thuong-co-gia.html' }],
+      note: 'Thẻ Tiền rút cần file Income và báo cáo ví; thẻ Bồi thường cần Bán hàng, Bảng kê và báo cáo đơn tổng hợp (bước 02) để tra tên shop. Thẻ Bồi thường dùng thư mục chung.',
+      inputs: [['File tổng hợp lần trước', 'Kết quả “Đối chiếu Shopee TikTok đến tháng ...” của chính bước này'],
+        ['..._YYYYMMDD_YYYYMMDD_<SHOP>.xlsx', 'File Income đã phát hành của từng shop Shopee'],
+        ['my_balance_transaction_report', 'Báo cáo ví Shopee (sheet Transaction Report)'],
+        ['T07_TIKTOK_<tên shop>.xlsx', 'Income TikTok có sheet Lịch sử rút tiền'],
+        ['Bồi thường có giá.xlsx', 'Danh sách cũ (tên có “bồi thường”), có cột STT, Số chứng từ eShop, Phân loại'],
+        ['Bán hàng (MISA eShop)', 'Tên có “bán hàng”'], ['Bảng kê hóa đơn', 'Tên có “bảng kê” và “hóa đơn”'],
+        ['Báo cáo Shopee tổng hợp', 'Tuỳ chọn, tra tên shop; tên có “shopee” và “tổng hợp” hoặc “báo cáo” (bước 02)'],
+        ['Tong_hop_don_hang_TIKTOK.xlsx', 'Tuỳ chọn, tra tên shop; tên có “tiktok” và “đơn hàng”']] },
+    { n: '06', stage: 'C', ic: '🏆', file: '06-tinh-thuong-kho.html', title: 'Tính thưởng kho', sub: 'Thưởng bộ phận kho theo tháng', needs: ['02'], shared: true,
+      inputs: [['Bảng kê hóa đơn', 'Tên có “bảng kê”'], ['Chi tiết doanh thu - lợi nhuận', 'Tên có “chi tiết”'],
+        ['Báo cáo Shopee tổng hợp', 'Tên có “shopee”, ưu tiên file có “tổng hợp” (bước 02)']] },
+    { n: '07', stage: 'C', ic: '📊', file: '07-bao-cao-doanh-thu.html', title: 'Báo cáo doanh thu', sub: 'Doanh thu và doanh số nhân viên', needs: [], shared: false,
+      inputs: [['SR.xlsx, VP.xlsx, TRADE.xlsx, SAN.xlsx', 'Tên có chữ SR, VP, TRADE hoặc SAN đứng riêng'],
+        ['Báo cáo tháng trước', 'BAO_CAO_THANG_TRUOC hoặc báo cáo doanh thu tháng gần nhất (giữ đúng mẫu)'], ['LOGO....png', 'Tuỳ chọn']] },
+    { n: '08', stage: 'D', ic: '🏷️', file: '08-gia-nhap-gan-nhat.html', title: 'Cập nhật giá nhập gần nhất', sub: 'Giá nhập và giá combo', needs: [], shared: false,
+      inputs: [['Giá nhập tháng XX.xlsx', 'Bảng giá tháng trước (kết quả bước này tháng trước); số trong tên là tháng'],
+        ['So_chi_tiet_mua_hang.xlsx', 'Sổ chi tiết mua hàng'], ['So_chi_tiet_ban_hang.xlsx', 'Sổ chi tiết bán hàng']] },
+    { n: '09', stage: 'D', ic: '🏦', file: '09-doi-chieu-ngan-hang.html', title: 'Đối chiếu ngân hàng', sub: 'Phiếu AMIS và số dư sao kê', needs: [], shared: false,
+      inputs: [['884_1.xls, 192_1.xls...', 'Sao kê ngân hàng, tên là số tài khoản'],
+        ['So_tien_gui_ngan_hang_tong_hop.xlsx', 'Sổ tiền gửi AMIS'], ['So_tien_gui_ngan_hang_da_co.xlsx', 'Phiếu đã có trên AMIS'],
+        ['Danh_sach_nha_cung_cap.xlsx', 'Tuỳ chọn'], ['phieu_chi_tien_gui.xls, mau_phieu_chuyen_tien_noi_bo.xls', 'Mẫu nhập AMIS, tuỳ chọn']] }
+  ];
+  /* Tên file kết quả: tên gốc của công cụ -> tên tải về. {1}, {2} là phần lấy từ tên gốc (tháng, năm, số tài khoản...).
+     keep: chữ phải còn trong tên để bước sau (hoặc chính bước đó) vẫn nhận ra file. */
+  var NAMES = [
+    { id: 'r01a', step: '01', re: /^tien[ _]ve[ _]vi[ _]shopee\.xlsx$/i, to: 'Tiền về ví Shopee', ex: 'tien ve vi shopee.xlsx' },
+    { id: 'r01b', step: '01', re: /^doanh[ _]thu[ _]va[ _]chi[ _]phi[ _]shopee\.xlsx$/i, to: 'Doanh thu và chi phí Shopee', ex: 'doanh thu va chi phi shopee.xlsx' },
+    { id: 'r01c', step: '01', re: /^doanh[ _]thu[ _]va[ _]chi[ _]phi[ _]tiktok\.xlsx$/i, to: 'Doanh thu và chi phí TikTok', ex: 'doanh thu va chi phi tiktok.xlsx' },
+    { id: 'r02', step: '02', re: /^Tong_hop_Shopee_TikTok\.xlsx$/i, to: 'Báo cáo Shopee tổng hợp kèm TikTok', ex: 'Tong_hop_Shopee_TikTok.xlsx',
+      keep: { c: /shopeetonghop/, msg: 'cần giữ cụm “Shopee tổng hợp” để bước 04 nhận ra' } },
+    { id: 'r03a', step: '03', re: /^Tong_hop_don_DA_CAP_NHAT\.xlsx$/i, to: 'Tổng hợp đơn đã cập nhật', ex: 'Tong_hop_don_DA_CAP_NHAT.xlsx',
+      keep: { c: /tonghopdon/, msg: 'cần giữ cụm “Tổng hợp đơn” để bước 04 nhận ra' } },
+    { id: 'r03b', step: '03', re: /^DOANH_THU_CHI_TIET_DON_SAN_DA_CAP_NHAT\.xlsx$/i, to: 'Doanh thu chi tiết đơn sàn đã cập nhật', ex: 'DOANH_THU_CHI_TIET_DON_SAN_DA_CAP_NHAT.xlsx' },
+    { id: 'r03c', step: '03', re: /^BAO_CAO_DO_SOAT\.xlsx$/i, to: 'Báo cáo dò soát', ex: 'BAO_CAO_DO_SOAT.xlsx' },
+    { id: 'r04', step: '05', re: /^B[OỒ]I_TH[UƯ][OƠỜ]NG_C[OÓ]_GI[AÁ]\.xlsx$/i, to: 'Bồi thường có giá', ex: 'BỒI_THƯỜNG_CÓ_GIÁ.xlsx',
+      keep: { c: /boithuong/, msg: 'cần giữ chữ “bồi thường” để tháng sau bước 05 tự lấy làm danh sách cũ' } },
+    { id: 'r05a', step: '04', re: /^K[EẾ]T_QU[AẢ]_[ĐD][OỐ]I_CHI[EẾ]U_SHOPEE_V[OỚ]I_ESHOP(.*)\.xlsx$/i, to: 'Kết quả đối chiếu Shopee với eShop{1}', ex: 'KẾT_QUẢ_ĐỐI_CHIẾU_SHOPEE_VỚI_ESHOP_2026-11.xlsx',
+      keep: { c: /^ketquadoichieu/, msg: 'cần bắt đầu bằng “Kết quả đối chiếu” để lần sau bước 04 bỏ qua file kết quả cũ' } },
+    { id: 'r05b', step: '04', re: /^K[EẾ]T_QU[AẢ]_[ĐD][OỐ]I_CHI[EẾ]U_ESHOP_V[OỚ]I_SHOPEE(.*)\.xlsx$/i, to: 'Kết quả đối chiếu eShop với Shopee{1}', ex: 'KẾT_QUẢ_ĐỐI_CHIẾU_ESHOP_VỚI_SHOPEE_2026-11.xlsx',
+      keep: { c: /^ketquadoichieu/, msg: 'cần bắt đầu bằng “Kết quả đối chiếu” để lần sau bước 04 bỏ qua file kết quả cũ' } },
+    { id: 'r05c', step: '04', re: /^Doi_chieu_Adjustment_va_eShop(.*)\.xlsx$/i, to: 'Đối chiếu Adjustment và eShop{1}', ex: 'Doi_chieu_Adjustment_va_eShop_T11-2026.xlsx',
+      keep: { c: /^doichieuadjustmentvaeshop/, msg: 'cần bắt đầu bằng “Đối chiếu Adjustment và eShop” để lần sau bước 04 bỏ qua file kết quả cũ' } },
+    { id: 'r06a', step: '05', re: /^doi_chieu_shopee_tiktok_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Đối chiếu Shopee TikTok đến tháng {1}-{2}', ex: 'doi_chieu_shopee_tiktok_den_thang_11_2026.xlsx' },
+    { id: 'r06b', step: '05', re: /^phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Phí giao không thành công không xuất hóa đơn đến tháng {1}-{2}', ex: 'phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_11_2026.xlsx' },
+    { id: 'r06c', step: '05', re: /^DT_RUT_T(\d+)_(\d+)\.xlsx$/i, to: 'Doanh thu cần rút T{1}-{2}', ex: 'DT_RUT_T11_2026.xlsx' },
+    { id: 'r07', step: '06', re: /^TINH_THUONG_KHO_(.+)\.xlsx$/i, to: 'Tính thưởng kho {1}', ex: 'TINH_THUONG_KHO_11_2026.xlsx',
+      keep: { s: /^tinh ?thuong/, msg: 'cần bắt đầu bằng “Tính thưởng” để bước 06 không đọc nhầm file kết quả' } },
+    { id: 'r08a', step: '07', re: /^BAO_CAO_DOANH_THU_NGUYEN_VU_T(\d+)_(\d+)\.xlsx$/i, to: 'Báo cáo doanh thu Nguyễn Vũ T{1} {2}', ex: 'BAO_CAO_DOANH_THU_NGUYEN_VU_T11_2026.xlsx',
+      keep: { s: /bao cao doanh thu.*t\d{2}[ _]+\d{4}/, msg: 'cần có “Báo cáo doanh thu” và “T{1} {2}” để tháng sau bước 07 lấy làm mẫu' } },
+    { id: 'r08b', step: '07', re: /^DU_LIEU_DA_XU_LY_T(\d+)_(\d+)\.xlsx$/i, to: 'Dữ liệu đã xử lý T{1} {2}', ex: 'DU_LIEU_DA_XU_LY_T11_2026.xlsx',
+      keep: { s: /^du lieu da xu ly/, msg: 'cần bắt đầu bằng “Dữ liệu đã xử lý” để bước 07 không đọc nhầm' } },
+    { id: 'r09', step: '08', re: /^gia_nhap_thang_(\d+)\.xlsx$/i, to: 'Giá nhập tháng {1}', ex: 'gia_nhap_thang_12.xlsx' },
+    { id: 'r10a', step: '09', re: /^1_Phieu_chi_nhap_AMIS\.xlsx$/i, to: '1. Phiếu chi nhập AMIS', ex: '1_Phieu_chi_nhap_AMIS.xlsx',
+      keep: { s: /^1\W*phieu chi nhap/, msg: 'cần bắt đầu bằng “1. Phiếu chi nhập” để lần sau bước 09 bỏ qua file kết quả' } },
+    { id: 'r10b', step: '09', re: /^2_Chuyen_tien_noi_bo_nhap_AMIS\.xlsx$/i, to: '2. Chuyển tiền nội bộ nhập AMIS', ex: '2_Chuyen_tien_noi_bo_nhap_AMIS.xlsx',
+      keep: { s: /^2\W*chuyen tien noi bo nhap/, msg: 'cần bắt đầu bằng “2. Chuyển tiền nội bộ nhập” để lần sau bước 09 bỏ qua file kết quả' } },
+    { id: 'r10c', step: '09', re: /^3_Bao_cao_doi_chieu\.xlsx$/i, to: '3. Báo cáo đối chiếu', ex: '3_Bao_cao_doi_chieu.xlsx',
+      keep: { s: /^3\W*bao cao doi chieu/, msg: 'cần bắt đầu bằng “3. Báo cáo đối chiếu” để lần sau bước 09 bỏ qua file kết quả' } },
+    { id: 'r10d', step: '09', re: /^4_Sao_ke_(.+)_to_mau\.xlsx$/i, to: '4. Sao kê {1} tô màu', ex: '4_Sao_ke_884_to_mau.xlsx',
+      keep: { s: /^4\W*sao ke/, msg: 'cần bắt đầu bằng “4. Sao kê” để lần sau bước 09 bỏ qua file kết quả' } },
+    { id: 'r10e', step: '09', re: /^doi-chieu-ngan-hang-(.+)\.xlsx$/i, to: 'Đối chiếu ngân hàng {1}', ex: 'doi-chieu-ngan-hang-884.xlsx' }
+  ];
+  STEPS.sort(function (a, b) { return a.n < b.n ? -1 : 1; });
+  /* Dữ liệu đầu vào dùng chung: lưu 1 chỗ, nhiều bước dùng.
+     where: chỗ lưu trong thư mục chung; root: bước 03 chỉ đọc file nằm ngay thư mục chính (và KET_QUA) */
+  var INPUTS = [
+    { id: 'inc', name: 'File Income Shopee', ex: 'Income.đã phát hành..._20261101_20261130_NVU_SHOPEE_1.xlsx', where: 'doanh thu và phí shopee/Tháng 11/', steps: ['01', '04', '05'],
+      test: function (c, p) { return /doanhthuvaphishopee/.test(p) || (/income/.test(c) && !/tiktok/.test(c)); } },
+    { id: 'vi', name: 'Báo cáo ví Shopee', ex: 'my_balance_transaction_report....xlsx', where: 'Tiền về ví shopee/Tháng 11/', steps: ['01', '05'],
+      test: function (c, p) { return /balancetransaction/.test(c) || /tienvevishopee\//.test(p); } },
+    { id: 'tti', name: 'File income TikTok', ex: 'T11_TIKTOK_<tên shop>.xlsx', where: 'doanh thu và phí tiktok/Tháng 11/', steps: ['01', '05'],
+      test: function (c, p) { return /doanhthuvaphitiktok\//.test(p); } },
+    { id: 'bk', name: 'Bảng kê hóa đơn (MISA)', ex: 'Bang_ke_hoa_don.xlsx', where: '', root: true, steps: ['03', '05', '06'],
+      test: function (c) { return /bangke/.test(c); } },
+    { id: 'bh', name: 'Bán hàng (MISA eShop)', ex: 'Ban_hang.xlsx', where: '', root: true, steps: ['03', '05'],
+      test: function (c) { return /banhang/.test(c) && !/sochitiet|tonghop/.test(c); } },
+    { id: 'ct', name: 'Chi tiết doanh thu - lợi nhuận', ex: 'Chi_tiet_doanh_thu.xlsx', where: '', root: true, steps: ['03', '06'],
+      test: function (c) { return /chitietdoanhthu/.test(c) && !/donsan|dacapnhat/.test(c); } },
+    { id: 'th', name: 'Tổng hợp đơn', ex: 'Tong_hop_don.xlsx', where: '', root: true, steps: ['03', '04'], note: 'Bước 03 cập nhật thành “Tổng hợp đơn đã cập nhật” trong KET_QUA',
+      test: function (c) { return /tonghopdon/.test(c) && !/tonghopdonhang/.test(c); } },
+    { id: 'dt', name: 'DOANH THU CHI TIẾT ĐƠN SÀN', ex: 'DOANH_THU_CHI_TIET_DON_SAN.xlsx', where: '', root: true, steps: ['03'],
+      test: function (c) { return /doanhthuchitietdonsan/.test(c); } },
+    { id: 'bcm', name: 'Báo cáo đơn Shopee theo tháng', ex: 'BaoCao_Shopee_2026-11.xlsx', where: 'Báo cáo đơn sàn/', steps: ['02', '04'],
+      test: function (c, p, raw) { return /^baocaoshopee/.test(c) && /\d{4}-\d{2}/.test(raw); } },
+    { id: 'ttd', name: 'Đơn hàng TikTok', ex: 'Tong_hop_don_hang_TIKTOK.xlsx', where: '', root: true, steps: ['03', '05'],
+      test: function (c) { return /tiktok/.test(c) && /donhang/.test(c); } },
+    { id: 'bct', name: 'Báo cáo Shopee tổng hợp', ex: 'Báo cáo Shopee tổng hợp kèm TikTok.xlsx', where: '', root: true, steps: ['03', '04', '05', '06'], from: '02',
+      test: function (c) { return /shopeetonghop/.test(c); } },
+    { id: 'ctk', name: 'Chi tiết đơn hàng theo kênh', ex: 'Chi_tiet_don_hang_theo_kenh.xlsx', where: '', steps: ['04'],
+      test: function (c) { return /chitietdonhangtheokenh/.test(c); } },
+    { id: 'bt', name: 'Bồi thường có giá (danh sách cũ)', ex: 'Bồi thường có giá.xlsx', where: '', steps: ['05'], from: '05',
+      test: function (c) { return /boithuong/.test(c) && !/saoluu/.test(c); } }
+  ];
+  var byN = {}; STEPS.forEach(function (s) { byN[s.n] = s; });
+  STEPS.forEach(function (s) { s.usedBy = STEPS.filter(function (o) { return o.needs.indexOf(s.n) >= 0; }).map(function (o) { return o.n; }); s.outputs = NAMES.filter(function (r) { return r.step === s.n; }); });
+
+  /* File kết quả dùng lại làm nguồn tháng sau: quy tắc tên -> bước nhận, ô file nhận */
+  var CARRY = {
+    r03a: { step: '03', sel: '#inFiles', what: 'Tổng hợp đơn' },
+    r03b: { step: '03', sel: '#inFiles', what: 'DOANH THU CHI TIẾT ĐƠN SÀN' },
+    r06a: { step: '05', part: 'a', sel: '#pickBase', what: 'dữ liệu cũ' },
+    r04: { step: '05', part: 'b', sel: 'input[data-slot="0"]', what: 'danh sách bồi thường cũ' },
+    r08a: { step: '07', sel: '#f-tmpl', what: 'báo cáo tháng trước' },
+    r09: { step: '08', sel: '#fMaster', what: 'bảng giá nhập tháng trước' }
+  };
+
+  /* ---------- lưu trên máy ---------- */
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var DEF = { vnNames: true, theme: 'auto', month: '', autoCarry: true };
+  function settings() { var s = lsGet('lami-settings', {}), o = {}; for (var k in DEF) o[k] = (s && s[k] !== undefined) ? s[k] : DEF[k]; return o; }
+  function setSetting(k, v) { var s = settings(); s[k] = v; lsSet('lami-settings', s); applyTheme(); }
+  function workMonth() { var m = settings().month; if (/^\d{4}-\d{2}$/.test(m)) return m; var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  /* tháng dữ liệu = tháng trước tháng làm việc (đầu tháng 12 làm số liệu tháng 11) */
+  function dataMonth() { var p = workMonth().split('-'), y = +p[0], m = +p[1] - 1; if (m < 1) { m = 12; y--; } return { y: y, m: m }; }
+  function doneMap() { return lsGet('lami-done-' + workMonth(), {}); }
+  function setDone(n, v) { var d = doneMap(); if (v) d[n] = 1; else delete d[n]; lsSet('lami-done-' + workMonth(), d); }
+  function overrides() { return lsGet('lami-names', {}); }
+  function setOverride(id, t) { var o = overrides(); if (t) o[id] = t; else delete o[id]; lsSet('lami-names', o); }
+  function applyTheme() { var t = settings().theme; if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
+
+  /* ---------- tên file có dấu ---------- */
+  function strip(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase(); }
+  function cleanPart(x) { return String(x || '').replace(/(\d)_(\d)/g, '$1-$2').replace(/_/g, ' '); }
+  function build(rule, tpl, m) {
+    var out = String(tpl).replace(/\{(\d)\}/g, function (_, i) { return cleanPart(m[+i]); });
+    out = out.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    return (out || 'ket qua').normalize('NFC') + '.xlsx';
+  }
+  function keepOk(rule, fileName) {
+    if (!rule.keep) return true;
+    var base = strip(fileName.replace(/\.xlsx?$/i, ''));
+    if (rule.keep.c) return rule.keep.c.test(base.replace(/[^a-z0-9]/g, ''));
+    return rule.keep.s.test(base.replace(/[^a-z0-9]+/g, ' ').trim());
+  }
+  function ruleFor(name) { name = String(name || '').normalize('NFC'); for (var i = 0; i < NAMES.length; i++) { var m = NAMES[i].re.exec(name); if (m) return { r: NAMES[i], m: m }; } return null; }
+  function lamiTen(name) {
+    if (!settings().vnNames) return name;
+    var f = ruleFor(name); if (!f) return name;
+    var o = overrides()[f.r.id], out = o ? build(f.r, o, f.m) : null;
+    if (!out || !keepOk(f.r, out)) out = build(f.r, f.r.to, f.m);
+    return out;
+  }
+  function preview(rule, tpl) { var m = rule.re.exec(rule.ex) || []; return build(rule, tpl || rule.to, m); }
+  window.lamiTen = lamiTen;
+  /* file kết quả có khớp quy tắc này không (tên gốc hoặc tên có dấu, kể cả tên đã sửa) */
+  function outMatch(rule, fileName) {
+    var nm = String(fileName).normalize('NFC');
+    if (rule.re.test(nm)) return true;
+    var c = strip(nm.replace(/\.xlsx?$/i, '')).replace(/[^a-z0-9]/g, '');
+    return [overrides()[rule.id], rule.to].some(function (t) {
+      if (!t) return false;
+      var head = strip(String(t).split('{')[0]).replace(/[^a-z0-9]/g, '');
+      return head.length >= 4 && (t.indexOf('{') >= 0 ? c.indexOf(head) === 0 : c === head);
+    });
+  }
+  /* nhật ký kết quả: mỗi lần một bước lưu hoặc tải file */
+  var curStep = '', curPart = '';
+  function logOut(name, how) {
+    if (!curStep || !name) return;
+    var lg = lsGet('lami-log', []), now = Date.now();
+    if (lg.some(function (x) { return x.name === name && now - x.t < 8000; })) return;
+    lg.unshift({ n: curStep, name: String(name), t: now, how: how || '' });
+    lsSet('lami-log', lg.slice(0, 300));
+    var d = new Date(), wm = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    if (wm === workMonth()) setDone(curStep, true);
+    try { if (host) side(page); } catch (e) {}
+  }
+  function carryRule(fileName) { for (var id in CARRY) { var r = NAMES.filter(function (x) { return x.id === id; })[0]; if (r && outMatch(r, fileName)) return r; } return null; }
+  function saveLast(name, blob) {
+    var r = carryRule(name); if (!r || !blob) return;
+    kv('last:' + r.id, { name: String(name), blob: blob, t: Date.now() }).then(function () { try { carryUI(); } catch (e) {} }).catch(function () {});
+  }
+  window.lamiLuu = function (name, blob) { var nn = lamiTen(name); try { logOut(nn); } catch (e) {} try { if (blob) saveLast(nn, blob); } catch (e) {} return nn; };
+
+  /* ---------- thư mục dữ liệu chung ---------- */
+  function db() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('lami-du-lieu-chung', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+    });
+  }
+  function kv(k, v, del) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction('kv', v === undefined && !del ? 'readonly' : 'readwrite').objectStore('kv');
+        var r = del ? t.delete(k) : (v === undefined ? t.get(k) : t.put(v, k));
+        r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+      });
+    });
+  }
+  function getDir() { try { return kv('dir').catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } }
+  function saveDir(h) { try { return kv('dir', h).catch(function () {}); } catch (e) { return Promise.resolve(); } }
+  function forgetDir() { try { return kv('dir', undefined, true).catch(function () {}); } catch (e) { return Promise.resolve(); } }
+  var embedded = (function () { try { return window.parent !== window && window.parent.document.documentElement.hasAttribute('data-lami-host'); } catch (e) { return false; } })();
+  if (embedded) { try { if (!window.claude && window.parent.claude) window.claude = window.parent.claude; } catch (e) {} }
+  var framed = (function () { try { if (embedded) return window.parent !== window.top; return window.top !== window.self; } catch (e) { return true; } })();
+
+  /* ---------- tải file: đổi tên, và dùng "downloads" khi trang chạy trong Claude ---------- */
+  var dlNs = null;
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { dlNs = d; }).catch(function () {}); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[download]') : null;
+    if (!a) return;
+    var nm = a.getAttribute('download'); if (nm) { var nn = lamiTen(nm); if (nn !== nm) a.setAttribute('download', nn); try { logOut(nn); } catch (er) {} }
+    var href = a.getAttribute('href') || '';
+    if (/^(blob:|data:)/.test(href) && carryRule(a.getAttribute('download') || '')) { var dn = a.getAttribute('download'); fetch(href).then(function (r) { return r.blob(); }).then(function (b) { saveLast(dn, b); }).catch(function () {}); }
+    if (!dlNs || !/^(blob:|data:)/.test(href)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    fetch(href).then(function (r) { return r.blob(); })
+      .then(function (b) { return dlNs.save({ filename: a.getAttribute('download') || 'Kết quả.xlsx', data: b }); })
+      .catch(function (err) { console.warn('Không lưu được file:', err); });
+  }, true);
+
+  /* ---------- menu bên trái ---------- */
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var FONT = '"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif', ROUND = '"Baloo 2","Be Vietnam Pro",system-ui,sans-serif';
+  var CSS = ':host{all:initial;--sb:#fffaf3;--sk:#3b2a2c;--sm:#9a7d80;--sh:#fff0f3;--ln:#f6d5dc}' +
+    ':host([data-dark]){--sb:#1e1518;--sk:#f6e8ea;--sm:#c4a3a8;--sh:#2c1d22;--ln:#4a2c35}' +
+    '@media (prefers-color-scheme:dark){:host(:not([data-light])){--sb:#1e1518;--sk:#f6e8ea;--sm:#c4a3a8;--sh:#2c1d22;--ln:#4a2c35}}' +
+    '*{box-sizing:border-box}' +
+    '.side{position:fixed;left:0;top:0;bottom:0;width:256px;z-index:2147483000;background:var(--sb);border-right:2px dashed var(--ln);' +
+    'display:flex;flex-direction:column;font:15px/1.35 ' + FONT + ';color:var(--sk);transition:transform .25s}' +
+    '.brand{display:flex;align-items:center;gap:12px;padding:18px 18px 10px;text-decoration:none;color:inherit}' +
+    '.brand img{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(216,27,96,.22)}' +
+    '.brand b{display:block;font:800 22px/1 ' + ROUND + ';color:#d81b60;letter-spacing:.01em}.brand small{font-size:12.5px;color:var(--sm)}' +
+    '.pg{margin:4px 18px 8px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sm)}' +
+    '.pg i{flex:1;height:7px;border-radius:9px;background:var(--ln);overflow:hidden}.pg i b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff8fb1,#d81b60)}' +
+    'nav{flex:1;overflow-y:auto;padding:2px 12px 12px;scrollbar-width:thin}' +
+    '.g{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sm);margin:14px 8px 4px}' +
+    '.g span{width:8px;height:8px;border-radius:50%}' +
+    'a.it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;text-decoration:none;color:inherit;font-weight:600;margin:2px 0;min-height:44px;transition:background .15s}' +
+    'a.it:hover{background:var(--sh)}' +
+    'a.it .i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:16px;background:var(--sh)}' +
+    'a.it .t{flex:1;min-width:0}a.it .no{font-size:11px;font-weight:800;display:block;line-height:1.1;opacity:.8}' +
+    'a.it.on{background:linear-gradient(135deg,#ff5c8a,#d81b60 55%,#c8101a);color:#fff;box-shadow:0 6px 16px rgba(216,27,96,.32)}' +
+    'a.it.on .i{background:rgba(255,255,255,.25)!important}a.it.on .no{color:#ffe0ea!important;opacity:1}' +
+    '.dot{width:18px;height:18px;border-radius:50%;background:#2bb673;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}' +
+    'a.it.on .dot{background:#fff;color:#2bb673}' +
+    '.foot{padding:8px 12px 14px;border-top:2px dashed var(--ln)}' +
+    'a:focus-visible,button:focus-visible{outline:3px solid #ff8fb1;outline-offset:1px}' +
+    '.fab{display:none;position:fixed;left:12px;bottom:14px;z-index:2147483001;border:0;border-radius:999px;padding:11px 18px;font:700 15px ' + FONT + ';' +
+    'background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff;box-shadow:0 6px 18px rgba(216,27,96,.35);cursor:pointer}' +
+    '.shade{display:none;position:fixed;inset:0;background:rgba(40,12,20,.35);z-index:2147482999}' +
+    '@media (max-width:899px){.side{transform:translateX(-105%);box-shadow:0 0 30px rgba(0,0,0,.25)}.open .side{transform:none}.fab{display:block}.open .shade{display:block}.open .fab{left:auto;right:14px}}' +
+    '@media (prefers-reduced-motion:reduce){.side,a.it{transition:none}}';
+  var host = null, base = '', page = '';
+  function side(active) {
+    page = active;
+    if (!host) {
+      host = document.createElement('lami-side');
+      host.style.cssText = 'display:block';
+      document.body.insertBefore(host, document.body.firstChild);
+      host.attachShadow({ mode: 'open' });
+      var st = document.createElement('style');
+      st.textContent = '@media (min-width:900px){html{padding-left:256px!important}}';
+      if (!document.querySelector('link[data-lami-font]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.setAttribute('data-lami-font', ''); lk.href = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap'; (document.head || document.documentElement).appendChild(lk); }
+      (document.head || document.documentElement).appendChild(st);
+    }
+    var th = settings().theme;
+    host.toggleAttribute('data-dark', th === 'dark'); host.toggleAttribute('data-light', th === 'light');
+    var done = doneMap();
+    var home = base + 'index.html';
+    var item = function (id, href, ic, title, no, dot, g) {
+      return '<a class="it' + (id === active ? ' on' : '') + '" href="' + href + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="i" aria-hidden="true"' + (g ? ' style="background:' + g.c + '"' : '') + '>' + ic + '</span><span class="t">' +
+        (no ? '<span class="no"' + (g ? ' style="color:' + g.d + '"' : '') + '>Bước ' + no + '</span>' : '') + esc(title) + '</span>' + (dot ? '<span class="dot" title="Đã làm tháng này">✓</span>' : '') + '</a>';
+    };
+    var nd = STEPS.filter(function (x) { return done[x.n]; }).length, wmn = workMonth().split('-');
+    var h = '<style>' + CSS + '</style><div class="wrap"><div class="shade"></div><aside class="side" aria-label="Menu LAMI">' +
+      '<a class="brand" href="' + home + '#trang-chu"><img src="' + base + 'assets/logo-96.png" alt=""><span><b>LAMI</b><small>Công việc ở NVU</small></span></a>' +
+      '<div class="pg" title="Tiến độ tháng làm việc">T' + (+wmn[1]) + ' <i><b style="width:' + (nd * 100 / STEPS.length) + '%"></b></i> ' + nd + '/' + STEPS.length + '</div><nav>' +
+      item('trang-chu', (base ? home : '') + '#trang-chu', '🏠', 'Trang chủ') +
+      item('du-lieu-dau-vao', (base ? home : '') + '#du-lieu-dau-vao', '📥', 'Dữ liệu đầu vào') +
+      item('ket-qua', (base ? home : '') + '#ket-qua', '📤', 'Kết quả') +
+      item('ten-du-lieu', (base ? home : '') + '#ten-du-lieu', '📁', 'Tên dữ liệu');
+    STAGES.forEach(function (g, gi) {
+      h += '<div class="g"><span style="background:' + g.d + '"></span>' + esc(g.name) + '</div>';
+      STEPS.filter(function (s) { return s.stage === g.id; }).forEach(function (s) {
+        h += item(s.n, (base ? '' : 'tools/') + s.file, s.ic, s.title, s.n, done[s.n], g);
+      });
+    });
+    h += '</nav><div class="foot">' + item('cai-dat', (base ? home : '') + '#cai-dat', '⚙️', 'Cài đặt') + '</div></aside>' +
+      '<button class="fab" type="button" aria-expanded="false">☰ Menu</button></div>';
+    host.shadowRoot.innerHTML = h;
+    var w = host.shadowRoot.querySelector('.wrap'), fab = host.shadowRoot.querySelector('.fab');
+    fab.addEventListener('click', function () { var o = w.classList.toggle('open'); fab.setAttribute('aria-expanded', o); fab.textContent = o ? '✕ Đóng' : '☰ Menu'; });
+    host.shadowRoot.querySelector('.shade').addEventListener('click', function () { w.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); });
+    host.shadowRoot.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { w.classList.remove('open'); }); });
+  }
+
+  /* dải nhỏ trên đầu công cụ: bước mấy, cần làm trước, bước trước / sau */
+  function strip_(n) {
+    var s = byN[n]; if (!s) return;
+    var g = STAGES.filter(function (x) { return x.id === s.stage; })[0];
+    var i = STEPS.indexOf(s), prev = STEPS[i - 1], next = STEPS[i + 1];
+    var el = document.createElement('lami-strip'); el.style.cssText = 'display:block';
+    if (embedded) el.setAttribute('data-embed', '');
+    var hostNode = host && host.nextSibling ? host.nextSibling : document.body.firstChild;
+    document.body.insertBefore(el, hostNode);
+    var r = el.attachShadow({ mode: 'open' });
+    var chip = function (k) { var o = byN[k]; return '<a class="c" href="' + o.file + '">' + k + ' · ' + esc(o.title) + '</a>'; };
+    r.innerHTML = '<style>:host{all:initial;display:block}' +
+      '.s{font:14px/1.4 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2629;background:#fffaf4;border-bottom:2px dashed #f3b6c8;' +
+      'display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px max(14px,2.5vw)}' +
+      '.n{font:800 20px/1 "Baloo 2","Be Vietnam Pro",sans-serif;color:' + g.d + ';background:' + g.c + ';border-radius:12px;padding:6px 10px 3px}.t{font-weight:700;flex:1 1 200px}' +
+      '.c{background:#fde4ea;color:#a30d3a;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12.5px;text-decoration:none}.c:hover{background:#c8101a;color:#fff}' +
+      '.m{font-size:12.5px;color:#8a6a6e}.p{display:flex;gap:6px}.p a{border:1px solid #f3b6c8;border-radius:999px;padding:4px 12px;color:#a30d3a;text-decoration:none;font-weight:700;font-size:13px}.p a:hover{background:#c8101a;color:#fff;border-color:#c8101a}' +
+      'a:focus-visible,button:focus-visible{outline:3px solid #ff7a9a;outline-offset:1px}' +
+      '.s.e{padding:6px 10px;border:0;background:none}.s.e:has(.cy[hidden]){display:none}' +
+      '.cy{flex-basis:100%;display:grid;gap:6px}.cr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff4c9;color:#5c4300;border-radius:14px;padding:7px 12px;font-size:13.5px}' +
+      '.cr.ok{background:#e4f6ec;color:#11553a}.cr span{flex:1 1 260px}.cr small{opacity:.8}.cr em{font-style:normal;font-weight:700}' +
+      '.cr button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:6px 14px;min-height:34px;cursor:pointer;background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}' +
+      '@media (prefers-color-scheme:dark){.s{background:#1f1416;color:#f6e6e8;border-color:#5a2f3b}.m{color:#c7a3a8}}</style>' +
+      (embedded ? '<div class="s e"><div class="cy" hidden></div></div>' : '<div class="s"><span class="n">' + s.ic + ' ' + s.n + '</span><span class="t">' + esc(s.title) + '</span>' +
+      (s.needs.length ? '<span class="m">Cần làm trước:</span>' + s.needs.map(chip).join('') : '') +
+      '<span class="p">' + (prev ? '<a href="' + prev.file + '">‹ ' + prev.n + '</a>' : '') + (next ? '<a href="' + next.file + '">' + next.n + ' ›</a>' : '') + '</span>' +
+      '<div class="cy" hidden></div></div>');
+    stripRoot = r; carryUI();
+    if (!embedded) try { document.title = s.n + ' · ' + document.title.replace(/^\d\d · /, ''); } catch (e) {}
+  }
+
+  /* ---------- nguồn tháng sau ---------- */
+  function getKV(k) { try { return kv(k).catch(function () { return null; }); } catch (e) { return Promise.resolve(null); } }
+  function setCarry(id, o) { return kv('carry:' + id, { name: o.name, blob: o.blob, t: o.t || Date.now(), set: Date.now() }); }
+  function clearCarry(id) { return kv('carry:' + id, undefined, true); }
+  var dd = function (t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); };
+  function waitEl(sel, ms) {
+    return new Promise(function (res) { var t0 = Date.now(); (function tick() { var el = document.querySelector(sel); if (el) return res(el); if (Date.now() - t0 > ms) return res(null); setTimeout(tick, 150); })(); });
+  }
+  var injected = false;
+  function inject(list) {
+    var bySel = {};
+    list.forEach(function (x) { (bySel[x.sel] = bySel[x.sel] || []).push(x); });
+    return Promise.all(Object.keys(bySel).map(function (sel) {
+      return waitEl(sel, 6000).then(function (inp) {
+        if (!inp) return 0;
+        var dt = new DataTransfer(), arr = inp.multiple ? bySel[sel] : bySel[sel].slice(0, 1);
+        arr.forEach(function (x) { dt.items.add(new File([x.blob], x.name, { type: x.blob.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', lastModified: x.t || Date.now() })); });
+        inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); inp.dispatchEvent(new Event('input', { bubbles: true }));
+        return arr.length;
+      });
+    })).then(function (a) { return a.reduce(function (s, n) { return s + n; }, 0); });
+  }
+  var stripRoot = null;
+  function carryUI() {
+    if (!stripRoot || !curStep) return;
+    var box = stripRoot.querySelector('.cy'); if (!box) return;
+    var hasParts = byN[curStep] && byN[curStep].parts && !curPart;
+    var mine = hasParts ? [] : Object.keys(CARRY).filter(function (id) { return CARRY[id].step === curStep && (!curPart || CARRY[id].part === curPart); });
+    var outs = hasParts ? [] : Object.keys(CARRY).filter(function (id) { var r = NAMES.filter(function (x) { return x.id === id; })[0]; return r && r.step === curStep && (!curPart || CARRY[id].part === curPart); });
+    Promise.all(mine.map(function (id) { return getKV('carry:' + id).then(function (c) { return c ? { id: id, c: c } : null; }); }).concat(
+      outs.map(function (id) { return Promise.all([getKV('last:' + id), getKV('carry:' + id)]).then(function (a) { return a[0] ? { id: id, last: a[0], cur: a[1] } : null; }); }))).then(function (all) {
+      var src = all.slice(0, mine.length).filter(Boolean), res = all.slice(mine.length).filter(Boolean), h = '';
+      if (src.length) {
+        h += '<div class="cr">⭐ <span>Nguồn từ lần trước: ' + src.map(function (x) { return '<b>' + esc(x.c.name) + '</b> <small>(' + esc(CARRY[x.id].what) + ', đặt ' + dd(x.c.set) + ')</small>'; }).join(', ') +
+          '</span><button type="button" data-load>' + (injected ? 'Nạp lại' : 'Nạp vào') + '</button>' + (injected ? '<em>Đã nạp</em>' : '') + '</div>';
+      }
+      res.forEach(function (x) {
+        var on = x.cur && x.cur.t === x.last.t;
+        h += '<div class="cr ok">📤 <span>Vừa tạo <b>' + esc(x.last.name) + '</b>, dùng được cho tháng sau.</span>' +
+          (on ? '<em>✓ Đã là nguồn tháng sau</em>' : '<button type="button" data-keep="' + x.id + '">⭐ Dùng làm nguồn tháng sau</button>') + '</div>';
+      });
+      box.innerHTML = h; box.hidden = !h;
+      var lb = box.querySelector('[data-load]');
+      if (lb) lb.onclick = function () { loadCarry(src); };
+      box.querySelectorAll('[data-keep]').forEach(function (b) {
+        b.onclick = function () { var x = res.filter(function (y) { return y.id === b.getAttribute('data-keep'); })[0]; setCarry(x.id, x.last).then(carryUI); };
+      });
+      if (src.length && !injected && settings().autoCarry && !carryUI.tried) { carryUI.tried = true; loadCarry(src); }
+    });
+  }
+  var pageReady = new Promise(function (res) { var go = function () { setTimeout(res, 400); }; if (document.readyState === 'complete') go(); else window.addEventListener('load', go); });
+  function loadCarry(src) {
+    pageReady.then(function () { return inject(src.map(function (x) { return { sel: CARRY[x.id].sel, name: x.c.name, blob: x.c.blob, t: x.c.t }; })); }).then(function (n) { injected = n > 0; carryUI(); });
+  }
+
+  var cs = document.currentScript;
+  window.LAMI = { embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,
+    settings: settings, setSetting: setSetting, workMonth: workMonth, dataMonth: dataMonth, doneMap: doneMap, setDone: setDone, overrides: overrides, setOverride: setOverride,
+    fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
+  applyTheme();
+  if (cs && cs.dataset && cs.dataset.step) { base = '../'; curStep = cs.dataset.step; curPart = cs.dataset.part || '';
+    if (embedded) { strip_(curStep); return; } side(cs.dataset.step); strip_(cs.dataset.step); }
+})();
