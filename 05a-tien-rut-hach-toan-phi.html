@@ -828,7 +828,20 @@ const CORE = (function () {
       let ds; if (typeof r[2] === 'number') { const p = G.XLSX.SSF.parse_date_code(r[2]); ds = p.y + '/' + String(p.m).padStart(2, '0') + '/' + String(p.d).padStart(2, '0'); } else ds = String(r[2]).trim().replace(/-/g, '/');
       wd.push({ d: ds, a: Math.abs(num(r[3])) });
     }
-    return { shop: tkShopName(fname), y: ym[0], m: ym[1], rev: d.rev || 0, fee: d.fee || 0, adj: d.adj || 0, sett: d.sett, wd, noWd: !ws };
+    // Bồi thường: các dòng ở sheet Chi tiết đơn hàng có Loại giao dịch khác "Đơn hàng"
+    const bt = []; const dsh = tkSheet(wb, ['chi tiết đơn hàng', 'order details']);
+    if (dsh) {
+      const R = G.XLSX.utils.sheet_to_json(dsh, { header: 1, defval: null, raw: true }); const h = (R[0] || []).map(x => tkNorm(x || '').trim());
+      const col = (...ns) => h.findIndex(x => ns.includes(x));
+      const cT = col('loại giao dịch', 'type'), cId = col('id đơn hàng/điều chỉnh', 'order/adjustment id'), cDon = col('id đơn hàng liên quan', 'related order id'),
+        cTao = col('thời gian tạo đơn hàng', 'order created time'), cQt = col('thời gian quyết toán đơn hàng', 'order settled time'), cTien = col('tổng số tiền quyết toán', 'total settlement amount');
+      if (cT >= 0) for (let i = 1; i < R.length; i++) {
+        const r = R[i]; const t = String((r && r[cT]) || '').trim(); if (!t || /^(đơn hàng|order)$/i.test(t)) continue;
+        const ds = v => { if (v === null || v === undefined || v === '') return ''; if (typeof v === 'number') { const q = G.XLSX.SSF.parse_date_code(v); return q.y + '/' + String(q.m).padStart(2, '0') + '/' + String(q.d).padStart(2, '0'); } return String(v).trim().replace(/-/g, '/').slice(0, 10); };
+        bt.push({ loai: t, id: String(r[cId] ?? '').trim(), don: String(cDon >= 0 ? (r[cDon] ?? '') : '').trim(), tao: ds(r[cTao]), qt: ds(r[cQt]), tien: num(r[cTien]) || 0 });
+      }
+    }
+    return { shop: tkShopName(fname), y: ym[0], m: ym[1], rev: d.rev || 0, fee: d.fee || 0, adj: d.adj || 0, sett: d.sett, wd, noWd: !ws, bt };
   }
   function computeTikTok(S, OPEN) {
     OPEN = OPEN || {}; const by = {};
@@ -861,20 +874,21 @@ const CORE = (function () {
   }
   function readTikTokBase(buf) {
     const names = sheetNames(buf);
-    const wb = G.XLSX.read(buf, { type: 'array', sheets: ['DL_TikTok', 'DL_TikTok_Rút', 'Số dư đầu kỳ TikTok'].filter(n => names.includes(n)) });
+    const wb = G.XLSX.read(buf, { type: 'array', sheets: ['DL_TikTok', 'DL_TikTok_Rút', 'Số dư đầu kỳ TikTok', 'Bồi thường TikTok'].filter(n => names.includes(n)) });
     const rd = n => wb.Sheets[n] ? G.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) : [];
-    const A = rd('DL_TikTok'), B = rd('DL_TikTok_Rút'), O = rd('Số dư đầu kỳ TikTok');
+    const A = rd('DL_TikTok'), B = rd('DL_TikTok_Rút'), O = rd('Số dư đầu kỳ TikTok'), BT = rd('Bồi thường TikTok');
     const hdr = (arr) => { for (let i = 0; i < Math.min(4, arr.length); i++) if (arr[i] && arr[i][0] === 'Shop') return i; return 0; };
     const S = {}, OPEN = {};
-    for (let i = hdr(A) + 1; i < A.length; i++) { const r = A[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const shop = String(r[0]); S[shop + '|' + tkKey(r[1], r[2])] = { shop, y: r[1], m: r[2], rev: num(r[3]), fee: num(r[4]), adj: num(r[5]), sett: num(r[6]), wd: [] }; }
+    for (let i = hdr(A) + 1; i < A.length; i++) { const r = A[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const shop = String(r[0]); S[shop + '|' + tkKey(r[1], r[2])] = { shop, y: r[1], m: r[2], rev: num(r[3]), fee: num(r[4]), adj: num(r[5]), sett: num(r[6]), wd: [], bt: [] }; }
+    for (let i = hdr(BT) + 1; i < BT.length; i++) { const r = BT[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const k = String(r[0]) + '|' + tkKey(r[1], r[2]); const dv = v => typeof v === 'number' ? (() => { const q = G.XLSX.SSF.parse_date_code(v); return q.y + '/' + String(q.m).padStart(2, '0') + '/' + String(q.d).padStart(2, '0'); })() : String(v || ''); if (S[k]) S[k].bt.push({ loai: String(r[3] || ''), id: String(r[4] ?? ''), don: String(r[5] ?? ''), tao: dv(r[6]), qt: dv(r[7]), tien: num(r[8]) || 0 }); }
     for (let i = hdr(B) + 1; i < B.length; i++) { const r = B[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const k = String(r[0]) + '|' + tkKey(r[1], r[2]); if (S[k]) S[k].wd.push({ d: String(r[3]), a: num(r[4]) }); }
     for (let i = hdr(O) + 1; i < O.length; i++) { const r = O[i]; if (r && r[0] && r[1] !== null && r[1] !== '') OPEN[String(r[0])] = String(r[1]); }
     return { S, OPEN };
   }
 
-  async function buildTikTokWorkbook(S, OPEN, res) {
+  async function buildTikTokWorkbook(S, OPEN, res, compList) {
     const EJ = G.ExcelJS; const wb = new EJ.Workbook(); wb.calcProperties = { fullCalcOnLoad: true };
-    const sm = wb.addWorksheet('Tổng hợp TikTok'), ob = wb.addWorksheet('Số dư đầu kỳ TikTok'), dd = wb.addWorksheet('DL_TikTok'), dw = wb.addWorksheet('DL_TikTok_Rút'), gc = wb.addWorksheet('Ghi chú');
+    const sm = wb.addWorksheet('Tổng hợp TikTok'), bw = wb.addWorksheet('Bồi thường TikTok'), ob = wb.addWorksheet('Số dư đầu kỳ TikTok'), dd = wb.addWorksheet('DL_TikTok'), dw = wb.addWorksheet('DL_TikTok_Rút'), gc = wb.addWorksheet('Ghi chú');
     const MON = '#,##0';
     const recs = []; res.forEach(s => s.rows.forEach(r => recs.push(r)));
     const wds = []; recs.forEach(r => r.wd.forEach(w => wds.push({ shop: r.shop, y: r.y, m: r.m, d: w.d, a: w.a })));
@@ -893,6 +907,29 @@ const CORE = (function () {
     wds.forEach((w, i) => { const row = dw.getRow(i + 3); row.values = [w.shop, w.y, w.m, w.d, w.a]; row.getCell(5).numFmt = MON; });
     { const c = dw.getCell('E1'); c.value = { formula: `SUBTOTAL(109,E3:E${nw})`, result: wds.reduce((t, w) => t + w.a, 0) }; c.numFmt = MON; for (let ci = 1; ci <= 5; ci++) { dw.getCell(1, ci).fill = fill('FFF2CC'); dw.getCell(1, ci).font = { name: F, bold: true }; } }
     dw.autoFilter = { from: { row: 2, column: 1 }, to: { row: nw, column: 5 } }; dw.views = [{ state: 'frozen', ySplit: 2 }]; [26, 8, 12, 16, 18].forEach((w, i) => dw.getColumn(i + 1).width = w);
+    // Bồi thường TikTok (từ sheet Chi tiết đơn hàng) + so với phiếu bồi thường có giá trên AMIS theo mã đơn
+    {
+      const am = {}; (compList || []).forEach(c => { const k = String(c.oid || '').trim(); if (k) (am[k] = am[k] || []).push(c); });
+      const bts = []; recs.forEach(r => (r.bt || []).forEach(b => bts.push(Object.assign({ shop: r.shop, y: r.y, m: r.m }, b))));
+      bts.sort((a, b) => (a.qt < b.qt ? -1 : a.qt > b.qt ? 1 : a.shop.localeCompare(b.shop)));
+      const nb = Math.max(bts.length + 2, 3), dt = s => { const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : (s || null); };
+      bw.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${nb})&" dòng)"`, result: `Tổng theo bộ lọc (${bts.length} dòng)` };
+      hd(bw, 2, ['Shop', 'Năm', 'Tháng (file)', 'Loại giao dịch', 'ID giao dịch TikTok', 'Mã đơn hàng liên quan', 'Ngày tạo', 'Ngày quyết toán', 'Tiền TikTok trả', 'Số CT AMIS', 'Số CT eShop', 'Phân loại AMIS', 'Tiền AMIS', 'Chênh lệch (TikTok − AMIS)', 'Tình trạng'], 'C00000');
+      let sI = 0, sN = 0;
+      bts.forEach((b, i) => { const n = i + 3, a = am[b.don] || [], tA = a.reduce((t, c) => t + (c.tien || 0), 0); sI += b.tien; sN += tA;
+        const row = bw.getRow(n); row.values = [b.shop, b.y, b.m, b.loai, b.id, b.don, dt(b.tao), dt(b.qt), b.tien, a.map(c => c.soCT).join(', ') || null, a.map(c => c.eshop).join(', ') || null, [...new Set(a.map(c => c.cls).filter(Boolean))].join('; ') || null, a.length ? tA : null];
+        row.getCell(14).value = { formula: `IF(M${n}="","",I${n}-M${n})`, result: a.length ? b.tien - tA : '' };
+        const st = !a.length ? 'Chưa thấy trên AMIS' : Math.abs(b.tien - tA) < 1 ? 'Khớp' : b.tien > tA ? 'TikTok trả nhiều hơn AMIS' : 'TikTok trả ít hơn AMIS';
+        row.getCell(15).value = { formula: `IF(M${n}="","Chưa thấy trên AMIS",IF(ABS(N${n})<1,"Khớp",IF(N${n}>0,"TikTok trả nhiều hơn AMIS","TikTok trả ít hơn AMIS")))`, result: st };
+        for (const c of [9, 13, 14]) row.getCell(c).numFmt = MON; for (const c of [7, 8]) row.getCell(c).numFmt = 'dd/mm/yyyy';
+        if (!a.length) row.getCell(15).font = { name: F, color: { argb: 'FFC00000' } };
+      });
+      for (const [c, v] of [[9, sI], [13, sN]]) { const L_ = COLS[c - 1]; const cell = bw.getCell(1, c); cell.value = { formula: `SUBTOTAL(109,${L_}3:${L_}${nb})`, result: v }; cell.numFmt = MON; }
+      for (let c = 1; c <= 15; c++) { bw.getCell(1, c).fill = fill('FFF2CC'); bw.getCell(1, c).font = { name: F, bold: true }; }
+      bw.getRow(2).height = 32; bw.autoFilter = { from: { row: 2, column: 1 }, to: { row: nb, column: 15 } }; bw.views = [{ state: 'frozen', xSplit: 1, ySplit: 2 }];
+      [22, 7, 8, 28, 21, 21, 11, 12, 14, 22, 17, 30, 13, 15, 24].forEach((w, i) => bw.getColumn(i + 1).width = w);
+      if (!(compList || []).length) bw.getCell('J1').value = 'Chưa nạp danh sách bồi thường có giá AMIS nên chưa so được';
+    }
     // Số dư đầu kỳ
     ob.getCell('A1').value = 'SỐ DƯ TRƯỚC THÁNG ĐẦU TIÊN CỦA MỖI SHOP TIKTOK'; ob.getCell('A1').font = { name: F, bold: true, size: 13 };
     hd(ob, 2, ['Shop', 'Số dư (nhập tay, để trống = tự suy ra)', 'Tự suy ra', 'Đang dùng'], '1F4E78'); ob.getRow(2).height = 36;
@@ -1448,7 +1485,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
   $('#dlTikTok').addEventListener('click', async () => {
     try {
       setStatus('Đang tạo file TikTok...'); await tick(); const res = tkRes();
-      const wb = await CORE.buildTikTokWorkbook(result.tkS, tkOpen, res); const blob = new Blob([await wb.xlsx.writeBuffer()], { type: XLSX_MIME });
+      const wb = await CORE.buildTikTokWorkbook(result.tkS, tkOpen, res, result.compList); const blob = new Blob([await wb.xlsx.writeBuffer()], { type: XLSX_MIME });
       const mx = Math.max(...res.flatMap(s => s.rows.map(x => x.y * 100 + x.m)));
       await saveBlob(blob, 'tong_hop_tiktok_den_thang_' + pad2(mx % 100) + '_' + Math.floor(mx / 100) + '.xlsx');
     } catch (e) { setStatus('Có lỗi: ' + (e.message || e), 'warn'); }
