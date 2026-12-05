@@ -871,11 +871,14 @@ const CORE = (function () {
     // Bồi thường: các dòng ở sheet Chi tiết đơn hàng có Loại giao dịch khác "Đơn hàng"
     const bt = []; const dsh = tkSheet(wb, ['chi tiết đơn hàng', 'order details']);
     if (dsh) {
-      const R = G.XLSX.utils.sheet_to_json(dsh, { header: 1, defval: null, raw: true }); const h = (R[0] || []).map(x => tkNorm(x || '').trim());
+      const R = G.XLSX.utils.sheet_to_json(dsh, { header: 1, defval: null, raw: true });
+      // dòng tiêu đề có thể không ở dòng 1 (file đã chỉnh, có dòng tổng phía trên)
+      let h0 = R.slice(0, 6).findIndex(r => (r || []).some(x => /^(loại giao dịch|type)$/.test(tkNorm(x || '').trim())));
+      if (h0 < 0) h0 = 0; const h = (R[h0] || []).map(x => tkNorm(x || '').replace(/\s+/g, ' ').trim());
       const col = (...ns) => h.findIndex(x => ns.includes(x));
       const cT = col('loại giao dịch', 'type'), cId = col('id đơn hàng/điều chỉnh', 'order/adjustment id'), cDon = col('id đơn hàng liên quan', 'related order id'),
         cTao = col('thời gian tạo đơn hàng', 'order created time'), cQt = col('thời gian quyết toán đơn hàng', 'order settled time'), cTien = col('tổng số tiền quyết toán', 'total settlement amount');
-      if (cT >= 0) for (let i = 1; i < R.length; i++) {
+      if (cT >= 0) for (let i = h0 + 1; i < R.length; i++) {
         const r = R[i]; const t = String((r && r[cT]) || '').trim(); if (!t || /^(đơn hàng|order)$/i.test(t)) continue;
         const ds = v => { if (v === null || v === undefined || v === '') return ''; if (typeof v === 'number') { const q = G.XLSX.SSF.parse_date_code(v); return q.y + '/' + String(q.m).padStart(2, '0') + '/' + String(q.d).padStart(2, '0'); } return String(v).trim().replace(/-/g, '/').slice(0, 10); };
         bt.push({ loai: t, id: String(r[cId] ?? '').trim(), don: String(cDon >= 0 ? (r[cDon] ?? '') : '').trim(), tao: ds(r[cTao]), qt: ds(r[cQt]), tien: num(r[cTien]) || 0 });
@@ -964,7 +967,7 @@ const CORE = (function () {
       ['Xử lý theo nguyên tắc', '711', 'Trừ doanh thu', 'Còn treo 131', 'Cần kiểm tra xuất phiếu'].forEach((h, k) => { const c = bw.getCell(2, 16 + k); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('375623'); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = border; });
       const rule = (P, V, loai) => {
         if (P === null) return ['Có phiếu, TikTok chưa trả – còn treo 131', 0, 0, V, 0];
-        if (V === null) return /bồi thường/i.test(loai) ? ['Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)', P, 0, 0, P] : ['Hoàn phí, không có phiếu – vào 711', P, 0, 0, 0];
+        if (V === null) return /bồi thường|reimbursement|compensation/i.test(loai) ? ['Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)', P, 0, 0, P] : ['Hoàn phí, không có phiếu – vào 711', P, 0, 0, 0];
         if (P >= V) return ['Đã xuất – phần TikTok trả dư vào 711', P - V, 0, 0, 0];
         if (P < 0.5 * V) return ['TikTok chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền TikTok vào 711', P, V, 0, 0];
         return ['TikTok trả thiếu – còn treo 131', 0, 0, V - P, 0];
@@ -977,11 +980,11 @@ const CORE = (function () {
         const st = P === null ? 'TikTok chưa trả' : V === null ? 'Chưa thấy trên AMIS' : Math.abs(P - V) < 1 ? 'Khớp' : P > V ? 'TikTok trả nhiều hơn AMIS' : 'TikTok trả ít hơn AMIS';
         row.getCell(15).value = { formula: `IF(I${n}="","TikTok chưa trả",IF(M${n}="","Chưa thấy trên AMIS",IF(ABS(N${n})<1,"Khớp",IF(N${n}>0,"TikTok trả nhiều hơn AMIS","TikTok trả ít hơn AMIS"))))`, result: st };
         const R = rule(P, V, b.loai);
-        row.getCell(16).value = { formula: `IF(I${n}="","Có phiếu, TikTok chưa trả – còn treo 131",IF(M${n}="",IF(ISNUMBER(SEARCH("bồi thường",D${n})),"Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)","Hoàn phí, không có phiếu – vào 711"),IF(I${n}>=M${n},"Đã xuất – phần TikTok trả dư vào 711",IF(I${n}<0.5*M${n},"TikTok chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền TikTok vào 711","TikTok trả thiếu – còn treo 131"))))`, result: R[0] };
+        row.getCell(16).value = { formula: `IF(I${n}="","Có phiếu, TikTok chưa trả – còn treo 131",IF(M${n}="",IF(OR(ISNUMBER(SEARCH("bồi thường",D${n})),ISNUMBER(SEARCH("reimbursement",D${n})),ISNUMBER(SEARCH("compensation",D${n}))),"Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)","Hoàn phí, không có phiếu – vào 711"),IF(I${n}>=M${n},"Đã xuất – phần TikTok trả dư vào 711",IF(I${n}<0.5*M${n},"TikTok chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền TikTok vào 711","TikTok trả thiếu – còn treo 131"))))`, result: R[0] };
         row.getCell(17).value = { formula: `IF(I${n}="",0,IF(M${n}="",I${n},IF(I${n}>=M${n},I${n}-M${n},IF(I${n}<0.5*M${n},I${n},0))))`, result: R[1] };
         row.getCell(18).value = { formula: `IF(OR(I${n}="",M${n}=""),0,IF(I${n}<0.5*M${n},M${n},0))`, result: R[2] };
         row.getCell(19).value = { formula: `IF(M${n}="",0,IF(I${n}="",M${n},IF(AND(I${n}<M${n},I${n}>=0.5*M${n}),M${n}-I${n},0)))`, result: R[3] };
-        row.getCell(20).value = { formula: `IF(AND(M${n}="",I${n}<>""),IF(ISNUMBER(SEARCH("bồi thường",D${n})),I${n},0),0)`, result: R[4] };
+        row.getCell(20).value = { formula: `IF(AND(M${n}="",I${n}<>""),IF(OR(ISNUMBER(SEARCH("bồi thường",D${n})),ISNUMBER(SEARCH("reimbursement",D${n})),ISNUMBER(SEARCH("compensation",D${n}))),I${n},0),0)`, result: R[4] };
         for (const c of [9, 13, 14, 17, 18, 19, 20]) row.getCell(c).numFmt = MON; for (const c of [7, 8]) row.getCell(c).numFmt = 'dd/mm/yyyy';
         if (/^(Chưa có phiếu|TikTok chỉ|TikTok trả thiếu|Có phiếu)/.test(R[0])) row.getCell(16).font = { name: F, color: { argb: 'FFC00000' } };
         { const k = b.shop + '|' + b.y + '|' + b.m, g = btAgg[k] = btAgg[k] || { P: 0, V: 0, dc: 0, tru: 0 }; g.P += P || 0; g.V += V || 0; g.dc += R[1]; g.tru += R[2]; }
