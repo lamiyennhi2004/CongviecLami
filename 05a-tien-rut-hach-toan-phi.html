@@ -943,26 +943,30 @@ const CORE = (function () {
   const PAYOUT_GROUPS = [
     ['NGUYỄN VŨ', [['SHOPEE 1', 'Thiềm Phan Hào', '', 'S:NVU_SHOPEE_1'], ['SHOPEE LIFE EASY', 'Đinh Thị Hồng Yến', '', 'S:NVU_SHOPEE_LIFE_EASY'], ['SHOPEE SET UP', 'Lê Công Thiện', '', 'S:NVU_SHOPEE_SETUP'], ['TIKI 1', 'Lê Công Thiện', 'Ngừng hoạt động', ''], ['TIKI LOGITECH 2', 'Thiềm Phan Hào', 'Ngừng hoạt động', ''], ['TIKTOK 1', 'Mạc Hồng Vũ', '', 'T:TIKTOK 1'], ['TIKTOK MICROSOFT', 'Đinh Thị Hồng Yến', '', 'T:TIKTOK MICROSOFT'], ['TIKTOK AOC', 'Võ Thanh Điền + Lê Công Thiện', '', 'T:TIKTOK AOC'], ['TIKTOK HARDWARE', 'Đinh Thị Hồng Yến', '', 'T:TIKTOK HARDWARE'], ['TIKTOK PHILIPS', 'Võ Thanh Điền', '', 'T:TIKTOK PHILIPS']]],
     ['NVHCM', [['SHOPEE TECHMART', 'Lê Công Thiện', '', 'S:NVHCM_SHOPEE_TECHMART'], ['SHOPEE HOMYTECH', 'Võ Thanh Điền', '', 'S:NVHCM_SHOPEE_HOMYTECH'], ['SHOPEE SMART NEST', 'Mạc Hồng Vũ', '', 'S:NVHCM_SHOPEE_SMART_NEST'], ['TIKI LOGI 1', '', 'Ngừng hoạt động', ''], ['TIKTOK TECHMART', 'Lê Công Thiện', '', 'T:TIKTOK TECHMART']]],
-    ['NVSG', [['SHOPEE WAREHOUSE', 'Mạc Hồng Vũ', 'Ngừng hoạt động', 'S:NVSG_SHOPEE_WAREHOUSE'], ['SHOPEE VN AOC', 'Lê Công Thiện', '', 'S:NVSG_SHOPEE_VIETNAM_AOC'], ['SHOPEE FLASH SALE 2', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', '', 'S:NVSG_SHOPEE_FLASH_SALE_2'], ['SHOPEE GEARS', 'Võ Thanh Điền', '', 'S:NVSG_SHOPEE_GEARS'], ['TIKI 2', 'Quản lý chung', 'Ngừng hoạt động', '']]],
-    ['CN 1', [['SHOPEE MONITOR', 'Lê Công Thiện + Đinh Thị Hồng Yến', '', 'S:NVCN1_SHOPEE_MONITOR'], ['SHOPEE PHIPLIPS', 'Võ Thanh Điền + Lê Công Thiện', '', 'S:NVCN1_SHOPEE_PHILIPS'], ['SHOPEE FLASH SALE', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', '', 'S:NVCN1_SHOPEE_FLASH_SALE'], ['TIKTOK FLASH SALE', 'Võ Thanh Điền', '', 'T:TIKTOK FLASH SALE']]]
+    ['NVSG', [['SHOPEE WAREHOUSE', 'Võ Thanh Điền', 'Ngừng hoạt động', 'S:NVSG_SHOPEE_WAREHOUSE'], ['SHOPEE VN AOC', 'Lê Công Thiện', '', 'S:NVSG_SHOPEE_VIETNAM_AOC'], ['SHOPEE FLASH SALE 2', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', 'Ngừng hoạt động', 'S:NVSG_SHOPEE_FLASH_SALE_2'], ['SHOPEE GEARS', 'Võ Thanh Điền', '', 'S:NVSG_SHOPEE_GEARS'], ['TIKI 2', 'Quản lý chung', 'Ngừng hoạt động', '']]],
+    ['CN 1', [['SHOPEE MONITOR', 'Lê Công Thiện + Đinh Thị Hồng Yến', '', 'S:NVCN1_SHOPEE_MONITOR'], ['SHOPEE PHIPLIPS', 'Võ Thanh Điền + Lê Công Thiện', '', 'S:NVCN1_SHOPEE_PHILIPS'], ['SHOPEE FLASH SALE', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', 'Ngừng hoạt động từ tháng 10', 'S:NVCN1_SHOPEE_FLASH_SALE'], ['TIKTOK FLASH SALE', 'Võ Thanh Điền', '', 'T:TIKTOK FLASH SALE'], ['TIKTOK AUDIO&GEAR', 'Lê Hà Việt Hoàng', '', 'T:TIKTOK AUDIO&GEAR']]],
+    ['CN 3', [['SHOPEE FLASH SALE 3', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', '', 'S:NVCN3_SHOPEE_FLASH_SALE_3']]]
   ];
   const STAFF = ['Thiềm Phan Hào', 'Đinh Thị Hồng Yến', 'Lê Công Thiện', 'Võ Thanh Điền', 'Mạc Hồng Vũ'];
+  const NEW_STAFF = ['Lê Hà Việt Hoàng'];  // bảng NHÂN VIÊN MỚI (J5:J11), còn trống thì điền tay
+  const FS = 'SHOPEE FLASH SALE';  // cột Flash Sale: gian hàng có tên bắt đầu bằng chữ này
   async function buildPayoutWorkbook(ym, shopeeRows, tkRes) {
     const EJ = G.ExcelJS; const wb = new EJ.Workbook(); wb.calcProperties = { fullCalcOnLoad: true };
     const y = Math.floor(ym / 100), m = ym % 100;
     const ws = wb.addWorksheet('DT RÚT T' + m + '.' + y, { views: [{ showGridLines: false }] });
     const vals = {}; for (const o of (shopeeRows || [])) if (o.ym === ym) vals['S:' + o.shop] = { D: o.wdt, E: -o.U, F: o.L, G: o.T - o.wdt - o.L };
-    for (const s of (tkRes || [])) for (const x of s.rows) if (x.y === y && x.m === m) vals['T:' + s.shop] = { D: x.rev, E: x.inM, F: 0, G: x.fee + x.adj };
+    for (const s of (tkRes || [])) for (const x of s.rows) if (x.y === y && x.m === m) vals['T:' + s.shop] = { D: x.rev + x.fee + x.adj, E: x.inM, F: 0, G: 0 };  // DT TikTok = tiền quyết toán (đã trừ phí), như file DT RÚT
     const AR = n => ({ name: 'Arial', size: 10, bold: false, ...n }); const thinB = { top: thin, left: thin, bottom: thin, right: thin };
     const FM = '#,##0;[Red]\\-#,##0;\\-'; const dk = fill('2F5597'), lt = fill('DCE6F2'), ttl = fill('1F3864');
-    [2, 32.4, 30.4, 17.9, 23.7, 14, 22, 18, 14, 22.3, 14].forEach((w, i) => ws.getColumn(i + 1).width = w);
+    [2, 32.4, 33.1, 20, 18, 14, 22, 18, 14, 26.3, 14, 20, 18].forEach((w, i) => ws.getColumn(i + 1).width = w);
     ws.mergeCells('B1:J1'); const t = ws.getCell('B1'); t.value = 'DOANH THU CẦN RÚT THÁNG ' + m + '/' + y; t.font = AR({ size: 15, bold: true, color: { argb: 'FFFFFFFF' } }); t.fill = ttl; t.alignment = { vertical: 'middle' }; ws.getRow(1).height = 30;
     for (let c = 2; c <= 10; c++) ws.getCell(1, c).fill = ttl;
     ws.mergeCells('B3:E3'); ws.mergeCells('G3:H3');
     for (const a of ['B3', 'G3']) { const c = ws.getCell(a); c.value = a === 'B3' ? 'DOANH SỐ THEO NHÂN VIÊN' : 'DOANH SỐ THEO KÊNH'; c.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); c.fill = dk; }
     for (const a of ['C3', 'D3', 'E3', 'H3']) ws.getCell(a).fill = dk;
+    ws.mergeCells('J3:M3'); { const c = ws.getCell('J3'); c.value = 'NHÂN VIÊN MỚI'; c.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); c.fill = dk; for (const a of ['K3', 'L3', 'M3']) ws.getCell(a).fill = dk; }
     const hd = (a, v) => { const c = ws.getCell(a); c.value = v; c.font = AR({ bold: true, color: { argb: 'FF1F3864' } }); c.fill = lt; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = thinB; };
-    hd('B4', 'Nhân viên'); hd('C4', 'Doanh số'); hd('G4', 'Kênh'); hd('H4', 'Doanh số'); ws.getRow(4).height = 27.75;
+    hd('B4', 'Nhân viên'); hd('C4', 'Doanh số'); hd('D4', 'Không có Shopee Flash Sale'); hd('E4', 'Shopee Flash Sale'); hd('J4', 'Nhân viên'); hd('K4', 'Doanh số'); hd('L4', 'Không có Shopee Flash Sale'); hd('M4', 'Shopee Flash Sale'); hd('G4', 'Kênh'); hd('H4', 'Doanh số'); ws.getRow(4).height = 27.75;
     // chi tiết: bắt đầu hàng 12
     ws.mergeCells('B12:K12'); const d12 = ws.getCell('B12'); d12.value = 'CHI TIẾT TỪNG GIAN HÀNG'; d12.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); for (let c = 2; c <= 11; c++) ws.getCell(12, c).fill = dk;
     ['SÀN', 'Nhân viên phụ trách', 'DT', 'Tiền rút trong tháng', 'Quảng cáo', 'Điều chỉnh', 'Số tiền cần rút', 'DT / người', 'Trạng thái hoạt động', 'Tích đã rút'].forEach((h, i) => hd(COLS[i + 1] + '13', h)); ws.getRow(13).height = 27.75;
@@ -990,22 +994,34 @@ const CORE = (function () {
     for (const a of dvRanges) ws.getCell(a).dataValidation = { type: 'list', allowBlank: true, formulae: ['"☐,☑"'], showErrorMessage: true, errorTitle: 'Chọn ☐ hoặc ☑', error: 'Bấm mũi tên để chọn ☐ (chưa rút) hoặc ☑ (đã rút).' };
     // tổng quan trên cùng
     const rng = (c) => `$${c}$14:$${c}$${lastDetail}`;
-    STAFF.forEach((s, i) => { const rr = 5 + i; const b = ws.getCell(`B${rr}`); b.value = s; b.font = AR(); b.border = thinB; const c = ws.getCell(`C${rr}`); c.value = { formula: `SUMIF(${rng('C')},"*"&B${rr}&"*",${rng('I')})`, result: 0 }; c.font = AR(); c.numFmt = FM; c.border = thinB; });
-    { const b = ws.getCell('B10'); b.value = 'Chưa phân công / Quản lý chung'; b.font = AR(); b.border = thinB; const c = ws.getCell('C10'); c.value = { formula: 'H8-SUM(C5:C9)', result: 0 }; c.font = AR(); c.numFmt = FM; c.border = thinB; }
-    { const b = ws.getCell('B11'); b.value = 'CỘNG'; b.font = AR({ bold: true }); b.fill = lt; b.border = thinB; const c = ws.getCell('C11'); c.value = { formula: 'SUM(C5:C10)', result: 0 }; c.font = AR({ bold: true }); c.fill = lt; c.numFmt = FM; c.border = thinB; }
+    const nf = (c, f, o) => { const x = ws.getCell(c); x.value = { formula: f, result: 0 }; x.font = AR(o || {}); x.numFmt = FM; x.border = thinB; if (o && o.bold) x.fill = lt; };
+    const crit = { C: null, D: `"<>${FS}*"`, E: `"${FS}*"` };
+    const sumNv = (nameCell, col) => crit[col] ? `SUMIFS(${rng('I')},${rng('C')},"*"&${nameCell}&"*",${rng('B')},${crit[col]})` : `SUMIF(${rng('C')},"*"&${nameCell}&"*",${rng('I')})`;
+    STAFF.forEach((s, i) => { const rr = 5 + i; const b = ws.getCell(`B${rr}`); b.value = s; b.font = AR(); b.border = thinB; for (const col of ['C', 'D', 'E']) nf(`${col}${rr}`, sumNv(`B${rr}`, col)); });
+    { const b = ws.getCell('B10'); b.value = 'Chưa phân công / Quản lý chung'; b.font = AR(); b.border = thinB;
+      nf('C10', 'H8-SUM(C5:C9)-SUM(K5:K11)'); nf('E10', `SUMIF(${rng('B')},"${FS}*",${rng('D')})-SUM(E5:E9)-SUM(M5:M11)`); nf('D10', 'C10-E10'); }
+    { const b = ws.getCell('B11'); b.value = 'CỘNG'; b.font = AR({ bold: true }); b.fill = lt; b.border = thinB; for (const col of ['C', 'D', 'E']) nf(`${col}11`, `SUM(${col}5:${col}10)+SUM(${({ C: 'K', D: 'L', E: 'M' })[col]}5:${({ C: 'K', D: 'L', E: 'M' })[col]}11)`, { bold: true }); }
+    for (let rr = 5; rr <= 11; rr++) { const jn = ws.getCell(`J${rr}`); jn.value = NEW_STAFF[rr - 5] || null; jn.font = AR(); jn.border = thinB;
+      for (const [col, base] of [['K', 'C'], ['L', 'D'], ['M', 'E']]) nf(`${col}${rr}`, `IF($J${rr}="","",${sumNv(`$J${rr}`, base)})`); }
     [['SHOPEE', 'SHOPEE*'], ['TIKI', 'TIKI*'], ['TIKTOK', 'TIKTOK*']].forEach(([n, p], i) => { const rr = 5 + i; const g = ws.getCell(`G${rr}`); g.value = n; g.font = AR(); g.border = thinB; const h = ws.getCell(`H${rr}`); h.value = { formula: `SUMIF($B$14:$B$${lastDetail},"${p}",$D$14:$D$${lastDetail})`, result: 0 }; h.font = AR(); h.numFmt = FM; h.border = thinB; });
     { const g = ws.getCell('G8'); g.value = 'CỘNG'; g.font = AR({ bold: true }); g.fill = lt; g.border = thinB; const h = ws.getCell('H8'); h.value = { formula: 'SUM(H5:H7)', result: 0 }; h.font = AR({ bold: true }); h.fill = lt; h.numFmt = FM; h.border = thinB;
       const g9 = ws.getCell('G9'); g9.value = 'TỔNG CẦN RÚT'; g9.font = AR({ bold: true }); g9.fill = lt; g9.border = thinB; const h9 = ws.getCell('H9'); h9.value = { formula: grpRows.map(x => `H${x}`).join('+'), result: 0 }; h9.font = AR({ bold: true }); h9.fill = lt; h9.numFmt = FM; h9.border = thinB; }
     // kết quả (cache) để hiển thị đúng khi mở ở nơi không tính lại
-    const tot = { D: 0, H: 0 }; const gsum = {}; const ch = { SHOPEE: 0, TIKI: 0, TIKTOK: 0 }; const sv = {}; STAFF.forEach(s => sv[s] = 0);
-    for (const [gname, items] of PAYOUT_GROUPS) { let gd = 0, ge = 0, gf = 0, gg = 0, gh = 0; for (const [disp, staff, , key] of items) { const v = vals[key]; if (!v) continue; gd += v.D; ge += v.E; gf += v.F; gg += v.G; gh += v.D - v.E + v.F + v.G; const grp = disp.split(' ')[0]; if (ch[grp] !== undefined) ch[grp] += v.D; const names = staff.split('+').map(x => x.trim()).filter(Boolean); names.forEach(n => { if (sv[n] !== undefined) sv[n] += v.D / names.length; }); } gsum[gname] = [gd, ge, gf, gg, gh]; }
+    const tot = { D: 0, H: 0 }; const gsum = {}; const ch = { SHOPEE: 0, TIKI: 0, TIKTOK: 0 }; const sv = {}; let fsTot = 0;
+    for (const [gname, items] of PAYOUT_GROUPS) { let gd = 0, ge = 0, gf = 0, gg = 0, gh = 0; for (const [disp, staff, , key] of items) { const v = vals[key]; if (!v) continue; gd += v.D; ge += v.E; gf += v.F; gg += v.G; gh += v.D - v.E + v.F + v.G; const grp = disp.split(' ')[0]; if (ch[grp] !== undefined) ch[grp] += v.D; const names = staff.split('+').map(x => x.trim()).filter(Boolean), isFS = disp.startsWith(FS); if (isFS) fsTot += v.D; names.forEach(n => { if (!sv[n]) sv[n] = [0, 0, 0]; sv[n][0] += v.D / names.length; sv[n][isFS ? 2 : 1] += v.D / names.length; }); } gsum[gname] = [gd, ge, gf, gg, gh]; }
     const gi = {}; grpRows.forEach((gr, i) => { const gname = PAYOUT_GROUPS[i][0]; ['D', 'E', 'F', 'G', 'H'].forEach((c, k) => { ws.getCell(`${c}${gr}`).value = { formula: ws.getCell(`${c}${gr}`).value.formula, result: gsum[gname][k] }; }); });
-    STAFF.forEach((s, i) => { ws.getCell(`C${5 + i}`).value = { formula: ws.getCell(`C${5 + i}`).value.formula, result: sv[s] }; });
-    ['SHOPEE', 'TIKI', 'TIKTOK'].forEach((n, i) => { ws.getCell(`H${5 + i}`).value = { formula: ws.getCell(`H${5 + i}`).value.formula, result: ch[n] }; });
-    const chSum = ch.SHOPEE + ch.TIKI + ch.TIKTOK; const stSum = STAFF.reduce((t, s) => t + sv[s], 0);
-    ws.getCell('H8').value = { formula: 'SUM(H5:H7)', result: chSum }; ws.getCell('C10').value = { formula: 'H8-SUM(C5:C9)', result: chSum - stSum }; ws.getCell('C11').value = { formula: 'SUM(C5:C10)', result: chSum };
+    const setR = (a, v) => { const c = ws.getCell(a); c.value = { formula: c.value.formula, result: v }; };
+    const z3 = () => [0, 0, 0], tri = (n) => sv[n] || z3(), add = (a, b) => a.map((x, k) => x + b[k]);
+    let main = z3(), nw = z3();
+    STAFF.forEach((s, i) => { const t = tri(s); main = add(main, t); ['C', 'D', 'E'].forEach((c, k) => setR(`${c}${5 + i}`, t[k])); });
+    for (let rr = 5; rr <= 11; rr++) { const n = NEW_STAFF[rr - 5]; const t = n ? tri(n) : null; if (t) nw = add(nw, t); ['K', 'L', 'M'].forEach((c, k) => setR(`${c}${rr}`, t ? t[k] : '')); }
+    ['SHOPEE', 'TIKI', 'TIKTOK'].forEach((n, i) => setR(`H${5 + i}`, ch[n]));
+    const chSum = ch.SHOPEE + ch.TIKI + ch.TIKTOK;
+    setR('H8', chSum); const c10 = chSum - main[0] - nw[0], e10 = fsTot - main[2] - nw[2];
+    setR('C10', c10); setR('E10', e10); setR('D10', c10 - e10);
+    setR('C11', chSum); setR('D11', chSum - fsTot); setR('E11', fsTot);
     ws.getCell('H9').value = { formula: grpRows.map(x => `H${x}`).join('+'), result: Object.values(gsum).reduce((t, a) => t + a[4], 0) };
-    ws.getCell(`B${lastDetail + 2}`).value = 'Dữ liệu điền tự động từ file Shopee và TikTok: DT = doanh thu về ví (TikTok: doanh thu), Tiền rút trong tháng = rút của chính tháng đó, Quảng cáo, Điều chỉnh = phần còn lại (TikTok: phí + bồi thường). Ô nền vàng nhạt chữ xanh có thể sửa tay.';
+    ws.getCell(`B${lastDetail + 2}`).value = 'Dữ liệu điền tự động từ file Shopee và TikTok: DT = doanh thu về ví (TikTok: doanh thu), Tiền rút trong tháng = rút của chính tháng đó, Quảng cáo, Điều chỉnh = phần còn lại (TikTok: DT đã trừ phí nên Điều chỉnh = 0). Ô nền vàng nhạt chữ xanh có thể sửa tay.';
     ws.getCell(`B${lastDetail + 2}`).font = AR({ italic: true, color: { argb: 'FF7F7F7F' } });
     return wb;
   }
