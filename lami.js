@@ -317,6 +317,7 @@
       '<a class="brand" href="' + home + '#trang-chu"><img src="logo-96.png" alt=""><span><b>LAMI</b><small>Công việc ở NVU</small></span></a>' +
       '<div class="pg" title="Tiến độ tháng làm việc">T' + (+wmn[1]) + ' <i><b style="width:' + (nd * 100 / STEPS.length) + '%"></b></i> ' + nd + '/' + STEPS.length + '</div><nav>' +
       item('trang-chu', (inTool ? home : '') + '#trang-chu', '🏠', 'Trang chủ') +
+      item('chay-thang', (inTool ? home : '') + '#chay-thang', '🚀', 'Chạy cả tháng') +
       item('du-lieu-dau-vao', (inTool ? home : '') + '#du-lieu-dau-vao', '📥', 'Dữ liệu đầu vào') +
       item('ket-qua', (inTool ? home : '') + '#ket-qua', '📤', 'Kết quả') +
       item('ten-du-lieu', (inTool ? home : '') + '#ten-du-lieu', '📁', 'Tên dữ liệu');
@@ -394,6 +395,12 @@
     return { h: sub || root, how: sub ? 'sub' : 'root', root: root };
   }
   async function stepDirName(code) { var own = await getKV('dir:' + code); if (own) return own.name; var root = await getDir(); return root ? root.name : null; }
+  /* Trả về hàm ghi file (name, blob) vào thư mục của bước (+ thư mục con sub), dùng khi chạy tự động */
+  async function folderSink(code, sub) {
+    var r = await openStepDir(code); if (!r) return null; var d = r.h;
+    if (sub) { var got = null; for await (var en of d.entries()) if (en[1].kind === 'directory' && en[0].toUpperCase().replace(/_/g, ' ') === sub.toUpperCase().replace(/_/g, ' ')) { got = en[1]; break; } d = got || await d.getDirectoryHandle(sub, { create: true }); }
+    return async function (name, blob) { var fh = await d.getFileHandle(name, { create: true }); var w = await fh.createWritable(); await w.write(blob); await w.close(); return d.name + '/' + name; };
+  }
   function setStepDir(code, h) { return kv('dir:' + code, h).catch(function () {}); }
   function forgetStepDir(code) { return kv('dir:' + code, undefined, true).catch(function () {}); }
   function setCarry(id, o) { return kv('carry:' + id, { name: o.name, blob: o.blob, t: o.t || Date.now(), set: Date.now() }); }
@@ -452,7 +459,7 @@
   var cs = document.currentScript;
   window.LAMI = { embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,
     settings: settings, setSetting: setSetting, workMonth: workMonth, dataMonth: dataMonth, doneMap: doneMap, setDone: setDone, overrides: overrides, setOverride: setOverride,
-    fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, openStepDir: openStepDir, stepDirName: stepDirName, setStepDir: setStepDir, forgetStepDir: forgetStepDir, findSub: findSub, stepNums: stepNums, setKV: function (k, v) { return kv(k, v); }, delKV: function (k) { return kv(k, undefined, true); }, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
+    fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, openStepDir: openStepDir, folderSink: folderSink, stepDirName: stepDirName, setStepDir: setStepDir, forgetStepDir: forgetStepDir, findSub: findSub, stepNums: stepNums, setKV: function (k, v) { return kv(k, v); }, delKV: function (k) { return kv(k, undefined, true); }, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
   applyTheme();
   if (cs && cs.dataset && cs.dataset.step) { inTool = true; curStep = cs.dataset.step; curPart = cs.dataset.part || '';
     if (embedded) { strip_(curStep); return; } side(cs.dataset.step); strip_(cs.dataset.step); }

@@ -709,6 +709,15 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     $('again').hidden = true;
   }
 
+  // Chạy tự động từ trang chủ: quét thư mục, chạy cả 3 phần, lưu vào ket_qua
+  window.lamiAuto = async (h) => {
+    await useDir(h);
+    const keys = KEYS.filter((k) => found[k] && found[k].files.length);
+    if (!keys.length) return { ok: false, msg: $('fstat').innerText };
+    await runMany(keys);
+    const done = keys.filter((k) => results[k]);
+    return { ok: done.length === keys.length, msg: `Đã gộp ${done.length}/${keys.length} phần (${done.map((k) => ST[k].out).join(', ')}), lưu vào ket_qua.` };
+  };
   if (!window.showDirectoryPicker) {
     $('pick').hidden = true;
     fstat('Bấm <b>Chọn thư mục</b> và chọn thư mục lớn chứa dữ liệu. Kết quả sẽ được tải về máy (muốn lưu thẳng vào thư mục ket_qua, hãy mở trang bằng Chrome hoặc Edge trên máy tính).');

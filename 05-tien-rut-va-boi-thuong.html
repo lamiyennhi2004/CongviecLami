@@ -99,7 +99,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   const start = Object.keys(HASH).find((k) => '#' + HASH[k] === location.hash) || 'a';
 
   /* ---------- quét lại dữ liệu: mỗi thẻ nhớ thư mục riêng, chưa chọn thì dùng thư mục chung ---------- */
-  const direct = !!window.showDirectoryPicker && !L.framed;
+  const auto = /tu-dong/.test(location.hash);  // trang chủ mở bước này trong khung để chạy tự động
+  const direct = !!window.showDirectoryPicker && (!L.framed || auto);
   const DK = { a: 'dir:05a', b: 'dir:05b' }, DN = { a: 'Tiền rút', b: 'Bồi thường' };
   const dirOf = async (x) => { const r = await L.openStepDir(DK[x].slice(4)); return r ? r.h : null; };
   async function refreshScanLabel() {
@@ -138,6 +139,17 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     } catch (e) { st('Có lỗi khi quét: ' + esc((e && e.message) || e)); }
     $('scan').disabled = false;
   });
+
+  // Chạy tự động từ trang chủ: quét cả hai thẻ rồi ghi file kết quả vào KET_QUA (không tải về)
+  window.lamiAuto = async () => {
+    if ($('scan').disabled) return { ok: false, msg: $('st').innerText };
+    $('scan').click(); await new Promise((r) => setTimeout(r, 400));
+    const t0 = Date.now(); while ($('scan').disabled && Date.now() - t0 < 900000) await new Promise((r) => setTimeout(r, 400));
+    const msg = $('st').innerText; const saved = [];
+    try { const wa = await ensure('a'); const sa = await wa.LAMI.folderSink('05a', 'KET_QUA'); if (sa && wa.lamiKQ && wa.lamiKQ()) saved.push(...await wa.lamiXuat(sa)); } catch (e) { saved.push('lỗi lưu Tiền rút: ' + (e.message || e)); }
+    try { const wb = await ensure('b'); const sb = await wb.LAMI.folderSink('05b', 'KET_QUA'); if (sb && wb.lamiXuat) saved.push(...await wb.lamiXuat(sb)); } catch (e) { saved.push('lỗi lưu Bồi thường: ' + (e.message || e)); }
+    return { ok: /Tiền rút: \d+ file, đã tính/.test(msg) && /Bồi thường: đã chạy/.test(msg), msg: msg + (saved.length ? ' · Đã lưu: ' + saved.join(', ') : '') };
+  };
 
   /* ---------- đối chiếu bồi thường ---------- */
   let rows = [], filt = 'all';

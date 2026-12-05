@@ -1168,6 +1168,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
   async function saveBlob(blob, name) {
     if (!blob) return;
     if (window.lamiLuu) name = lamiLuu(name, blob);
+    if (window.__lamiSink) { await window.__lamiSink(name, blob); return; }
     const dl = await getDl();
     if (!dl) {
       if (window.claude) { dlMsg('😵 Khung này không cho trang tự lưu file. ' + HELP_FRAMED, 'warn'); return; }
@@ -1494,6 +1495,19 @@ if (typeof module !== 'undefined') module.exports = CORE;
     setStatus(m3, 'warn'); return { n: pick.length, seen, miss, msg: m3, ran: false };
   };
   window.lamiKQ = () => result;
+  // Chạy tự động: bấm lần lượt các nút tải, nhưng ghi thẳng vào thư mục thay vì tải về
+  window.lamiXuat = async (sink) => {
+    let n = 0; const names = [];
+    window.__lamiSink = async (name, blob) => { names.push(await sink(name, blob)); n++; };
+    try {
+      for (const id of ['dlShopee', 'dlTikTok', 'dlPayout', 'dlComp', 'dlInvoice']) {
+        const b = document.getElementById(id); if (!b || b.disabled) continue;
+        const before = n; b.click(); const t0 = Date.now();
+        while (n === before && Date.now() - t0 < 180000) await new Promise((r) => setTimeout(r, 200));
+      }
+    } finally { window.__lamiSink = null; }
+    return names;
+  };
   window.lamiBT = function () {
     if (!result) return null;
     const out = [];

@@ -845,6 +845,12 @@ if(typeof module!=='undefined') module.exports={addPairs,normShopDisplay,isTikTo
     var t0=Date.now(); while(Date.now()-t0<600000){ await new Promise(function(r){setTimeout(r,300);}); if(!$('btnRun').disabled) break; }
     return {ran:!!rowsOut};
   };
+  window.lamiXuat=async function(sink){
+    if(!rowsOut) return [];
+    var buf=await buildXlsxBuffer(), blob=new Blob([buf]), name='BỒI_THƯỜNG_CÓ_GIÁ.xlsx';
+    if(window.lamiLuu) name=lamiLuu(name, blob);
+    return [await sink(name, blob)];
+  };
   window.lamiBTList=function(){ return rowsOut? rowsOut.map(function(r){ return {oid:T(r.oid),shop:T(r.shop),cls:T(r.cls),tien:toNumber(r.tien),eshop:T(r.eshop),soCT:T(r.soCT),san:T(r.san),isNew:!!r.isNew}; }) : null; };
   $('btnDl').addEventListener('click',function(){
     if(!rowsOut) return;

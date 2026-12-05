@@ -202,6 +202,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     <div class="quick">
       <a class="card qc" id="next" href="#"></a>
       <div class="card qc"><span class="em" style="background:#ddf4e8">📂</span><div><small>Thư mục dữ liệu chung</small><b id="fname">Chưa kết nối</b></div><button class="btn sm" id="pick" type="button">Kết nối</button></div>
+      <a class="card qc" href="#chay-thang"><span class="em" style="background:#ffe4ec">🚀</span><div><small>Một lần bấm</small><b>Kiểm tra &amp; chạy cả tháng</b></div></a>
       <a class="card qc" href="#ket-qua"><span class="em" style="background:#e9e4ff">📤</span><div><small>Kết quả gần nhất</small><b id="lastRes">Chưa có</b></div></a>
     </div>
     <h2>Lộ trình mỗi tháng</h2>
@@ -231,6 +232,16 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     <input type="file" id="chkIn" webkitdirectory multiple hidden>
     <p class="none" data-scanstat></p>
     <div class="card" style="padding:6px 16px"><table class="tb stack"><thead><tr><th>File</th><th>Lưu ở đâu</th><th>Dùng cho bước</th><th>Trong thư mục</th></tr></thead><tbody id="inTb"></tbody></table></div>
+  </section>
+
+  <!-- ===== CHẠY CẢ THÁNG ===== -->
+  <section class="view" id="v-chay-thang" aria-labelledby="t9">
+    <div class="pagehead"><span class="em" style="background:#ffe4ec">🚀</span><h1 id="t9">Chạy cả tháng</h1></div>
+    <p class="lead" id="ctLead">Bấm <b>Kiểm tra</b>: trang xem thư mục gốc đã có đủ dữ liệu tháng mới chưa và cảnh báo file còn là bản cũ. Sau đó bấm <b>Chạy</b>, các bước 01, 03, 04, 05, 06 chạy lần lượt và lưu kết quả vào thư mục của từng bước.</p>
+    <div class="btns" style="margin-bottom:12px"><button class="btn" id="ctCheck" type="button">🔍 Kiểm tra dữ liệu tháng</button> <button class="btn" id="ctRun" type="button" disabled>▶ Chạy các bước đã chọn</button> <label class="mut" style="margin-left:8px"><input type="checkbox" id="ctForce"> Vẫn chạy bước có cảnh báo</label></div>
+    <div class="card" style="padding:0;overflow:auto"><table class="tb" id="ctTb"><tbody><tr><td class="mut" style="padding:16px">Chưa kiểm tra.</td></tr></tbody></table></div>
+    <pre id="ctLog" class="card" style="white-space:pre-wrap;font-size:13px;padding:12px;margin-top:12px;display:none"></pre>
+    <div id="ctFrames" style="position:fixed;left:-20000px;top:0;width:1300px;height:900px;overflow:hidden" aria-hidden="true"></div>
   </section>
 
   <!-- ===== KẾT QUẢ ===== -->
@@ -282,7 +293,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
 <script>
 {
   const L = window.LAMI, $ = (id) => document.getElementById(id), esc = L.esc;
-  const VIEWS = ['trang-chu', 'du-lieu-dau-vao', 'ket-qua', 'ten-du-lieu', 'cai-dat'];
+  const VIEWS = ['trang-chu', 'chay-thang', 'du-lieu-dau-vao', 'ket-qua', 'ten-du-lieu', 'cai-dat'];
   const stg = (n) => L.STAGES.find((g) => g.id === L.byN[n].stage);
   const plain = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
   const cmp = (t) => plain(t).replace(/[^a-z0-9]/g, '');
@@ -299,12 +310,144 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'trang-chu';
     VIEWS.forEach((x) => $('v-' + x).classList.toggle('on', x === v));
     L.side(v);
-    ({ 'trang-chu': renderHome, 'du-lieu-dau-vao': renderInputs, 'ket-qua': renderResults, 'ten-du-lieu': renderNames, 'cai-dat': renderSettings })[v]();
+    ({ 'chay-thang': renderRun, 'trang-chu': renderHome, 'du-lieu-dau-vao': renderInputs, 'ket-qua': renderResults, 'ten-du-lieu': renderNames, 'cai-dat': renderSettings })[v]();
     window.scrollTo(0, 0);
   }
 
   /* ---------- Trang chủ ---------- */
   const lastOf = (n) => L.log().find((x) => x.n === n);
+
+  /* ===================== CHẠY CẢ THÁNG ===================== */
+  const AUTO = ['01', '03', '04', '05', '06'];
+  let ctRows = null, ctBusy = false;
+  const ctLog = (t) => { const el = $('ctLog'); el.style.display = 'block'; el.textContent += new Date().toLocaleTimeString('vi-VN') + '  ' + t + '\n'; };
+  const isOldList = (n) => /boi ?thuong ?co ?gia|gia ?nhap|bao ?cao ?thang ?truoc|tong ?hop ?(shopee|tiktok) ?den/.test(plain(n).replace(/_/g, ' '));
+  let xlsxP = null;
+  const needXLSX = () => xlsxP || (xlsxP = new Promise((ok, no) => { if (window.XLSX) return ok(window.XLSX); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = () => ok(window.XLSX); sc.onerror = () => { xlsxP = null; no(new Error('không tải được thư viện đọc Excel')); }; document.head.appendChild(sc); }));
+  // Đọc vài dòng đầu file MISA: "Từ ngày: dd/mm/yyyy Đến ngày: dd/mm/yyyy" hoặc "Tháng m năm yyyy"
+  async function kyCuaFile(fh) {
+    const f = await fh.getFile(); if (f.size > 25e6) return null;
+    const X = await needXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array', sheetRows: 8, cellDates: false });
+    const rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+    const txt = rows.map((r) => r.join(' ')).join(' \n ');
+    let m = /đến ngày:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(txt);
+    if (m) { const tu = /từ ngày:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(txt); return { den: new Date(+m[3], +m[2] - 1, +m[1]), tu: tu ? new Date(+tu[3], +tu[2] - 1, +tu[1]) : null, txt: (tu ? tu[0].replace(/từ ngày:?\s*/i, '') + ' – ' : 'đến ') + m[1] + '/' + m[2] + '/' + m[3] }; }
+    m = /tháng\s*(\d{1,2})\s*năm\s*(\d{4})/i.exec(txt);
+    if (m) return { thang: +m[1], nam: +m[2], txt: 'tháng ' + m[1] + '/' + m[2] };
+    return null;
+  }
+  async function filesIn(d) { const o = []; for await (const [n, e] of d.entries()) if (e.kind === 'file' && /\.xlsx$/i.test(n) && !/^[~.$]/.test(n)) { try { const f = await e.getFile(); o.push({ name: n, t: f.lastModified, size: f.size, h: e }); } catch (x) { o.push({ name: n, t: 0, err: true }); } } return o; }
+  async function subDir(d, test) { for await (const [n, e] of d.entries()) if (e.kind === 'directory' && test(n)) return e; return null; }
+  async function countXlsx(d) { let n = 0; for await (const [, e] of d.entries()) if (e.kind === 'file' && /\.xlsx$/i.test(e.name) && !/^[~.$]/.test(e.name)) n++; return n; }
+  async function kiemTra(root) {
+    const dm = L.dataMonth(), mEnd = new Date(dm.y, dm.m, 1).getTime(), T = dm.m + '-' + dm.y, ymTxt = dm.y + '-' + String(dm.m).padStart(2, '0');
+    const pm = dm.m === 1 ? { m: 12, y: dm.y - 1 } : { m: dm.m - 1, y: dm.y };
+    const monthTest = (mo) => (n) => { if (/^(bs|bo ?sung)/.test(plain(n))) return false; const ns = (n.match(/\d+/g) || []).map(Number); return ns[0] === mo.m && (!ns.some((x) => x > 1999) || ns.includes(mo.y)); };
+    const rows = [];
+    const lastDay = new Date(dm.y, dm.m, 0), lastTxt = lastDay.getDate() + '/' + dm.m + '/' + dm.y;
+    const stale = async (fs) => { const out = [];
+      for (const f of fs) {
+        if (f.err) { out.push('⚠️ Không đọc được ' + f.name + ' (đang mở trong Excel hoặc OneDrive chưa tải về máy)'); continue; }
+        if (isOldList(f.name)) { out.push('ℹ️ ' + f.name + ': file tháng trước, dùng làm nguồn'); continue; }
+        let k = null; try { k = await kyCuaFile(f.h); } catch (e) { out.push('⚠️ Không đọc được ' + f.name + ': ' + (e.message || e)); continue; }
+        if (!k) continue;
+        if (k.den && k.den < lastDay) out.push('⚠️ ' + f.name + ': dữ liệu ' + k.txt + ', chưa tới ' + lastTxt + ' (cần xuất lại từ MISA)');
+        else if (k.thang && (k.thang !== dm.m || k.nam !== dm.y)) out.push('⚠️ ' + f.name + ': là số liệu ' + k.txt + ', không phải tháng ' + dm.m + '/' + dm.y);
+        else out.push('✓ ' + f.name + ': ' + k.txt);
+      }
+      return out; };
+    const has = (fs, re) => fs.some((f) => re.test(plain(f.name).replace(/[_\s-]/g, '')));
+    const row = (code, title, notes, auto, folder) => { const err = notes.some((x) => x.startsWith('⛔')), warn = notes.some((x) => x.startsWith('⚠️')); rows.push({ code, title, folder, notes, auto, state: err ? 'err' : warn ? 'warn' : 'ok' }); };
+    const san = await L.findSub(root, '05a');
+    // bước 01 + 05 (Tiền rút): thư mục sàn
+    { const notes = [];
+      if (!san) notes.push('⛔ Không thấy thư mục “01-03-05 Dữ liệu sàn …” trong ' + root.name);
+      else for (const top of ['Tiền về ví shopee', 'doanh thu và phí shopee', 'doanh thu và phí tiktok']) {
+        const td = await subDir(san, (n) => cmp(n) === cmp(top)); if (!td) { notes.push('⛔ Thiếu thư mục “' + top + '”'); continue; }
+        const cur = await subDir(td, monthTest(dm)); if (!cur) { notes.push('⛔ ' + top + ': chưa có thư mục THÁNG ' + T); continue; }
+        const n = await countXlsx(cur), prev = await subDir(td, monthTest(pm)), np = prev ? await countXlsx(prev) : 0;
+        if (!n) notes.push('⛔ ' + top + '/' + cur.name + ': chưa có file nào');
+        else if (np && n < np) notes.push('⚠️ ' + top + '/' + cur.name + ': ' + n + ' file, ít hơn tháng trước (' + np + '), có thể thiếu shop');
+        else notes.push('✓ ' + top + '/' + cur.name + ': ' + n + ' file');
+      }
+      row('01', 'Gộp dữ liệu sàn', notes, true, san && san.name);
+    }
+    // bước 03: file MISA ngay trong thư mục sàn
+    if (san) { const fs = await filesIn(san), notes = await stale(fs);
+      if (!has(fs, /tonghopdon(?!hang)/)) notes.push('⛔ Chưa có Tong_hop_don'); if (!has(fs, /bangke|banhang/)) notes.push('⛔ Chưa có Bảng kê hoặc Bán hàng');
+      notes.push('ℹ️ Dùng thêm kết quả bước 01 trong KET_QUA (bước 01 chạy trước sẽ ghi lại)');
+      row('03', 'Tổng hợp đơn và đối soát', notes, true, san.name); }
+    // các bước có thư mục riêng
+    const own = [['04', 'Đối chiếu Shopee eShop', true], ['05', 'Tiền rút và bồi thường', true], ['06', 'Tính thưởng kho', true], ['07', 'Báo cáo doanh thu', false], ['08', 'Giá nhập gần nhất', false], ['09', 'Đối chiếu ngân hàng', false]];
+    for (const [code, title, auto] of own) {
+      const d = await L.findSub(root, code === '05' ? '05b' : code); const notes = [];
+      if (!d) { notes.push((auto ? '⛔' : 'ℹ️') + ' Không thấy thư mục bắt đầu bằng “' + code + '”'); row(code, title, notes, auto); continue; }
+      const fs = await filesIn(d); notes.push(...await stale(fs));
+      if ((code === '04' || code === '05') && !fs.some((f) => f.name.includes('BaoCao_Shopee_' + ymTxt))) notes.push('⛔ Chưa có BaoCao_Shopee_' + ymTxt + '.xlsx');
+      if (code === '05') notes.unshift('ℹ️ Thẻ Tiền rút đọc thư mục sàn (xem dòng 01); thẻ Bồi thường đọc “' + d.name + '”');
+      if (!auto) notes.push('✋ Bước này làm tay trên trang của bước (cần chọn mẫu/sao kê)');
+      if (!fs.length) notes.push((auto ? '⛔' : 'ℹ️') + ' Thư mục chưa có file nào');
+      row(code, title, notes, auto, d.name);
+    }
+    rows.sort((a, b) => a.code.localeCompare(b.code));
+    return rows;
+  }
+  function renderRun() {
+    const dm = L.dataMonth();
+    if (!ctRows) return;
+    const icon = { ok: '🟢', warn: '🟡', err: '🔴' };
+    $('ctTb').innerHTML = '<tr><th style="width:36px"></th><th>Bước</th><th>Tình trạng dữ liệu tháng ' + dm.m + '/' + dm.y + '</th></tr>' + ctRows.map((r) =>
+      '<tr><td>' + (r.auto ? '<input type="checkbox" class="ctPick" data-c="' + r.code + '"' + (r.state === 'ok' || (r.state === 'warn' && $('ctForce').checked) ? ' checked' : '') + (r.state === 'err' ? ' disabled' : '') + '>' : '') + '</td>' +
+      '<td>' + sn(r.code) + ' <b>' + esc(r.title) + '</b><br><span class="mut">' + (r.folder ? '📂 ' + esc(r.folder) : '') + '</span><div id="ctS' + r.code + '" class="mut"></div></td>' +
+      '<td>' + icon[r.state] + ' ' + r.notes.map((n) => esc(n)).join('<br>') + '</td></tr>').join('');
+    $('ctRun').disabled = ctBusy || !ctRows.some((r) => r.auto && r.state !== 'err');
+  }
+  async function rootWithPerm() {
+    const h = await L.getDir(); if (!h) { toast('Hãy kết nối thư mục gốc DỮ LIỆU LAMI ở Cài đặt trước'); location.hash = '#cai-dat'; return null; }
+    try { if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return null; } catch (e) { return null; }
+    return h;
+  }
+  $('ctForce').addEventListener('change', renderRun);
+  $('ctCheck').addEventListener('click', async () => {
+    const h = await rootWithPerm(); if (!h) return;
+    $('ctCheck').disabled = true; $('ctTb').innerHTML = '<tr><td class="mut" style="padding:16px">Đang kiểm tra ' + esc(h.name) + '… (đọc dòng đầu các file MISA, mất khoảng nửa phút)</td></tr>';
+    try { ctRows = await kiemTra(h); renderRun(); const e = ctRows.filter((r) => r.state === 'err').length, w = ctRows.filter((r) => r.state === 'warn').length; toast(e || w ? 'Có ' + e + ' bước thiếu dữ liệu, ' + w + ' bước có cảnh báo' : 'Dữ liệu tháng mới đã đủ'); }
+    catch (e) { $('ctTb').innerHTML = '<tr><td style="padding:16px">Lỗi khi kiểm tra: ' + esc(e.message || e) + '</td></tr>'; }
+    $('ctCheck').disabled = false;
+  });
+  function loadStep(code) {
+    return new Promise((res, rej) => {
+      const f = document.createElement('iframe'); f.src = L.byN[code].file + '#tu-dong'; f.style.cssText = 'width:1280px;height:880px;border:0';
+      const t0 = Date.now();
+      f.onload = async () => { while (!(f.contentWindow && f.contentWindow.lamiAuto && f.contentWindow.LAMI)) { if (Date.now() - t0 > 60000) return rej(new Error('trang bước ' + code + ' không mở được')); await new Promise((r) => setTimeout(r, 200)); } await new Promise((r) => setTimeout(r, 1200)); res(f); };
+      $('ctFrames').appendChild(f);
+    });
+  }
+  $('ctRun').addEventListener('click', async () => {
+    if (ctBusy) return; const h = await rootWithPerm(); if (!h) return;
+    const pick = [...document.querySelectorAll('.ctPick:checked')].map((x) => x.dataset.c);
+    if (!pick.length) { toast('Chưa chọn bước nào'); return; }
+    ctBusy = true; renderRun(); $('ctCheck').disabled = true; $('ctLog').textContent = '';
+    ctLog('Bắt đầu chạy ' + pick.join(', ') + ' với thư mục ' + h.name);
+    for (const code of pick) {
+      const cell = $('ctS' + code); if (cell) cell.textContent = '⏳ đang chạy…';
+      const t0 = Date.now(); let f = null;
+      try {
+        f = await loadStep(code); const w = f.contentWindow;
+        let r;
+        if (code === '05') r = await w.lamiAuto();
+        else { const d = await w.LAMI.openStepDir(code); if (!d) throw new Error('không mở được thư mục của bước'); r = await w.lamiAuto(d.h); }
+        const sec = Math.round((Date.now() - t0) / 1000);
+        if (r && r.ok) L.setDone(code, true);
+        if (cell) cell.textContent = (r && r.ok ? '✅ ' : '⚠️ ') + sec + ' giây';
+        ctLog((r && r.ok ? '✅ ' : '⚠️ ') + code + ' ' + L.byN[code].title + ': ' + ((r && r.msg) || '').replace(/\s+/g, ' ').trim());
+      } catch (e) { if (cell) cell.textContent = '❌ lỗi'; ctLog('❌ ' + code + ': ' + (e.message || e)); }
+      if (f) f.remove();
+    }
+    ctLog('Xong. Xem file trong thư mục KET_QUA của từng bước, hoặc mục Kết quả.');
+    ctBusy = false; $('ctCheck').disabled = false; renderRun();
+  });
+
   function renderHome() {
     const done = L.doneMap(), c = L.STEPS.filter((s) => done[s.n]).length, h = new Date().getHours();
     $('hi').textContent = (h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối') + ', LAMI!';

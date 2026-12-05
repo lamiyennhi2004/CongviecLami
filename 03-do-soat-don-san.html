@@ -1693,6 +1693,16 @@ async function scanDirHandle(dir) {
   }
   await walk(dir, 0); return files;
 }
+// Chạy tự động từ trang chủ
+window.lamiAuto = async (dir) => {
+  const keep = $('auto').checked; $('auto').checked = false;
+  try { await useWorkDir(dir); } finally { $('auto').checked = keep; }
+  const c = pickFiles(); const miss = [];
+  if (!c.tong_hop) miss.push('Tong_hop_don'); if (!c.bang_ke && !c.ban_hang) miss.push('Bảng kê hoặc Bán hàng');
+  if (miss.length) return { ok: false, msg: 'Thiếu file: ' + miss.join(', ') };
+  lastOutputs = []; await onRun();
+  return { ok: lastOutputs.length > 0, msg: lastOutputs.length ? 'Đã tạo ' + lastOutputs.map(o => o.name).join(', ') + (outHandle ? ' trong ' + outHandle.name : '') : $('stage').innerText };
+};
 function maybeAutoRun() {
   if (!$('auto').checked || running) return;
   const c = pickFiles(); const miss = [];

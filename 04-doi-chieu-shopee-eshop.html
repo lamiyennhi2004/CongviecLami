@@ -1600,6 +1600,15 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
     } finally { busy = false; refresh(); }
   }
   $('all').addEventListener('click', () => runTasks(TASKS));
+  // Chạy tự động từ trang chủ
+  window.lamiAuto = async (h) => {
+    await useDir(h);
+    const can = TASKS.filter((k) => ready[k]());
+    if (!can.length) return { ok: false, msg: $('fstat').innerText };
+    await runTasks(TASKS);
+    const done = can.filter((k) => results[k]);
+    return { ok: done.length === can.length, msg: (done.length ? 'Xong ' + done.map((k) => TITLE[k]).join(', ') + '. ' : '') + (can.length < TASKS.length ? 'Phần còn thiếu file: ' + TASKS.filter((k) => !can.includes(k)).map((k) => TITLE[k]).join(', ') + '.' : '') };
+  };
   for (const k of TASKS) {
     $('run-' + k).addEventListener('click', () => runTasks([k]));
     $('vw-' + k).addEventListener('click', () => { show(k); $('out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
