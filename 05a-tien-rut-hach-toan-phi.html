@@ -944,7 +944,7 @@ const CORE = (function () {
     ['NGUYỄN VŨ', [['SHOPEE 1', 'Thiềm Phan Hào', '', 'S:NVU_SHOPEE_1'], ['SHOPEE LIFE EASY', 'Đinh Thị Hồng Yến', '', 'S:NVU_SHOPEE_LIFE_EASY'], ['SHOPEE SET UP', 'Lê Công Thiện', '', 'S:NVU_SHOPEE_SETUP'], ['TIKI 1', 'Lê Công Thiện', 'Ngừng hoạt động', ''], ['TIKI LOGITECH 2', 'Thiềm Phan Hào', 'Ngừng hoạt động', ''], ['TIKTOK 1', 'Mạc Hồng Vũ', '', 'T:TIKTOK 1'], ['TIKTOK MICROSOFT', 'Đinh Thị Hồng Yến', '', 'T:TIKTOK MICROSOFT'], ['TIKTOK AOC', 'Võ Thanh Điền + Lê Công Thiện', '', 'T:TIKTOK AOC'], ['TIKTOK HARDWARE', 'Đinh Thị Hồng Yến', '', 'T:TIKTOK HARDWARE'], ['TIKTOK PHILIPS', 'Võ Thanh Điền', '', 'T:TIKTOK PHILIPS']]],
     ['NVHCM', [['SHOPEE TECHMART', 'Lê Công Thiện', '', 'S:NVHCM_SHOPEE_TECHMART'], ['SHOPEE HOMYTECH', 'Võ Thanh Điền', '', 'S:NVHCM_SHOPEE_HOMYTECH'], ['SHOPEE SMART NEST', 'Mạc Hồng Vũ', '', 'S:NVHCM_SHOPEE_SMART_NEST'], ['TIKI LOGI 1', '', 'Ngừng hoạt động', ''], ['TIKTOK TECHMART', 'Lê Công Thiện', '', 'T:TIKTOK TECHMART']]],
     ['NVSG', [['SHOPEE WAREHOUSE', 'Võ Thanh Điền', 'Ngừng hoạt động', 'S:NVSG_SHOPEE_WAREHOUSE'], ['SHOPEE VN AOC', 'Lê Công Thiện', '', 'S:NVSG_SHOPEE_VIETNAM_AOC'], ['SHOPEE FLASH SALE 2', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', 'Ngừng hoạt động', 'S:NVSG_SHOPEE_FLASH_SALE_2'], ['SHOPEE GEARS', 'Võ Thanh Điền', '', 'S:NVSG_SHOPEE_GEARS'], ['TIKI 2', 'Quản lý chung', 'Ngừng hoạt động', '']]],
-    ['CN 1', [['SHOPEE MONITOR', 'Lê Công Thiện + Đinh Thị Hồng Yến', '', 'S:NVCN1_SHOPEE_MONITOR'], ['SHOPEE PHIPLIPS', 'Võ Thanh Điền + Lê Công Thiện', '', 'S:NVCN1_SHOPEE_PHILIPS'], ['SHOPEE FLASH SALE', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', 'Ngừng hoạt động từ tháng 10', 'S:NVCN1_SHOPEE_FLASH_SALE'], ['TIKTOK FLASH SALE', 'Võ Thanh Điền', '', 'T:TIKTOK FLASH SALE'], ['TIKTOK AUDIO&GEAR', 'Lê Hà Việt Hoàng', '', 'T:TIKTOK AUDIO&GEAR']]],
+    ['CN 1', [['SHOPEE MONITOR', 'Lê Công Thiện + Đinh Thị Hồng Yến', '', 'S:NVCN1_SHOPEE_MONITOR'], ['SHOPEE PHIPLIPS', 'Võ Thanh Điền + Lê Công Thiện', '', 'S:NVCN1_SHOPEE_PHILIPS'], ['SHOPEE FLASH SALE', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', 'Ngừng hoạt động từ tháng 10', 'S:NVCN1_SHOPEE_FLASH_SALE'], ['TIKTOK FLASH SALE', 'Võ Thanh Điền', '', 'T:TIKTOK FLASH SALE'], ['TIKTOK AUDIO&GEAR', 'Lê Hà Việt Hoàng', '', 'T:TIKTOK AUDIO&GEAR'], ['SHOPEE FLASH SALE 4', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', '', 'S:NVCN1_SHOPEE_FLASH_SALE_4']]],
     ['CN 3', [['SHOPEE FLASH SALE 3', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', '', 'S:NVCN3_SHOPEE_FLASH_SALE_3']]]
   ];
   const STAFF = ['Thiềm Phan Hào', 'Đinh Thị Hồng Yến', 'Lê Công Thiện', 'Võ Thanh Điền', 'Mạc Hồng Vũ'];
@@ -956,6 +956,7 @@ const CORE = (function () {
     const ws = wb.addWorksheet('DT RÚT T' + m + '.' + y, { views: [{ showGridLines: false }] });
     const vals = {}; for (const o of (shopeeRows || [])) if (o.ym === ym) vals['S:' + o.shop] = { D: o.wdt, E: -o.U, F: o.L, G: o.T - o.wdt - o.L };
     for (const s of (tkRes || [])) for (const x of s.rows) if (x.y === y && x.m === m) vals['T:' + s.shop] = { D: x.rev + x.fee + x.adj, E: x.inM, F: 0, G: 0 };  // DT TikTok = tiền quyết toán (đã trừ phí), như file DT RÚT
+    const valOf = (key) => { if (!key) return null; if (vals[key]) return vals[key]; if (key.startsWith('S:')) { const tail = key.slice(key.indexOf('_')); const k = Object.keys(vals).find(x => x.startsWith('S:') && x.endsWith(tail) && x.slice(2).indexOf('_') === x.length - 2 - tail.length); if (k) return vals[k]; } return null; };
     const AR = n => ({ name: 'Arial', size: 10, bold: false, ...n }); const thinB = { top: thin, left: thin, bottom: thin, right: thin };
     const FM = '#,##0;[Red]\\-#,##0;\\-'; const dk = fill('2F5597'), lt = fill('DCE6F2'), ttl = fill('1F3864');
     [2, 32.4, 33.1, 20, 18, 14, 22, 18, 14, 26.3, 14, 20, 18].forEach((w, i) => ws.getColumn(i + 1).width = w);
@@ -979,7 +980,7 @@ const CORE = (function () {
       for (const c of ['D', 'E', 'F', 'G', 'H']) { const cell = ws.getCell(`${c}${gr}`); cell.value = { formula: `SUM(${c}${a}:${c}${z})`, result: 0 }; cell.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); cell.numFmt = FM; }
       r++;
       for (const [disp, staff, status, key] of items) {
-        const v = vals[key] || null;
+        const v = valOf(key);
         const b = ws.getCell(`B${r}`); b.value = disp; b.font = AR({ bold: true }); b.border = thinB;
         const c = ws.getCell(`C${r}`); c.value = staff || null; c.font = AR(); c.border = thinB;
         for (const col of ['D', 'E', 'F', 'G']) { const cell = ws.getCell(`${col}${r}`); if (v) cell.value = v[col]; cell.font = AR({ color: { argb: 'FF0000FF' } }); cell.fill = fill('FFF8E1'); cell.border = thinB; cell.numFmt = FM; }
@@ -1008,7 +1009,7 @@ const CORE = (function () {
       const g9 = ws.getCell('G9'); g9.value = 'TỔNG CẦN RÚT'; g9.font = AR({ bold: true }); g9.fill = lt; g9.border = thinB; const h9 = ws.getCell('H9'); h9.value = { formula: grpRows.map(x => `H${x}`).join('+'), result: 0 }; h9.font = AR({ bold: true }); h9.fill = lt; h9.numFmt = FM; h9.border = thinB; }
     // kết quả (cache) để hiển thị đúng khi mở ở nơi không tính lại
     const tot = { D: 0, H: 0 }; const gsum = {}; const ch = { SHOPEE: 0, TIKI: 0, TIKTOK: 0 }; const sv = {}; let fsTot = 0;
-    for (const [gname, items] of PAYOUT_GROUPS) { let gd = 0, ge = 0, gf = 0, gg = 0, gh = 0; for (const [disp, staff, , key] of items) { const v = vals[key]; if (!v) continue; gd += v.D; ge += v.E; gf += v.F; gg += v.G; gh += v.D - v.E + v.F + v.G; const grp = disp.split(' ')[0]; if (ch[grp] !== undefined) ch[grp] += v.D; const names = staff.split('+').map(x => x.trim()).filter(Boolean), isFS = disp.startsWith(FS); if (isFS) fsTot += v.D; names.forEach(n => { if (!sv[n]) sv[n] = [0, 0, 0]; sv[n][0] += v.D / names.length; sv[n][isFS ? 2 : 1] += v.D / names.length; }); } gsum[gname] = [gd, ge, gf, gg, gh]; }
+    for (const [gname, items] of PAYOUT_GROUPS) { let gd = 0, ge = 0, gf = 0, gg = 0, gh = 0; for (const [disp, staff, , key] of items) { const v = valOf(key); if (!v) continue; gd += v.D; ge += v.E; gf += v.F; gg += v.G; gh += v.D - v.E + v.F + v.G; const grp = disp.split(' ')[0]; if (ch[grp] !== undefined) ch[grp] += v.D; const names = staff.split('+').map(x => x.trim()).filter(Boolean), isFS = disp.startsWith(FS); if (isFS) fsTot += v.D; names.forEach(n => { if (!sv[n]) sv[n] = [0, 0, 0]; sv[n][0] += v.D / names.length; sv[n][isFS ? 2 : 1] += v.D / names.length; }); } gsum[gname] = [gd, ge, gf, gg, gh]; }
     const gi = {}; grpRows.forEach((gr, i) => { const gname = PAYOUT_GROUPS[i][0]; ['D', 'E', 'F', 'G', 'H'].forEach((c, k) => { ws.getCell(`${c}${gr}`).value = { formula: ws.getCell(`${c}${gr}`).value.formula, result: gsum[gname][k] }; }); });
     const setR = (a, v) => { const c = ws.getCell(a); c.value = { formula: c.value.formula, result: v }; };
     const z3 = () => [0, 0, 0], tri = (n) => sv[n] || z3(), add = (a, b) => a.map((x, k) => x + b[k]);
