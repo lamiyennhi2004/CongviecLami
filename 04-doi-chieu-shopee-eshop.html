@@ -1395,7 +1395,29 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
       } catch (err) { skipped.push([parts.join('/'), err]); }
     }
     await walk(h, [h.name], 0);
+    // Income Shopee: lấy thêm từ thư mục chung "01-03-05 …/doanh thu và phí shopee" (bỏ thư mục BS / bổ sung), file trùng tên thì dùng bản trong thư mục bước 04
+    let shared = 0;
+    try {
+      const L = window.LAMI, rootDir = L && await L.getDir();
+      if (rootDir && (await rootDir.queryPermission({ mode: 'readwrite' })) === 'granted') {
+        const san = await L.findSub(rootDir, '05a');
+        let inc = null; if (san) for await (const [n, e] of san.entries()) if (e.kind === 'directory' && /doanh ?thu.*shopee/.test(n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase())) { inc = e; break; }
+        if (inc && !(san.name === h.name && h === san)) {
+          const have = new Set(metas.map((m) => m.name));
+          const isBS = (n) => /^(bs|bo ?sung)([^a-z]|$)/i.test(n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd'));
+          const grab = async (d, parts, depth) => {
+            for await (const [name, e] of d.entries()) {
+              if (e.kind === 'directory') { if (!isBS(name) && !SKIP.test(name) && depth < 3) await grab(e, parts.concat(name), depth + 1); continue; }
+              if (!/\.xlsx$/i.test(name) || /^[~.$]/.test(name) || have.has(name) || DC.classifyFile(name) !== 'income') continue;
+              try { const f = await e.getFile(); metas.push({ path: parts.concat(name).join('/'), name, lastModified: f.lastModified, size: f.size, get: () => e.getFile() }); have.add(name); shared++; } catch (err) { skipped.push([name, err]); }
+            }
+          };
+          await grab(inc, ['(thư mục chung)', inc.name], 0);
+        }
+      }
+    } catch (e) { console.warn('Không đọc được Income ở thư mục chung', e); }
     useFiles(metas, h.name, true);
+    if (shared) $('fstat').insertAdjacentHTML('beforeend', `<br>Lấy thêm ${shared} file Income Shopee từ thư mục chung (doanh thu và phí shopee); không cần chép Income vào thư mục bước 04 nữa.`);
     if (skipped.length) {
       console.warn('Không đọc được:', skipped);
       $('fstat').insertAdjacentHTML('beforeend', `<br><span style="color:var(--red)">Không đọc được ${skipped.length} mục (thường do file đang mở trong Excel hoặc chưa tải về từ OneDrive/Google Drive), đã bỏ qua: ${skipped.slice(0, 5).map(([p, e]) => `<b>${esc(p)}</b> (${esc((e && (e.name || e.message)) || e)})`).join(', ')}${skipped.length > 5 ? '...' : ''}. Đóng Excel rồi bấm <b>Quét lại</b>.</span>`);

@@ -403,12 +403,12 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     $('tree').innerHTML = '<ul><li class="top">📂 <span class="f">DỮ LIỆU LAMI</span> <span class="d">thư mục gốc, kết nối ở Cài đặt</span><ul>' +
       li('📂', '01-03-05 Dữ liệu sàn (thư mục chung)', '', ['01', '03', '05'],
         li('📁', 'Tiền về ví shopee', '', ['01', '05'], li('📁', T, 'my_balance_transaction_report từng shop') + li('📁', 'BS ' + T, 'bổ sung giữa tháng, máy bỏ qua')) +
-        li('📁', 'doanh thu và phí shopee', '', ['01', '05'], li('📁', T, 'file Income từng shop')) +
+        li('📁', 'doanh thu và phí shopee', '', ['01', '05'], li('📁', T, 'file Income từng shop (bước 04 cũng đọc ở đây)')) +
         li('📁', 'doanh thu và phí tiktok', '', ['01', '05'], li('📁', T, 'file income TikTok từng shop')) +
         li('📁', 'Báo cáo đơn sàn', 'SHOPEE, TIKTOK', ['02']) +
         li('📄', 'Bảng kê, Bán hàng, Chi tiết doanh thu, Tổng hợp đơn, DOANH THU CHI TIẾT ĐƠN SÀN, Báo cáo Shopee tổng hợp, Tong_hop_don_hang_TIKTOK', 'để ngay đây', ['03']) +
         li('📁', 'KET_QUA', 'bước 01 và 03 tự ghi kết quả vào đây', ['01', '03'])) +
-      li('📂', '04 Đối chiếu Shopee eShop', 'Tổng hợp đơn đã cập nhật, Bảng kê, Chi tiết đơn theo kênh, BaoCao_Shopee_YYYY-MM', ['04'], li('📁', 'Income Shopee', '', null, li('📁', T, 'bản sao file Income'))) +
+      li('📂', '04 Đối chiếu Shopee eShop', 'Tổng hợp đơn đã cập nhật, Bảng kê, Chi tiết đơn theo kênh, BaoCao_Shopee_YYYY-MM; Income lấy từ thư mục chung', ['04']) +
       li('📂', '05 Bồi thường có giá', 'Bảng kê cả năm, Bán hàng bồi thường, danh sách cũ', ['05']) +
       li('📂', '06 Tính thưởng kho', 'Bảng kê, Chi tiết doanh thu, Báo cáo Shopee tổng hợp', ['06']) +
       li('📂', '07 Báo cáo doanh thu', 'SR, VP, TRADE, SAN, báo cáo tháng trước', ['07']) +
@@ -454,8 +454,6 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       if (!san) { san = await h.getDirectoryHandle('01-03-05 Dữ liệu sàn (thư mục chung)', { create: true }); made++; }
       for (const top of ['Tiền về ví shopee', 'doanh thu và phí shopee', 'doanh thu và phí tiktok']) { const [d, a] = await sub(san, top); const [, b] = await sub(d, T, isT); made += a + b; }
       for (const top of ['Báo cáo đơn sàn', 'KET_QUA']) { const [, a] = await sub(san, top); made += a; }
-      const s04 = await L.findSub(h, '04');
-      if (s04) { const [d, a] = await sub(s04, 'Income Shopee'); const [, b] = await sub(d, T, isT); made += a + b; }
       { const [, a] = await sub(h, 'Lưu trữ'); made += a; }
       toast(made ? 'Đã tạo ' + made + ' thư mục trong “' + h.name + '”' : 'Các thư mục đã có đủ');
       useList(await walkRoot(h), h.name); renderInputs();
