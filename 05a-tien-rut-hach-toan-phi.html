@@ -1028,9 +1028,9 @@ const CORE = (function () {
     ob.getCell(`A${res.length + 4}`).value = 'Tiền TikTok gộp chung, lệnh rút đầu tiên thường trả nốt tiền tháng trước. Shop mới mở thì nhập 0. Nếu bạn nạp thêm tháng mới, nhập số cần rút còn lại cuối tháng trước vào đây.'; ob.getCell(`A${res.length + 4}`).font = { name: F, italic: true };
     // Tổng hợp
     sm.getCell('A1').value = 'TỔNG HỢP DOANH THU TIKTOK SHOP THEO SHOP VÀ THÁNG (VNĐ)'; sm.getCell('A1').font = { name: F, bold: true, size: 13 };
-    sm.getCell('A2').value = 'Doanh thu + Phí + Bồi thường = Quyết toán. Quyết toán - Đã rút trong tháng = Số cần rút còn lại. Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước. Ô tô đỏ là bất thường. Cột N–Q lấy từ sheet Bồi thường TikTok: tiền TikTok bồi thường, tiền phiếu AMIS, doanh thu điều chỉnh (711) và trừ doanh thu theo nguyên tắc.'; sm.getCell('A2').font = { name: F, italic: true };
-    const H = ['Shop', 'Năm', 'Tháng', 'Doanh thu', 'Phí', 'Bồi thường', 'Quyết toán', 'Tổng lệnh rút trong file', 'Đã rút trong tháng', 'Số cần rút còn lại', 'Đã rút bù ở tháng sau', 'Còn chưa rút', 'DT + Phí + BT - QT', 'TikTok bồi thường (từng khoản)', 'Tiền AMIS (phiếu bồi thường)', 'Doanh thu điều chỉnh (711)', 'Trừ doanh thu (phiếu xuất nhầm)'];
-    const HC = ['1F4E78', '1F4E78', '1F4E78', '2F75B5', '2F75B5', 'C55A11', '2F75B5', 'BF9000', 'BF9000', '595959', 'BF9000', '595959', '595959', 'C00000', 'C00000', '375623', '375623'];
+    sm.getCell('A2').value = 'Doanh thu + Phí + Bồi thường = Quyết toán. Quyết toán - Đã rút trong tháng = Số cần rút còn lại. Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước. Ô tô đỏ là bất thường. Cột N–Q lấy từ sheet Bồi thường TikTok: tiền TikTok bồi thường, tiền phiếu AMIS, doanh thu điều chỉnh (711) và trừ doanh thu theo nguyên tắc; cột R = Doanh thu − Trừ doanh thu.'; sm.getCell('A2').font = { name: F, italic: true };
+    const H = ['Shop', 'Năm', 'Tháng', 'Doanh thu', 'Phí', 'Bồi thường', 'Quyết toán', 'Tổng lệnh rút trong file', 'Đã rút trong tháng', 'Số cần rút còn lại', 'Đã rút bù ở tháng sau', 'Còn chưa rút', 'DT + Phí + BT - QT', 'TikTok bồi thường (từng khoản)', 'Tiền AMIS (phiếu bồi thường)', 'Doanh thu điều chỉnh (711)', 'Trừ doanh thu (phiếu xuất nhầm)', 'Doanh thu sau xuất đơn bồi thường (= Doanh thu − Trừ doanh thu)'];
+    const HC = ['1F4E78', '1F4E78', '1F4E78', '2F75B5', '2F75B5', 'C55A11', '2F75B5', 'BF9000', 'BF9000', '595959', 'BF9000', '595959', '595959', 'C00000', 'C00000', '375623', '375623', '1F4E78'];
     hd(sm, 4, H, '1F4E78'); H.forEach((h, i) => sm.getCell(4, i + 1).fill = fill(HC[i])); sm.getRow(4).height = 48;
     const mx = Math.max(...recs.map(r => tkKey(r.y, r.m)));
     const crit = n => `DL_TikTok!$A$3:$A$${nd},$A${n},DL_TikTok!$B$3:$B$${nd},$B${n},DL_TikTok!$C$3:$C$${nd},$C${n}`;
@@ -1046,22 +1046,23 @@ const CORE = (function () {
         sm.getCell(`L${r}`).value = { formula: `J${r}-K${r}`, result: x.left }; sm.getCell(`M${r}`).value = { formula: `D${r}+E${r}+F${r}-G${r}`, result: x.chk };
         { const g = btAgg[x.shop + '|' + x.y + '|' + x.m] || { P: 0, V: 0, dc: 0, tru: 0 }; x.N = g.P; x.O = g.V; x.P = g.dc; x.Q = g.tru;
           const bc = `'Bồi thường TikTok'!$A$3:$A$${btN},$A${r},'Bồi thường TikTok'!$B$3:$B$${btN},$B${r},'Bồi thường TikTok'!$C$3:$C$${btN},$C${r}`;
-          [['N', 'I', g.P], ['O', 'M', g.V], ['P', 'Q', g.dc], ['Q', 'R', g.tru]].forEach(([c, bcCol, v]) => { sm.getCell(`${c}${r}`).value = { formula: `SUMIFS('Bồi thường TikTok'!$${bcCol}$3:$${bcCol}$${btN},${bc})`, result: v }; }); }
+          [['N', 'I', g.P], ['O', 'M', g.V], ['P', 'Q', g.dc], ['Q', 'R', g.tru]].forEach(([c, bcCol, v]) => { sm.getCell(`${c}${r}`).value = { formula: `SUMIFS('Bồi thường TikTok'!$${bcCol}$3:$${bcCol}$${btN},${bc})`, result: v }; });
+          x.R = x.rev - g.tru; sm.getCell(`R${r}`).value = { formula: `D${r}-Q${r}`, result: x.R }; }
         if (tkKey(x.y, x.m) !== mx && Math.abs(x.left) > 0.5) sm.getCell(`L${r}`).fill = bad; if (Math.abs(x.chk) > 0.5) sm.getCell(`M${r}`).fill = bad;
         r++;
       }
       sm.getCell(`A${r}`).value = 'Cộng ' + s.shop; const e0 = r - 1;
-      for (let ci = 4; ci <= 17; ci++) { const c = COLS[ci - 1]; sm.getCell(r, ci).value = { formula: `SUM(${c}${s0}:${c}${e0})`, result: s.rows.reduce((t, x) => t + (({ D: x.rev, E: x.fee, F: x.adj, G: x.sett, H: x.raw, I: x.inM, J: x.need, K: x.aft, L: x.left, M: x.chk, N: x.N, O: x.O, P: x.P, Q: x.Q })[c] || 0), 0) }; }
-      for (let ci = 1; ci <= 17; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true }; c.fill = fill('DDEBF7'); }
+      for (let ci = 4; ci <= 18; ci++) { const c = COLS[ci - 1]; sm.getCell(r, ci).value = { formula: `SUM(${c}${s0}:${c}${e0})`, result: s.rows.reduce((t, x) => t + (({ D: x.rev, E: x.fee, F: x.adj, G: x.sett, H: x.raw, I: x.inM, J: x.need, K: x.aft, L: x.left, M: x.chk, N: x.N, O: x.O, P: x.P, Q: x.Q, R: x.R })[c] || 0), 0) }; }
+      for (let ci = 1; ci <= 18; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true }; c.fill = fill('DDEBF7'); }
       subs.push(r); r++;
     }
     sm.getCell(`A${r}`).value = 'TỔNG CỘNG';
-    for (let ci = 4; ci <= 17; ci++) { const c = COLS[ci - 1]; sm.getCell(r, ci).value = { formula: subs.map(x => `${c}${x}`).join('+'), result: res.reduce((t, s) => t + s.rows.reduce((u, x) => u + ((({ D: x.rev, E: x.fee, F: x.adj, G: x.sett, H: x.raw, I: x.inM, J: x.need, K: x.aft, L: x.left, M: x.chk, N: x.N, O: x.O, P: x.P, Q: x.Q })[c]) || 0), 0), 0) }; }
-    for (let ci = 1; ci <= 17; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('1F4E78'); }
+    for (let ci = 4; ci <= 18; ci++) { const c = COLS[ci - 1]; sm.getCell(r, ci).value = { formula: subs.map(x => `${c}${x}`).join('+'), result: res.reduce((t, s) => t + s.rows.reduce((u, x) => u + ((({ D: x.rev, E: x.fee, F: x.adj, G: x.sett, H: x.raw, I: x.inM, J: x.need, K: x.aft, L: x.left, M: x.chk, N: x.N, O: x.O, P: x.P, Q: x.Q, R: x.R })[c]) || 0), 0), 0) }; }
+    for (let ci = 1; ci <= 18; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('1F4E78'); }
     const last = r;
-    for (let rr = 5; rr <= last; rr++) for (let ci = 1; ci <= 17; ci++) { const c = sm.getCell(rr, ci); c.border = border; if (!c.font || c.font.name !== F) c.font = { name: F }; if (ci >= 4) c.numFmt = NF; }
-    sm.getColumn(1).width = 28; sm.getColumn(2).width = 8; sm.getColumn(3).width = 8; for (let i = 4; i <= 17; i++) sm.getColumn(i).width = 17;
-    sm.views = [{ state: 'frozen', xSplit: 3, ySplit: 4 }]; sm.autoFilter = { from: { row: 4, column: 1 }, to: { row: last - 1, column: 17 } };
+    for (let rr = 5; rr <= last; rr++) for (let ci = 1; ci <= 18; ci++) { const c = sm.getCell(rr, ci); c.border = border; if (!c.font || c.font.name !== F) c.font = { name: F }; if (ci >= 4) c.numFmt = NF; }
+    sm.getColumn(1).width = 28; sm.getColumn(2).width = 8; sm.getColumn(3).width = 8; for (let i = 4; i <= 18; i++) sm.getColumn(i).width = 17; sm.getColumn(18).width = 22;
+    sm.views = [{ state: 'frozen', xSplit: 3, ySplit: 4 }]; sm.autoFilter = { from: { row: 4, column: 1 }, to: { row: last - 1, column: 18 } };
     const warn = res.filter(s => s.un > 0.5).map(s => s.shop + ': ' + Math.round(s.un).toLocaleString('vi-VN'));
     const notes = ['CÁCH ĐỌC', 'Mỗi dòng là một shop TikTok trong một tháng, lấy từ file income TikTok (sheet báo cáo và sheet lịch sử rút tiền).', 'Tổng lệnh rút trong file = cộng mọi dòng Withdrawal ở sheet Lịch sử rút tiền của tháng đó, để đối chiếu thẳng với file.', 'Đã rút trong tháng chỉ tính phần thuộc tiền của chính tháng đó (lệnh rút đầu tháng thường trả nốt tiền tháng trước nên không tính).', 'Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước (phần dư mới tính sang tháng sau). Cột Còn chưa rút phải bằng 0 với mọi tháng đã có lệnh rút bù ở tháng sau.', 'Số dư trước tháng đầu: xem sheet Số dư đầu kỳ TikTok (nhập tay hoặc để trống để tự suy ra).', 'Tháng sau: mở trang web, chọn file này làm dữ liệu cũ của TikTok rồi chọn file income TikTok của tháng mới.'];
     if (warn.length) notes.push('CẢNH BÁO: tiền rút nhiều hơn quyết toán đã nạp (' + warn.join('; ') + '). Kiểm tra số dư đầu kỳ.');
