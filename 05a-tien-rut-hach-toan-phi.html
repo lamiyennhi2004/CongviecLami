@@ -430,7 +430,8 @@ const CORE = (function () {
       g.ovr = overrides[g.shop + '|' + g.ym + '|' + g.id + '|' + g.nhom] || '';
       g.cls = g.ovr ? g.ovr : ((g.voucher || g.inList) ? '100%' : (g.ratio === null ? 'Một phần' : (g.ratio >= threshold ? '100%' : 'Một phần')));
       g.review = (g.cls === '100%' && !g.voucher && !g.inList && !g.ovr) ? '100% theo số tiền nhưng chưa thấy phiếu bán hàng và chưa có trong danh sách' : (((g.voucher || g.inList) && g.cls !== '100%') ? 'Có phiếu/danh sách nhưng bị ghi đè' : '');
-      g.sx = g.cls === '100%' ? (g.voucher ? Math.min(g.amt, g.voucher.amt) : g.amt - Math.min(g.amt, Math.max(0, -g.psUse))) : 0;
+      g.feeOnly = !!(g.voucher && g.tot < 0.5 * g.voucher.amt);
+      g.sx = g.cls === '100%' ? (g.voucher ? (g.feeOnly ? 0 : Math.min(g.amt, g.voucher.amt)) : g.amt - Math.min(g.amt, Math.max(0, -g.psUse))) : 0;
       g.rest = g.amt - g.sx;
     }
     const sxBy = new Map(); for (const g of comp) { for (const k of [g.shop + '|' + g.ym, g.shop + '|' + g.ym + '|' + g.nhom]) sxBy.set(k, (sxBy.get(k) || 0) + g.sx); }
@@ -480,7 +481,7 @@ const CORE = (function () {
     opts = opts || {}; const manual = opts.notes || [];
     const EJ = G.ExcelJS; const wb = new EJ.Workbook();
     wb.calcProperties = { fullCalcOnLoad: true };
-    const sm = wb.addWorksheet('Tổng hợp'), cn = wb.addWorksheet('Cần rút tháng mới nhất'), ck = wb.addWorksheet('Kiểm tra số dư'), ob = wb.addWorksheet('Đơn bồi thường'), bt = wb.addWorksheet('DL_BoiThuong'), lst = wb.addWorksheet('Danh sách sàn xuất phiếu'), bk = wb.addWorksheet('Phí khác & DT khác'), dtl = wb.addWorksheet('Chi tiết DT khác & Phí khác'), gc = wb.addWorksheet('Ghi chú'), mt = wb.addWorksheet('Ghi chú tay'), dv = wb.addWorksheet('DL_Vi'), dd = wb.addWorksheet('DL_DoanhThu');
+    const sm = wb.addWorksheet('Tổng hợp'), cn = wb.addWorksheet('Cần rút tháng mới nhất'), ck = wb.addWorksheet('Kiểm tra số dư'), ob = wb.addWorksheet('Đơn bồi thường'), hsS = wb.addWorksheet('Hạch toán BT Shopee'), amS = wb.addWorksheet('Phiếu AMIS sàn chưa trả'), bt = wb.addWorksheet('DL_BoiThuong'), lst = wb.addWorksheet('Danh sách sàn xuất phiếu'), bk = wb.addWorksheet('Phí khác & DT khác'), dtl = wb.addWorksheet('Chi tiết DT khác & Phí khác'), gc = wb.addWorksheet('Ghi chú'), mt = wb.addWorksheet('Ghi chú tay'), dv = wb.addWorksheet('DL_Vi'), dd = wb.addWorksheet('DL_DoanhThu');
     const MON = '#,##0';
     const head = (ws, row, vals, color) => vals.forEach((h, i) => { const c = ws.getCell(row, i + 1); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(color || '1F4E78'); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = border; });
     const comp = res.comp || [];
@@ -518,7 +519,8 @@ const CORE = (function () {
     ob.getCell('A1').value = 'ĐƠN BỒI THƯỜNG: PHÂN LOẠI 100% (SÀN XUẤT ĐƠN) VÀ MỘT PHẦN (DOANH THU KHÁC)'; ob.getCell('A1').font = { name: F, bold: true, size: 13 };
     ob.getCell('A2').value = 'Ngưỡng tỷ lệ bồi thường xem là 100%:'; ob.getCell('A2').font = { name: F, bold: true }; ob.getCell('D2').value = res.threshold; ob.getCell('D2').numFmt = '0%'; ob.getCell('D2').font = { name: F, color: { argb: 'FF0000FF' }, bold: true };
     ob.getCell('A3').value = 'Tỷ lệ = tổng bồi thường của đơn chia cho số tiền trả hàng đã trừ vào ví (nếu có), nếu không thì chia cho giá sản phẩm. Đơn có trong danh sách sàn xuất phiếu luôn là 100%. Muốn đổi cách tính của một đơn, gõ 100% hoặc Một phần vào cột Ghi đè (chữ xanh). Sàn xuất = tiền bồi thường trừ phí Piship của đơn (lấy từ income, nếu chưa có income thì lấy khoản điều chỉnh Piship trong ví); phí Piship còn lại tính vào doanh thu khác.'; ob.getCell('A3').font = { name: F, italic: true };
-    head(ob, 4, ['Shop', 'Tháng', 'Mã đơn hàng', 'Loại khoản', 'Nhóm', 'Ngày', 'Số tiền bồi thường', 'Tổng bồi thường của đơn', 'Giá sản phẩm (sau ưu đãi)', 'Trả hàng đã trừ ví của đơn', 'Tỷ lệ', 'Phí Piship của đơn', 'Có trong danh sách sàn xuất phiếu', 'Ghi đè (nhập tay)', 'Phân loại', 'Sàn xuất đơn bồi thường', 'Doanh thu khác (phần còn lại)', 'Cần xem lại', 'Phiếu bán hàng khớp (số chứng từ)', 'Số tiền phiếu', 'Ngày phiếu', 'Cách khớp'], 'BF8F00');
+    head(ob, 4, ['Shop', 'Tháng', 'Mã đơn hàng', 'Loại khoản', 'Nhóm', 'Ngày', 'Số tiền bồi thường', 'Tổng bồi thường của đơn', 'Giá sản phẩm (sau ưu đãi)', 'Trả hàng đã trừ ví của đơn', 'Tỷ lệ', 'Phí Piship của đơn', 'Có trong danh sách sàn xuất phiếu', 'Ghi đè (nhập tay)', 'Phân loại', 'Sàn xuất đơn bồi thường', 'Doanh thu khác (phần còn lại)', 'Cần xem lại', 'Phiếu bán hàng khớp (số chứng từ)', 'Số tiền phiếu', 'Ngày phiếu', 'Cách khớp', 'Chênh (sàn trả − phiếu)', 'Xử lý theo nguyên tắc', 'Trừ doanh thu', 'Còn treo 131'], 'BF8F00');
+    ['W', 'X', 'Y', 'Z'].forEach(c => { ob.getCell(`${c}4`).fill = fill('375623'); });
     ob.getRow(4).height = 48;
     comp.forEach((g, i) => {
       const n = i + 5; const row = ob.getRow(n);
@@ -533,15 +535,53 @@ const CORE = (function () {
       if (g.ovr) row.getCell(14).value = g.ovr; row.getCell(14).font = { name: F, color: { argb: 'FF0000FF' } };
       row.getCell(19).value = g.voucher ? g.voucher.no : null; row.getCell(20).value = g.voucher ? g.voucher.amt : null; row.getCell(21).value = g.voucher ? g.voucher.date : null; row.getCell(22).value = g.voucher ? g.voucher.how : null; row.getCell(20).numFmt = MON;
       f(15, `IF(N${n}<>"",N${n},IF(OR(M${n}="Có",S${n}<>""),"100%",IF(K${n}="","Một phần",IF(K${n}>=$D$2,"100%","Một phần"))))`, g.cls);
-      f(16, `IF(O${n}="100%",IF(T${n}<>"",MIN(G${n},T${n}),G${n}-MIN(G${n},MAX(0,-L${n}))),0)`, g.sx);
+      f(16, `IF(O${n}="100%",IF(T${n}<>"",IF(H${n}<0.5*T${n},0,MIN(G${n},T${n})),G${n}-MIN(G${n},MAX(0,-L${n}))),0)`, g.sx);
+      { const T = g.voucher ? g.voucher.amt : null, H = g.tot, fee = T !== null && H < 0.5 * T, thieu = T !== null && !fee && H < T;
+        const xl = T === null ? (g.cls === '100%' ? 'Chưa có phiếu – kiểm tra xuất phiếu' : 'Một phần – doanh thu khác (711)') : fee ? 'Sàn chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền sàn vào 711' : thieu ? 'Sàn trả thiếu – còn treo 131' : 'Đã xuất – phần sàn trả dư vào 711';
+        f(23, `IF(T${n}="","",H${n}-T${n})`, T === null ? '' : H - T);
+        f(24, `IF(T${n}="",IF(O${n}="100%","Chưa có phiếu – kiểm tra xuất phiếu","Một phần – doanh thu khác (711)"),IF(H${n}<0.5*T${n},"Sàn chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền sàn vào 711",IF(H${n}<T${n},"Sàn trả thiếu – còn treo 131","Đã xuất – phần sàn trả dư vào 711")))`, xl);
+        f(25, `IF(T${n}="",0,IF(H${n}<0.5*T${n},T${n},0))`, fee ? T : 0);
+        f(26, `IF(T${n}="",0,IF(AND(H${n}>=0.5*T${n},H${n}<T${n}),T${n}-H${n},0))`, thieu ? T - H : 0);
+        g.tru = fee ? T : 0; g.treo = thieu ? T - H : 0; g.xl = xl; for (const c of [23, 25, 26]) row.getCell(c).numFmt = MON; if (fee || thieu) row.getCell(24).font = { name: F, color: { argb: 'FFC00000' } }; }
       f(17, `G${n}-P${n}`, g.rest);
       f(18, `IF(AND(O${n}="100%",M${n}="Không",S${n}="",N${n}=""),"100% theo số tiền nhưng chưa thấy phiếu bán hàng và chưa có trong danh sách",IF(AND(OR(M${n}="Có",S${n}<>""),O${n}<>"100%"),"Có phiếu/danh sách nhưng bị ghi đè",""))`, g.review);
       for (const c of [7, 8, 9, 10, 12, 16, 17]) row.getCell(c).numFmt = MON; row.getCell(11).numFmt = '0%';
-      for (let c = 1; c <= 22; c++) { const cell = row.getCell(c); cell.border = border; if (c !== 14) cell.font = { name: F }; }
+      for (let c = 1; c <= 26; c++) { const cell = row.getCell(c); cell.border = border; if (c !== 14 && !(c === 24 && /thiếu|hoàn phí/.test(g.xl || ''))) cell.font = { name: F }; }
     });
-    { const t = nOB; ob.getCell(`A${t + 1}`).value = 'TỔNG (theo bộ lọc)'; for (const c of ['G', 'P', 'Q']) { const col = c; ob.getCell(`${col}${t + 1}`).value = { formula: `SUBTOTAL(109,${col}5:${col}${t})`, result: comp.reduce((s, g) => s + (col === 'G' ? g.amt : col === 'P' ? g.sx : g.rest), 0) }; ob.getCell(`${col}${t + 1}`).numFmt = MON; } for (let c = 1; c <= 22; c++) { const cell = ob.getCell(t + 1, c); cell.font = { name: F, bold: true }; cell.fill = fill('DDEBF7'); } }
-    ob.autoFilter = { from: { row: 4, column: 1 }, to: { row: nOB, column: 22 } }; ob.views = [{ state: 'frozen', xSplit: 3, ySplit: 4 }];
-    [28, 14, 22, 50, 16, 20, 16, 16, 18, 16, 9, 14, 16, 14, 12, 16, 16, 44, 16, 16, 12, 70].forEach((w, i) => ob.getColumn(i + 1).width = w);
+    { const t = nOB; ob.getCell(`A${t + 1}`).value = 'TỔNG (theo bộ lọc)'; for (const c of ['G', 'P', 'Q', 'T', 'Y', 'Z']) { const col = c; ob.getCell(`${col}${t + 1}`).value = { formula: `SUBTOTAL(109,${col}5:${col}${t})`, result: comp.reduce((s, g) => s + (col === 'G' ? g.amt : col === 'P' ? g.sx : col === 'Q' ? g.rest : col === 'T' ? (g.voucher ? g.voucher.amt : 0) : col === 'Y' ? (g.tru || 0) : (g.treo || 0)), 0) }; ob.getCell(`${col}${t + 1}`).numFmt = MON; } for (let c = 1; c <= 26; c++) { const cell = ob.getCell(t + 1, c); cell.font = { name: F, bold: true }; cell.fill = fill('DDEBF7'); } }
+    ob.autoFilter = { from: { row: 4, column: 1 }, to: { row: nOB, column: 26 } }; ob.views = [{ state: 'frozen', xSplit: 3, ySplit: 4 }];
+    [28, 14, 22, 50, 16, 20, 16, 16, 18, 16, 9, 14, 16, 14, 12, 16, 16, 44, 16, 16, 12, 70, 14, 46, 14, 14].forEach((w, i) => ob.getColumn(i + 1).width = w);
+    // Hạch toán BT Shopee (shop × tháng) + phiếu AMIS mà sàn chưa trả
+    {
+      const isSp = c => /shopee/i.test(c.san || '') || /^\d{6}[A-Z0-9]{6,}$/i.test(String(c.oid || ''));
+      const compIds = new Set(comp.map(g => g.id).filter(Boolean)), usedNo = new Set(comp.filter(g => g.voucher).map(g => g.voucher.no));
+      const minYm = comp.length ? Math.min(...comp.map(g => g.ym)) : 0;
+      const am = (res.compList || []).filter(c => isSp(c) && !compIds.has(String(c.oid || '').trim()) && !usedNo.has(c.soCT) && c.ngay && c.ngay.y * 100 + c.ngay.m >= minYm);
+      amS.getCell('A1').value = 'PHIẾU BỒI THƯỜNG SHOPEE TRÊN AMIS MÀ CHƯA THẤY SÀN TRẢ (còn treo 131)'; amS.getCell('A1').font = { name: F, bold: true, size: 13 };
+      amS.getCell('A2').value = 'Kiểm tra từng phiếu: sàn trả ở tháng chưa nạp file, xuất nhầm (trừ doanh thu), hoặc cần khiếu nại.'; amS.getCell('A2').font = { name: F, italic: true, size: 9, color: { argb: 'FF7F7F7F' } };
+      head(amS, 4, ['Ngày hạch toán', 'Số chứng từ', 'Số CT eShop', 'Tên shop', 'Mã đơn hàng', 'Phân loại', 'Ghi chú (Bảng kê)', 'Tiền phiếu'], 'C00000');
+      am.forEach((c, i) => { const row = amS.getRow(i + 5); row.values = [c.ngay ? String(c.ngay.d).padStart(2, '0') + '/' + String(c.ngay.m).padStart(2, '0') + '/' + c.ngay.y : null, c.soCT, c.eshop, c.shop, c.oid, c.cls, c.note, c.tien]; row.getCell(8).numFmt = MON; for (let k = 1; k <= 8; k++) { row.getCell(k).border = border; row.getCell(k).font = { name: F }; } });
+      { const t = am.length + 5; amS.getCell(`A${t}`).value = 'CỘNG'; amS.getCell(`H${t}`).value = { formula: `SUM(H5:H${Math.max(t - 1, 5)})`, result: am.reduce((s, c) => s + (c.tien || 0), 0) }; amS.getCell(`H${t}`).numFmt = MON; for (let k = 1; k <= 8; k++) { amS.getCell(t, k).font = { name: F, bold: true }; amS.getCell(t, k).fill = fill('DDEBF7'); } }
+      [12, 13, 16, 22, 20, 30, 60, 14].forEach((w, i) => amS.getColumn(i + 1).width = w); amS.views = [{ state: 'frozen', ySplit: 4 }];
+      hsS.getCell('A1').value = 'HẠCH TOÁN BỒI THƯỜNG SHOPEE THEO NGUYÊN TẮC'; hsS.getCell('A1').font = { name: F, bold: true, size: 13 };
+      hsS.getCell('A2').value = 'Có phiếu, sàn trả ≥ phiếu → sàn xuất = phiếu, phần dư vào doanh thu khác (711) · sàn trả < 50% phiếu (chỉ hoàn phí) → phiếu xuất nhầm: trừ doanh thu, tiền sàn vào 711 · sàn trả thiếu → treo 131 · bồi thường một phần, không có phiếu → 711. Cột xanh nhập 711 đã hạch toán trên AMIS để so.';
+      hsS.getCell('A2').font = { name: F, italic: true, size: 9, color: { argb: 'FF7F7F7F' } };
+      head(hsS, 4, ['Shop', 'Tháng', 'Số khoản', 'Sàn bồi thường', 'Tiền AMIS (phiếu)', 'Sàn xuất đơn bồi thường', 'Doanh thu điều chỉnh (711)', 'Trừ doanh thu', 'Còn treo 131', '711 đã hạch toán trên AMIS (nhập)', 'Chênh 711 (AMIS − nguyên tắc)'], '375623'); hsS.getRow(4).height = 36;
+      const keys = [...new Set(comp.map(g => g.shop + '|' + g.ym))].sort((a, b) => { const [sa, ya] = a.split('|'), [sb, yb] = b.split('|'); return sa.localeCompare(sb, 'vi', { numeric: true }) || ya - yb; });
+      const R_ = c => `'Đơn bồi thường'!$${c}$5:$${c}$${nOB}`;
+      keys.forEach((k, i) => { const n = i + 5, [sh, ym] = k.split('|'), mine = comp.filter(g => g.shop === sh && String(g.ym) === ym); const row = hsS.getRow(n); row.values = [sh, ymLabel(+ym)];
+        const cr = `${R_('A')},$A${n},${R_('B')},$B${n}`; const sum = (fn) => mine.reduce((t, g) => t + (fn(g) || 0), 0);
+        row.getCell(3).value = { formula: `COUNTIFS(${cr})`, result: mine.length };
+        [[4, 'G', g => g.amt], [5, 'T', g => g.voucher ? g.voucher.amt : 0], [6, 'P', g => g.sx], [7, 'Q', g => g.rest], [8, 'Y', g => g.tru], [9, 'Z', g => g.treo]].forEach(([c, L_, fn]) => { row.getCell(c).value = { formula: `SUMIFS(${R_(L_)},${cr})`, result: sum(fn) }; });
+        row.getCell(10).font = { name: F, color: { argb: 'FF0000FF' } }; row.getCell(10).fill = fill('FFF2CC'); row.getCell(11).value = { formula: `IF(J${n}="","",J${n}-G${n})`, result: '' };
+        for (let c = 3; c <= 11; c++) row.getCell(c).numFmt = MON; for (let c = 1; c <= 11; c++) { row.getCell(c).border = border; if (c !== 10) row.getCell(c).font = { name: F }; } });
+      const tr = keys.length + 5; hsS.getCell(`A${tr}`).value = 'CỘNG';
+      for (let c = 3; c <= 11; c++) { const L_ = COLS[c - 1]; const cell = hsS.getCell(tr, c); cell.value = { formula: `SUM(${L_}5:${L_}${Math.max(tr - 1, 5)})` }; cell.numFmt = MON; }
+      for (let c = 1; c <= 11; c++) { const cell = hsS.getCell(tr, c); cell.font = { name: F, bold: true }; cell.fill = fill('DDEBF7'); cell.border = border; }
+      hsS.getCell(`A${tr + 2}`).value = 'Phiếu AMIS sàn chưa trả: ' + am.length + ' phiếu, ' + am.reduce((t, c) => t + (c.tien || 0), 0).toLocaleString('vi-VN') + ' (xem sheet Phiếu AMIS sàn chưa trả).'; hsS.getCell(`A${tr + 2}`).font = { name: F, italic: true };
+      [30, 10, 9, 16, 16, 16, 16, 14, 14, 18, 16].forEach((w, i) => hsS.getColumn(i + 1).width = w); hsS.views = [{ state: 'frozen', ySplit: 4 }];
+      hsS.autoFilter = { from: { row: 4, column: 1 }, to: { row: Math.max(tr - 1, 5), column: 11 } };
+    }
     ob.addConditionalFormatting({ ref: `R5:R${nOB}`, rules: [{ type: 'expression', formulae: ['LEN(R5)>0'], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFE699' } } } }] });
 
     const compIds = new Set(comp.map(g => g.id)), viIds = new Set(), dtIds = new Set(dt.map(r => r.id));
