@@ -475,12 +475,12 @@ const CORE = (function () {
   const thin = { style: 'thin', color: { argb: 'FFBBBBBB' } };
   const border = { top: thin, left: thin, bottom: thin, right: thin };
 
-  const HDR = ['Shop', 'Tháng', 'Doanh thu', 'Phí cố định', 'Phí dịch vụ', 'Phí xử lý giao dịch', 'Phí hoa hồng TTLK', 'Phí Piship trên income', 'Phí Piship trên ví', 'Phí giao không thành công / vận chuyển trên income', 'Phí giao không thành công trên ví (không được xuất hóa đơn)', 'Phí khác - quảng cáo / marketing', 'Phí khác - SBS, cấn trừ, khác', 'Trả hàng - sao kê doanh thu', 'Trả hàng - sao kê điều chỉnh', 'Doanh thu khác (bồi thường, Shopee hoàn lại, thanh toán)', 'Sàn xuất đơn bồi thường (bồi thường 100%)', 'Còn lại sau phí (theo bảng)', 'Chênh lệch ví so với income', 'Tiền về ví thực tế', 'Rút tiền của tháng (ngày rút tròn triệu)', 'Số tiền cần rút của tháng', 'Rút quét số dư tháng trước (ngày rút lẻ)', 'Đã rút bù ở tháng sau', 'Chênh lệch còn lại sau rút bù', 'Trừ doanh thu (phiếu xuất nhầm)', 'Còn treo 131 (sàn trả thiếu)', 'Ghi chú (lý do)'];
+  const HDR = ['Shop', 'Tháng', 'Doanh thu', 'Phí cố định', 'Phí dịch vụ', 'Phí xử lý giao dịch', 'Phí hoa hồng TTLK', 'Phí Piship trên income', 'Phí Piship trên ví (đơn hủy – giao không thành công, có xuất hóa đơn)', 'Phí giao không thành công / vận chuyển trên income', 'Phí giao không thành công trên ví (không được xuất hóa đơn)', 'Phí khác - quảng cáo / marketing', 'Phí khác - SBS, cấn trừ, khác', 'Trả hàng - sao kê doanh thu', 'Trả hàng - sao kê điều chỉnh', 'Doanh thu khác (bồi thường, Shopee hoàn lại, thanh toán)', 'Sàn xuất đơn bồi thường (bồi thường 100%)', 'Còn lại sau phí (theo bảng)', 'Chênh lệch ví so với income', 'Tiền về ví thực tế', 'Rút tiền của tháng (ngày rút tròn triệu)', 'Số tiền cần rút của tháng', 'Rút quét số dư tháng trước (ngày rút lẻ)', 'Đã rút bù ở tháng sau', 'Chênh lệch còn lại sau rút bù', 'Trừ doanh thu (phiếu xuất nhầm)', 'Còn treo 131 (sàn trả thiếu)', 'Ghi chú (lý do)'];
   const HCOL = ['1F4E78', '1F4E78', '1F4E78', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', 'C55A11', '8E3B46', '8E3B46', '375623', 'BF8F00', '404040', '404040', '404040', '5B2C83', '5B2C83', '5B2C83', '5B2C83', '5B2C83', '375623', '375623', '375623'];
 
   const CL = n => { let t = ''; while (n > 0) { const m = (n - 1) % 26; t = String.fromCharCode(65 + m) + t; n = (n - 1 - m) / 26; } return t; };
   const CN_ = L => L.split('').reduce((t, ch) => t * 26 + ch.charCodeAt(0) - 64, 0);
-  function insertColTH(wb, ws, at, last) {
+  function insertColTH(wb, ws, at, last, head, hnoteTxt, fF) {
     const name = ws.name;
     const sh = ref => ref.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g, (m, a, L, b, d) => CN_(L) >= at ? a + CL(CN_(L) + 1) + b + d : m);
     const RX = /((?:'[^']*'|[A-Za-z_][A-Za-z0-9_.]*)!)?(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)/g;
@@ -495,8 +495,9 @@ const CORE = (function () {
     });
     for (let c = maxC; c >= at; c--) ws.getColumn(c + 1).width = ws.getColumn(c).width;
     ws.getColumn(at).width = 18;
-    const h = ws.getCell(4, at); h.value = 'Doanh thu sau xuất đơn bồi thường (= Doanh thu − Trừ doanh thu)'; h.note = 'Doanh thu (cột C) trừ số tiền phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí (cột AA). Dùng số này để hạch toán doanh thu.';
-    for (let r = 5; r <= last; r++) { if (ws.getCell(r, 1).value == null) continue; const cell = ws.getCell(r, at); cell.value = { formula: `C${r}-${CL(27)}${r}`, result: (+(ws.getCell(r, 3).value || {}).result || 0) - (+(ws.getCell(r, 27).value || {}).result || 0) }; }
+    const h = ws.getCell(4, at); h.value = head; h.note = hnoteTxt;
+    const rv = (r, c) => { const v = ws.getCell(r, c).value; return v && typeof v === 'object' ? (+v.result || 0) : (+v || 0); };
+    for (let r = 5; r <= last; r++) { if (ws.getCell(r, 1).value == null) continue; const [f, res] = fF(r, rv); ws.getCell(r, at).value = { formula: f, result: res }; }
     if (ws.autoFilter) ws.autoFilter.to.column += 1;
     (ws.conditionalFormattings || []).forEach(cf => { cf.ref = sh(cf.ref); cf.rules.forEach(r => { if (r.formulae) r.formulae = r.formulae.map(f => fix(f, true)); }); });
   }
@@ -670,7 +671,7 @@ const CORE = (function () {
         for (const [nh, col] of Object.entries(NHOM_COLS)) set(col, `SUMIFS(${Vr('F')},${vc},${Vr('E')},"${nh}")`, o[col]);
         set('P', `SUMIFS(${Vr('F')},${vc},${Vr('E')},"Bồi thường")+SUMIFS(${Vr('F')},${vc},${Vr('E')},"Shopee hoàn lại")-SUMIFS(${OBr('P')},${oc})`, o.P);
         set('Q', `SUMIFS(${OBr('P')},${oc})`, o.Q);
-        set('R', `C${r}+SUM(D${r}:Q${r})`, o.R);
+        set('R', `C${r}+SUM(D${r}:K${r})+SUM(L${r}:Q${r})`, o.R);
         set('S', `SUMIFS(${Vr('F')},${vc},${Vr('E')},"Doanh thu đơn hàng")-(C${r}+SUM(D${r}:H${r})+J${r}+N${r})`, o.S);
         set('T', `R${r}+S${r}`, o.T);
         set('U', `SUMIFS(${Vr('F')},${vc},${Vr('M')},"Rút của tháng")`, o.U);
@@ -811,8 +812,14 @@ const CORE = (function () {
     notes.forEach(n => gc.addRow([n])); gc.getColumn(1).width = 150; gc.getCell('A1').font = { name: F, bold: true };
     for (let i = 2; i <= notes.length; i++) { const c = gc.getCell(`A${i}`); c.font = { name: F, bold: notes[i - 1].startsWith('Ý NGHĨA') }; c.alignment = { wrapText: true, vertical: 'top' }; }
     /* --- chèn cột D "Doanh thu sau xuất đơn bồi thường" ngay sau Doanh thu (các cột sau dịch phải 1 cột) --- */
-    insertColTH(wb, sm, 4, last);
-    gc.insertRow(2, ['Cột D "Doanh thu sau xuất đơn bồi thường" = Doanh thu (C) − Trừ doanh thu (cột AA, phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí). Từ cột E trở đi, tên cột trong các dòng dưới đây dịch sang phải 1 chữ (ví dụ Q ở dưới là cột R trong bảng). Cột AA–AC: trừ doanh thu, còn treo 131 và ghi chú lý do theo nguyên tắc bồi thường.']);
+    insertColTH(wb, sm, 12, last, 'Phí giao hàng không xuất hóa đơn (= giao không thành công / vận chuyển trên income + giao không thành công trên ví)',
+      'Gom chung 2 cột bên trái (J + K): phí giao không thành công / vận chuyển trên income và phí giao không thành công trên ví. Khoản này không được xuất hóa đơn. Phí Piship trên ví (cột I) là đơn hủy – giao không thành công, có xuất hóa đơn.',
+      (r, rv) => [`J${r}+K${r}`, rv(r, 10) + rv(r, 11)]);
+    const tcol = () => { let c = 0; sm.getRow(4).eachCell((x, i) => { if (x.value === 'Trừ doanh thu (phiếu xuất nhầm)') c = i; }); return c; };
+    { const tc = tcol() + 1; insertColTH(wb, sm, 4, last, 'Doanh thu sau xuất đơn bồi thường (= Doanh thu − Trừ doanh thu)',
+      'Doanh thu (cột C) trừ số tiền phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí (cột ' + CL(tc) + '). Dùng số này để hạch toán doanh thu.',
+      (r, rv) => [`C${r}-${CL(tc)}${r}`, rv(r, 3) - rv(r, tc)]); }
+    gc.insertRow(2, ['Cột D "Doanh thu sau xuất đơn bồi thường" = Doanh thu (C) − Trừ doanh thu (cột AB, phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí). Phí giao hàng: Piship trên ví (cột J) là đơn hủy – giao không thành công, CÓ xuất hóa đơn; cột M "Phí giao hàng không xuất hóa đơn" = giao không thành công / vận chuyển trên income (K) + giao không thành công trên ví (L). Tên cột trong các dòng dưới đây là theo bảng cũ: từ cột D đến K cộng thêm 1 chữ, từ cột L trở đi cộng thêm 2 chữ (ví dụ Q ở dưới là cột S trong bảng). Cột AB–AD: trừ doanh thu, còn treo 131 và ghi chú lý do.']);
     gc.getCell('A2').font = { name: F, bold: true, color: { argb: 'FFC00000' } }; gc.getCell('A2').alignment = { wrapText: true, vertical: 'top' };
     return wb;
   }
