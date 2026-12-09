@@ -282,6 +282,9 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
         <div class="seg" id="theme" role="group" aria-label="Giao diện"><button type="button" data-v="auto">Theo máy</button><button type="button" data-v="light">Sáng</button><button type="button" data-v="dark">Tối</button></div></div>
       <div class="card"><span class="em" style="background:#ddf4e8">📂</span><div><h3>Thư mục dữ liệu gốc</h3><p id="fstat2">Thư mục lớn chứa các thư mục con của từng bước.</p></div>
         <div class="btns"><button class="btn sm" id="pick2" type="button">Kết nối</button><button class="btn ghost sm" id="forget" type="button">Quên</button></div></div>
+      <div class="card" style="align-items:start"><span class="em" style="background:#ffe1ea">🏷️</span><div style="grid-column:2/-1;min-width:0"><h3>Danh sách mã số shop</h3><p>Tool bước 05 điền cột “Mã số” vào file Tổng hợp Shopee và TikTok theo bảng này. Cột cuối là tên shop trong tên file để tool nhận ra (nhiều tên thì cách nhau dấu phẩy). Sửa trực tiếp trong ô rồi bấm Lưu, hoặc tải về Excel sửa xong nạp lại.</p>
+        <div class="btns" style="margin:8px 0"><button class="btn sm" id="msSave" type="button">Lưu</button><button class="btn ghost sm" id="msAdd" type="button">Thêm dòng</button><button class="btn ghost sm" id="msDl" type="button">Tải về Excel</button><button class="btn ghost sm" id="msUp" type="button">Nạp từ Excel</button><button class="btn ghost sm" id="msReset" type="button">Mặc định</button><input type="file" id="msFile" accept=".xlsx,.xls,.csv" hidden></div>
+        <div style="overflow:auto;max-height:420px;border:1px solid var(--line,#ddd);border-radius:10px"><table id="msTbl" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div></div>
       <div class="card"><span class="em" style="background:#fff1bf">🧹</span><div><h3>Dữ liệu lưu trên máy</h3><p>Tiến độ, nhật ký kết quả, tên file đã sửa và cài đặt. Không đụng tới file Excel.</p></div>
         <div class="btns"><button class="btn ghost sm" id="clrDone" type="button">Xóa tiến độ tháng</button><button class="btn ghost sm" id="clrAll" type="button">Đặt lại tất cả</button></div></div>
       <div class="card"><span class="em" style="background:#eef7ff">💡</span><div style="grid-column:2/-1"><h3>Mở trang thế nào cho đủ chức năng</h3><p>Kết nối thẳng thư mục và lưu kết quả vào thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge trên máy tính (GitHub Pages hoặc file index.html). Ở chỗ khác bạn vẫn chọn file và tải kết quả về như bình thường.</p></div></div>
@@ -712,8 +715,41 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     $('exName').innerHTML = '<b>' + esc(r.ex) + '</b> thành <b>' + esc(L.preview(r, L.overrides()[r.id] || r.to)) + '</b>';
     $('month').value = L.workMonth(); $('dm').textContent = 'tháng ' + L.dataMonth().m + '/' + L.dataMonth().y;
     document.querySelectorAll('#theme button').forEach((b) => b.classList.toggle('on', b.dataset.v === s.theme));
-    showDir();
+    showDir(); renderCodes();
   }
+  /* ---------- danh sách mã số shop ---------- */
+  function renderCodes(list) {
+    const L_ = list || L.shopCodes(), C = L.SHOP_CODE_COLS;
+    const th = 'position:sticky;top:0;background:#1f4e78;color:#fff;padding:6px 8px;text-align:left;white-space:nowrap';
+    $('msTbl').innerHTML = '<thead><tr>' + C.map(c => '<th style="' + th + '">' + esc(c[1]) + '</th>').join('') + '<th style="' + th + '"></th></tr></thead><tbody>' +
+      L_.map((r, i) => '<tr>' + C.map(c => '<td style="border-top:1px solid #eee;padding:2px 4px"><input data-k="' + c[0] + '" value="' + esc(r[c[0]] || '') + '" style="width:100%;min-width:' + (c[0] === 'ma' ? 60 : c[0] === 'khoa' ? 230 : 120) + 'px;border:0;background:transparent;color:inherit;font:inherit;padding:4px;' + (c[0] === 'ma' ? 'color:#e0245e;font-weight:700' : '') + '"></td>').join('') + '<td style="border-top:1px solid #eee"><button type="button" class="btn ghost sm" data-del="' + i + '" title="Xóa dòng">✕</button></td></tr>').join('') + '</tbody>';
+  }
+  const rowsOf = () => [...$('msTbl').querySelectorAll('tbody tr')].map(tr => { const o = {}; tr.querySelectorAll('input').forEach(x => { o[x.dataset.k] = x.value.trim(); }); return o; });
+  const readCodes = () => rowsOf().filter(o => o.ma || o.ten || o.khoa);
+  const loadXLSX = () => window.XLSX ? Promise.resolve(window.XLSX) : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = () => ok(window.XLSX); sc.onerror = () => no(new Error('Không tải được thư viện Excel')); document.head.appendChild(sc); });
+  $('msSave').addEventListener('click', () => { L.setShopCodes(readCodes()); renderCodes(); toast('Đã lưu danh sách mã số'); });
+  $('msAdd').addEventListener('click', () => { const l = rowsOf(); l.push({}); renderCodes(l); });
+  $('msTbl').addEventListener('click', (e) => { const i = e.target.dataset && e.target.dataset.del; if (i === undefined) return; const l = rowsOf(); l.splice(+i, 1); renderCodes(l); });
+  $('msReset').addEventListener('click', () => { L.setShopCodes(null); renderCodes(); toast('Đã đặt lại danh sách mã số mặc định'); });
+  $('msDl').addEventListener('click', async () => {
+    try { const X = await loadXLSX(); const C = L.SHOP_CODE_COLS; const aoa = [C.map(c => c[1])].concat(readCodes().map(r => C.map(c => r[c[0]] || '')));
+      const ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 22 }, { wch: 9 }, { wch: 10 }, { wch: 34 }, { wch: 28 }, { wch: 45 }]; ws['!autofilter'] = { ref: 'A1:F' + aoa.length };
+      const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Mã số shop'); X.writeFile(wb, (L.settings().vnNames ? 'Danh sách mã số shop' : 'danh_sach_ma_so_shop') + '.xlsx');
+    } catch (e) { toast(e.message); }
+  });
+  $('msUp').addEventListener('click', () => $('msFile').click());
+  $('msFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array' }); const A = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      const nz = x => String(x).normalize('NFC').toUpperCase().replace(/\s+/g, ' ').trim();
+      const hi = A.findIndex(r => r.some(c => nz(c) === 'MÃ SỐ')); if (hi < 0) throw new Error('Không thấy cột “MÃ SỐ” trong file');
+      const H = A[hi].map(nz), C = L.SHOP_CODE_COLS, idx = C.map(c => { let i = H.indexOf(nz(c[1])); if (i < 0 && c[0] === 'khoa') i = H.findIndex(h => h.startsWith('TÊN TRONG FILE') || h === 'KHÓA'); return i; });
+      const list = A.slice(hi + 1).map(r => { const o = {}; C.forEach((c, j) => { o[c[0]] = idx[j] >= 0 ? String(r[idx[j]]).trim() : ''; }); return o; }).filter(o => o.ma || o.ten);
+      if (!list.length) throw new Error('File không có dòng nào');
+      const old = L.shopCodes(); list.forEach(o => { if (!o.khoa) { const m = old.find(x => x.ma === o.ma); if (m) o.khoa = m.khoa; } });
+      L.setShopCodes(list); renderCodes(); toast('Đã nạp ' + list.length + ' mã số shop');
+    } catch (err) { toast(err.message); }
+  });
   $('vn').addEventListener('change', (e) => { L.setSetting('vnNames', e.target.checked); toast(e.target.checked ? 'Đã bật tên có dấu' : 'Đã tắt tên có dấu, file giữ tên gốc'); });
   $('ac').addEventListener('change', (e) => { L.setSetting('autoCarry', e.target.checked); toast(e.target.checked ? 'Sẽ tự nạp nguồn tháng trước' : 'Đã tắt tự nạp'); });
   $('month').addEventListener('change', (e) => { L.setSetting('month', e.target.value || ''); renderSettings(); L.side('cai-dat'); toast('Tháng làm việc: ' + monthText()); });

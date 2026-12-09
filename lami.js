@@ -456,8 +456,51 @@
     pageReady.then(function () { return inject(src.map(function (x) { return { sel: CARRY[x.id].sel, name: x.c.name, blob: x.c.blob, t: x.c.t }; })); }).then(function (n) { injected = n > 0; carryUI(); });
   }
 
+  /* ---------- danh sách mã số shop (sửa ở Cài đặt, tải về được) ---------- */
+  var SHOP_CODES_DEF = [
+    ['NGUYỄN VŨ','S012','SHOPEE','Shopee1','SHOPEE 1','NVU_SHOPEE_1'],
+    ['NGUYỄN VŨ','S013','SHOPEE','Shopee Rapoo (Life Easy)','SHOPEE LIFE EASY','NVU_SHOPEE_LIFE_EASY'],
+    ['NGUYỄN VŨ HCM','S014','SHOPEE','Shopee 2 (nguyenvusmartnest)','SHOPEE SMARTNEST','NVHCM_SHOPEE_SMART_NEST'],
+    ['NGUYỄN VŨ HCM','S016','SHOPEE','Nguyễn Vũ Homytech','SHOPEE HOMYTECH','NVHCM_SHOPEE_HOMYTECH'],
+    ['NGUYỄN VŨ','S019','SHOPEE','Shopee WorkSpace Setup','SHOPEE SET UP','NVU_SHOPEE_SETUP'],
+    ['NGUYỄN VŨ HCM','S024','SHOPEE','AOCvietnam --> TECHMART','SHOPEE VIETNAM AOC (NVHCM)','NVHCM_SHOPEE_TECHMART, NVHCM_SHOPEE_AOC'],
+    ['NGUYỄN VŨ SÀI GÒN','S030','SHOPEE','Shopee Nguyễn Vũ Gears','SHOPEE NGUYỄN VŨ GEARS','NVSG_SHOPEE_GEARS'],
+    ['NGUYỄN VŨ SÀI GÒN','S031','SHOPEE','VietNam AOC','SHOPEE AOC (NVSG)','NVSG_SHOPEE_VIETNAM_AOC'],
+    ['CN NGUYỄN VŨ','S032','SHOPEE','Shopee Monitor','Shopee MONITOR','NVCN1_SHOPEE_MONITOR'],
+    ['CN NGUYỄN VŨ','S033','SHOPEE','Shopee Philips','SHOPEE PHILIPS','NVCN1_SHOPEE_PHILIPS'],
+    ['CN NGUYỄN VŨ','S036','SHOPEE','Nguyễn Vũ Flash Sale','Shopee Flash Sale','NVCN1_SHOPEE_FLASH_SALE'],
+    ['NGUYỄN VŨ SÀI GÒN','S038','SHOPEE','Nguyễn Vũ Flash Sale 2','Shopee Flash Sale 2','NVSG_SHOPEE_FLASH_SALE_2'],
+    ['NGUYỄN VŨ CN3','S039','SHOPEE','Nguyễn Vũ Flash Sale 3','Shopee Flash Sale 3','NVCN3_SHOPEE_FLASH_SALE_3'],
+    ['CN NGUYỄN VŨ','S042','SHOPEE','Nguyễn Vũ Flash Sale 4','Shopee Flash Sale 4','NVCN1_SHOPEE_FLASH_SALE_4'],
+    ['NGUYỄN VŨ','S001','TIKI','Tiki1','TIKI 1','TIKI 1'],
+    ['NGUYỄN VŨ SÀI GÒN','S002','TIKI','Tiki2','TIKI 2','TIKI 2'],
+    ['NGUYỄN VŨ HCM','S003','TIKI','Tiki Logitech','TIKI LOGI 1','TIKI LOGI 1'],
+    ['NGUYỄN VŨ','S004','TIKI','Tiki Rapoo','TIKI RAPOO','TIKI RAPOO'],
+    ['NGUYỄN VŨ','S018','TIKI','TIki Logitech 2','TIKI LOGI 2','TIKI LOGI 2'],
+    ['NGUYỄN VŨ','S015','TIKTOK','Tiktok 1','TIKTOK 1','TIKTOK 1'],
+    ['NGUYỄN VŨ','S017','TIKTOK','AOC Tiktok','TIKTOK AOC','TIKTOK AOC'],
+    ['NGUYỄN VŨ','S029','TIKTOK','TikTok Microsoft','TIKTOK Microsoft','TIKTOK MICROSOFT'],
+    ['NGUYỄN VŨ','S034','TIKTOK','TikTok Philips','TikTok Philips','TIKTOK PHILIPS'],
+    ['NGUYỄN VŨ','S035','TIKTOK','TikTok Hardwware','Tiktok Hardware','TIKTOK HARDWARE'],
+    ['CN NGUYỄN VŨ','S037','TIKTOK','Nguyễn Vũ Flash Sale','TikTok Flash Sale','TIKTOK FLASH SALE'],
+    ['CN NGUYỄN VŨ','S040','TIKTOK','Nguyễn Vũ Audio&Gear','Tiktok Audio & Gear','TIKTOK AUDIO&GEAR'],
+    ['NGUYỄN VŨ HCM','S041','TIKTOK','TikTok TechMart','TikTok TechMart','TIKTOK TECHMART']
+  ].map(function (r) { return { phapNhan: r[0], ma: r[1], san: r[2], ten: r[3], nhom: r[4], khoa: r[5] }; });
+  var SHOP_CODE_COLS = [['phapNhan', 'PHÁP NHÂN'], ['ma', 'MÃ SỐ'], ['san', 'SÀN'], ['ten', 'TÊN SHOP'], ['nhom', 'NHÓM'], ['khoa', 'TÊN TRONG FILE (khóa để tool nhận shop)']];
+  function shopCodes() { var v = lsGet('lami-ma-so', null); return (v && v.length) ? v : SHOP_CODES_DEF.slice(); }
+  function setShopCodes(v) { if (v) lsSet('lami-ma-so', v); else { try { localStorage.removeItem('lami-ma-so'); } catch (e) {} } }
+  function shopKey_(x) { return String(x || '').normalize('NFC').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function codeOf(shop) {
+    var k = shopKey_(shop); if (!k) return '';
+    var L = shopCodes();
+    for (var i = 0; i < L.length; i++) { var ks = String(L[i].khoa || '').split(/[,;\n]/); for (var j = 0; j < ks.length; j++) if (ks[j].trim() && shopKey_(ks[j]) === k) return L[i].ma; }
+    for (var i2 = 0; i2 < L.length; i2++) if (shopKey_(L[i2].nhom) === k || shopKey_(L[i2].ten) === k) return L[i2].ma;
+    return '';
+  }
+
   var cs = document.currentScript;
   window.LAMI = { embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,
+    shopCodes: shopCodes, setShopCodes: setShopCodes, codeOf: codeOf, SHOP_CODE_COLS: SHOP_CODE_COLS, SHOP_CODES_DEF: SHOP_CODES_DEF,
     settings: settings, setSetting: setSetting, workMonth: workMonth, dataMonth: dataMonth, doneMap: doneMap, setDone: setDone, overrides: overrides, setOverride: setOverride,
     fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, openStepDir: openStepDir, folderSink: folderSink, stepDirName: stepDirName, setStepDir: setStepDir, forgetStepDir: forgetStepDir, findSub: findSub, stepNums: stepNums, setKV: function (k, v) { return kv(k, v); }, delKV: function (k) { return kv(k, undefined, true); }, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
   applyTheme();

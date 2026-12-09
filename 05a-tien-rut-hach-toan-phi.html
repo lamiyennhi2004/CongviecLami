@@ -176,7 +176,7 @@ select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--li
 const CORE = (function () {
   const G = (typeof globalThis !== 'undefined') ? globalThis : window;
   const KNOWN_SHOPS = ['NVCN1_SHOPEE_FLASH_SALE','NVCN1_SHOPEE_MONITOR','NVCN1_SHOPEE_PHILIPS','NVHCM_SHOPEE_HOMYTECH','NVHCM_SHOPEE_SMART_NEST','NVHCM_SHOPEE_TECHMART','NVSG_SHOPEE_FLASH_SALE_2','NVSG_SHOPEE_GEARS','NVSG_SHOPEE_VIETNAM_AOC','NVSG_SHOPEE_WAREHOUSE','NVU_SHOPEE_1','NVU_SHOPEE_LIFE_EASY','NVU_SHOPEE_SETUP'];
-  const ALIAS = { 'NVHCM_SHOPEE_AOC_VIETNAM': 'NVHCM_SHOPEE_TECHMART' };
+  const ALIAS = { 'NVHCM_SHOPEE_AOC_VIETNAM': 'NVHCM_SHOPEE_TECHMART', 'NVHCM_SHOPEE_AOC': 'NVHCM_SHOPEE_TECHMART', 'NVU_SHOPEE_SHOPEE_1': 'NVU_SHOPEE_1' };
   const NHOM_COLS = { 'Piship ví': 'I', 'Giao KTC ví': 'K', 'Phí quảng cáo': 'L', 'Phí khác': 'M', 'Trả hàng điều chỉnh': 'O' };
   const COLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -198,7 +198,8 @@ const CORE = (function () {
   }
   function resolveShop(raw, known) {
     if (!String(raw || '').trim()) return '';
-    const up = String(raw).trim().toUpperCase().replace(/\.+$/, '');
+    let up = String(raw).trim().toUpperCase().replace(/\.+$/, '');
+    { const h = Math.floor(up.length / 2); if (up.length % 2 === 1 && up[h] === '_' && up.slice(0, h) === up.slice(h + 1)) up = up.slice(0, h); }
     const pool = Array.from(new Set(known.concat(Object.keys(ALIAS))));
     let hit = pool.find(k => k === up);
     if (!hit) {
@@ -255,6 +256,7 @@ const CORE = (function () {
     if (n.includes('Bán hàng')) return 'sales';
     if (n.includes('Doanh thu') && (n.includes('Summary') || n.includes('Adjustment'))) return 'income';
     if (n.some(x => /báo cáo|report/i.test(x.normalize('NFC'))) && n.some(x => /rút tiền|withdrawal/i.test(x.normalize('NFC')))) return 'tiktok';
+    if (n.includes('Doanh thu')) return 'income';
     return 'unknown';
   }
   function readIncome(buf) {
@@ -491,15 +493,21 @@ const CORE = (function () {
     ws.eachRow(row => {
       for (let c = 1; c < at; c++) { const cell = row.getCell(c); if (cell.type === 6) cell.value = fv(cell.value, true); }
       for (let c = maxC; c >= at; c--) { const src = row.getCell(c), dst = row.getCell(c + 1); dst.value = fv(src.value, true); dst.style = JSON.parse(JSON.stringify(src.style || {})); if (src.note) dst.note = src.note; else delete dst._comment; }
-      const z = row.getCell(at); z.value = null; delete z._comment; z.style = JSON.parse(JSON.stringify(row.getCell(at - 1).style || {}));
+      const z = row.getCell(at); z.value = null; delete z._comment; z.style = JSON.parse(JSON.stringify(row.getCell(at > 1 ? at - 1 : at + 1).style || {}));
     });
     for (let c = maxC; c >= at; c--) ws.getColumn(c + 1).width = ws.getColumn(c).width;
     ws.getColumn(at).width = 18;
     const h = ws.getCell(4, at); h.value = head; h.note = hnoteTxt;
     const rv = (r, c) => { const v = ws.getCell(r, c).value; return v && typeof v === 'object' ? (+v.result || 0) : (+v || 0); };
-    for (let r = 5; r <= last; r++) { if (ws.getCell(r, 1).value == null) continue; const [f, res] = fF(r, rv); ws.getCell(r, at).value = { formula: f, result: res }; }
-    if (ws.autoFilter) ws.autoFilter.to.column += 1;
+    for (let r = 5; r <= last; r++) { const key = at === 1 ? ws.getCell(r, 2).value : ws.getCell(r, 1).value; if (key == null) continue; const out = fF(r, rv); if (Array.isArray(out)) ws.getCell(r, at).value = { formula: out[0], result: out[1] }; else ws.getCell(r, at).value = out; }
+    if (ws.autoFilter) { ws.autoFilter.to.column += 1; if (ws.autoFilter.from.column >= at && at > 1) ws.autoFilter.from.column += 1; }
+    if (ws.views && ws.views[0] && ws.views[0].xSplit && at <= ws.views[0].xSplit) ws.views = [Object.assign({}, ws.views[0], { xSplit: ws.views[0].xSplit + 1 })];
     (ws.conditionalFormattings || []).forEach(cf => { cf.ref = sh(cf.ref); cf.rules.forEach(r => { if (r.formulae) r.formulae = r.formulae.map(f => fix(f, true)); }); });
+  }
+  function addCodeCol(wb, ws, last) {
+    const cOf = x => { try { return (G.LAMI || window.LAMI) && (G.LAMI || window.LAMI).codeOf ? (G.LAMI || window.LAMI).codeOf(x) : ''; } catch (e) { return ''; } };
+    insertColTH(wb, ws, 1, last, 'Mã số', 'Mã số shop lấy từ danh sách mã số ở trang Cài đặt (sửa và tải về ở đó).', (r) => { const s = String(ws.getCell(r, 2).value || ''); return /^(Cộng|TỔNG)/i.test(s) ? null : (cOf(s) || null); });
+    ws.getColumn(1).width = 9; for (let r = 5; r <= last; r++) { const c = ws.getCell(r, 1); c.alignment = { horizontal: 'center', vertical: 'top' }; c.font = Object.assign({}, c.font || {}, { name: F, bold: true, color: { argb: 'FFC00000' } }); }
   }
   async function buildWorkbook(dt, vi, res, opts) {
     opts = opts || {}; const manual = opts.notes || [];
@@ -819,7 +827,11 @@ const CORE = (function () {
     { const tc = tcol() + 1; insertColTH(wb, sm, 4, last, 'Doanh thu sau xuất đơn bồi thường (= Doanh thu − Trừ doanh thu)',
       'Doanh thu (cột C) trừ số tiền phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí (cột ' + CL(tc) + '). Dùng số này để hạch toán doanh thu.',
       (r, rv) => [`C${r}-${CL(tc)}${r}`, rv(r, 3) - rv(r, tc)]); }
-    gc.insertRow(2, ['Cột D "Doanh thu sau xuất đơn bồi thường" = Doanh thu (C) − Trừ doanh thu (cột AB, phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí). Phí giao hàng: Piship trên ví (cột J) là đơn hủy – giao không thành công, CÓ xuất hóa đơn; cột M "Phí giao hàng không xuất hóa đơn" = giao không thành công / vận chuyển trên income (K) + giao không thành công trên ví (L). Tên cột trong các dòng dưới đây là theo bảng cũ: từ cột D đến K cộng thêm 1 chữ, từ cột L trở đi cộng thêm 2 chữ (ví dụ Q ở dưới là cột S trong bảng). Cột AB–AD: trừ doanh thu, còn treo 131 và ghi chú lý do.']);
+    addCodeCol(wb, sm, last);
+    { const hideH = ['Phí giao không thành công / vận chuyển trên income', 'Phí giao không thành công trên ví (không được xuất hóa đơn)'];
+      sm.getRow(4).eachCell((x, i) => { if (hideH.includes(x.value)) { const col = sm.getColumn(i); col.outlineLevel = 1; col.hidden = true; } });
+      sm.properties.outlineLevelCol = 1; sm.properties.outlineProperties = { summaryRight: true }; }
+    gc.insertRow(2, ['Cột D "Doanh thu sau xuất đơn bồi thường" = Doanh thu (C) − Trừ doanh thu (cột AB, phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí). Phí giao hàng: Piship trên ví (cột J) là đơn hủy – giao không thành công, CÓ xuất hóa đơn; cột M "Phí giao hàng không xuất hóa đơn" = giao không thành công / vận chuyển trên income (K) + giao không thành công trên ví (L). Tên cột trong các dòng dưới đây là theo bảng cũ, nay bảng có thêm cột A "Mã số" nên: cột A–C ở dưới cộng 1 chữ, D–K cộng 2 chữ, từ L trở đi cộng 3 chữ (ví dụ Q ở dưới là cột T trong bảng). Hai cột chi tiết "Phí giao không thành công / vận chuyển trên income" và "Phí giao không thành công trên ví" được ẩn, bấm dấu + phía trên cột "Phí giao hàng không xuất hóa đơn" để hiện ra. Cuối bảng: trừ doanh thu, còn treo 131 và ghi chú lý do.']);
     gc.getCell('A2').font = { name: F, bold: true, color: { argb: 'FFC00000' } }; gc.getCell('A2').alignment = { wrapText: true, vertical: 'top' };
     return wb;
   }
@@ -1125,7 +1137,9 @@ const CORE = (function () {
     const warn = res.filter(s => s.un > 0.5).map(s => s.shop + ': ' + Math.round(s.un).toLocaleString('vi-VN'));
     const notes = ['CÁCH ĐỌC', 'Mỗi dòng là một shop TikTok trong một tháng, lấy từ file income TikTok (sheet báo cáo và sheet lịch sử rút tiền).', 'Tổng lệnh rút trong file = cộng mọi dòng Withdrawal ở sheet Lịch sử rút tiền của tháng đó, để đối chiếu thẳng với file.', 'Đã rút trong tháng chỉ tính phần thuộc tiền của chính tháng đó (lệnh rút đầu tháng thường trả nốt tiền tháng trước nên không tính).', 'Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước (phần dư mới tính sang tháng sau). Cột Còn chưa rút phải bằng 0 với mọi tháng đã có lệnh rút bù ở tháng sau.', 'Số dư trước tháng đầu: xem sheet Số dư đầu kỳ TikTok (nhập tay hoặc để trống để tự suy ra).', 'Tháng sau: mở trang web, chọn file này làm dữ liệu cũ của TikTok rồi chọn file income TikTok của tháng mới.'];
     if (warn.length) notes.push('CẢNH BÁO: tiền rút nhiều hơn quyết toán đã nạp (' + warn.join('; ') + '). Kiểm tra số dư đầu kỳ.');
+    notes.splice(1, 0, 'Cột A "Mã số" lấy từ danh sách mã số shop ở trang Cài đặt. Tên cột nhắc trong các dòng dưới đây là theo bảng chưa có cột Mã số (cộng thêm 1 chữ, ví dụ D ở dưới là cột E trong bảng).');
     notes.forEach(n => gc.addRow([n])); gc.getColumn(1).width = 150; gc.getCell('A1').font = { name: F, bold: true }; for (let i = 2; i <= notes.length; i++) { const c = gc.getCell(`A${i}`); c.font = { name: F }; c.alignment = { wrapText: true }; }
+    addCodeCol(wb, sm, last);
     return wb;
   }
 
