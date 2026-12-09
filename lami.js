@@ -458,45 +458,85 @@
 
   /* ---------- danh sách mã số shop (sửa ở Cài đặt, tải về được) ---------- */
   var SHOP_CODES_DEF = [
-    ['NGUYỄN VŨ','S012','SHOPEE','Shopee1','SHOPEE 1','NVU_SHOPEE_1'],
-    ['NGUYỄN VŨ','S013','SHOPEE','Shopee Rapoo (Life Easy)','SHOPEE LIFE EASY','NVU_SHOPEE_LIFE_EASY'],
-    ['NGUYỄN VŨ HCM','S014','SHOPEE','Shopee 2 (nguyenvusmartnest)','SHOPEE SMARTNEST','NVHCM_SHOPEE_SMART_NEST'],
-    ['NGUYỄN VŨ HCM','S016','SHOPEE','Nguyễn Vũ Homytech','SHOPEE HOMYTECH','NVHCM_SHOPEE_HOMYTECH'],
-    ['NGUYỄN VŨ','S019','SHOPEE','Shopee WorkSpace Setup','SHOPEE SET UP','NVU_SHOPEE_SETUP'],
-    ['NGUYỄN VŨ HCM','S024','SHOPEE','AOCvietnam --> TECHMART','SHOPEE VIETNAM AOC (NVHCM)','NVHCM_SHOPEE_TECHMART, NVHCM_SHOPEE_AOC'],
-    ['NGUYỄN VŨ SÀI GÒN','S030','SHOPEE','Shopee Nguyễn Vũ Gears','SHOPEE NGUYỄN VŨ GEARS','NVSG_SHOPEE_GEARS'],
-    ['NGUYỄN VŨ SÀI GÒN','S031','SHOPEE','VietNam AOC','SHOPEE AOC (NVSG)','NVSG_SHOPEE_VIETNAM_AOC'],
-    ['CN NGUYỄN VŨ','S032','SHOPEE','Shopee Monitor','Shopee MONITOR','NVCN1_SHOPEE_MONITOR'],
-    ['CN NGUYỄN VŨ','S033','SHOPEE','Shopee Philips','SHOPEE PHILIPS','NVCN1_SHOPEE_PHILIPS'],
-    ['CN NGUYỄN VŨ','S036','SHOPEE','Nguyễn Vũ Flash Sale','Shopee Flash Sale','NVCN1_SHOPEE_FLASH_SALE'],
-    ['NGUYỄN VŨ SÀI GÒN','S038','SHOPEE','Nguyễn Vũ Flash Sale 2','Shopee Flash Sale 2','NVSG_SHOPEE_FLASH_SALE_2'],
-    ['NGUYỄN VŨ CN3','S039','SHOPEE','Nguyễn Vũ Flash Sale 3','Shopee Flash Sale 3','NVCN3_SHOPEE_FLASH_SALE_3'],
-    ['CN NGUYỄN VŨ','S042','SHOPEE','Nguyễn Vũ Flash Sale 4','Shopee Flash Sale 4','NVCN1_SHOPEE_FLASH_SALE_4'],
+    ['NGUYỄN VŨ','S012','SHOPEE','Shopee1','SHOPEE 1','NVU_SHOPEE_1, Shopee 1'],
+    ['NGUYỄN VŨ','S013','SHOPEE','Shopee Rapoo (Life Easy)','SHOPEE LIFE EASY','NVU_SHOPEE_LIFE_EASY, Shopee Life Easy, Shopee Rapoo'],
+    ['NGUYỄN VŨ HCM','S014','SHOPEE','Shopee 2 (nguyenvusmartnest)','SHOPEE SMARTNEST','NVHCM_SHOPEE_SMART_NEST, Shopee Smart Nest, Shopee 2'],
+    ['NGUYỄN VŨ HCM','S016','SHOPEE','Nguyễn Vũ Homytech','SHOPEE HOMYTECH','NVHCM_SHOPEE_HOMYTECH, Shopee Homytech'],
+    ['NGUYỄN VŨ','S019','SHOPEE','Shopee WorkSpace Setup','SHOPEE SET UP','NVU_SHOPEE_SETUP, Shopee Setup, Shopee WorkSpace Setup'],
+    ['NGUYỄN VŨ HCM','S024','SHOPEE','AOCvietnam --> TECHMART','SHOPEE VIETNAM AOC (NVHCM)','NVHCM_SHOPEE_TECHMART, NVHCM_SHOPEE_AOC, Shopee TechMart, Shopee AOC HCM, AOCvietnam'],
+    ['NGUYỄN VŨ SÀI GÒN','S030','SHOPEE','Shopee Nguyễn Vũ Gears','SHOPEE NGUYỄN VŨ GEARS','NVSG_SHOPEE_GEARS, Shopee Gears, Shopee Nguyễn Vũ Gears'],
+    ['NGUYỄN VŨ SÀI GÒN','S031','SHOPEE','VietNam AOC','SHOPEE AOC (NVSG)','NVSG_SHOPEE_VIETNAM_AOC, Shopee AOC - NVSG, VietNam AOC'],
+    ['CN NGUYỄN VŨ','S032','SHOPEE','Shopee Monitor','Shopee MONITOR','NVCN1_SHOPEE_MONITOR, Shopee Monitor'],
+    ['CN NGUYỄN VŨ','S033','SHOPEE','Shopee Philips','SHOPEE PHILIPS','NVCN1_SHOPEE_PHILIPS, Shopee Philips'],
+    ['CN NGUYỄN VŨ','S036','SHOPEE','Nguyễn Vũ Flash Sale','Shopee Flash Sale','NVCN1_SHOPEE_FLASH_SALE, Shopee Flash Sale'],
+    ['NGUYỄN VŨ SÀI GÒN','S038','SHOPEE','Nguyễn Vũ Flash Sale 2','Shopee Flash Sale 2','NVSG_SHOPEE_FLASH_SALE_2, Shopee Flash Sale 2, Shopee Flash Sale 2-NVSG'],
+    ['NGUYỄN VŨ CN3','S039','SHOPEE','Nguyễn Vũ Flash Sale 3','Shopee Flash Sale 3','NVCN3_SHOPEE_FLASH_SALE_3, Shopee Flash Sale 3'],
+    ['CN NGUYỄN VŨ','S042','SHOPEE','Nguyễn Vũ Flash Sale 4','Shopee Flash Sale 4','NVCN1_SHOPEE_FLASH_SALE_4, Shopee Flash Sale 4'],
     ['NGUYỄN VŨ','S001','TIKI','Tiki1','TIKI 1','TIKI 1'],
     ['NGUYỄN VŨ SÀI GÒN','S002','TIKI','Tiki2','TIKI 2','TIKI 2'],
-    ['NGUYỄN VŨ HCM','S003','TIKI','Tiki Logitech','TIKI LOGI 1','TIKI LOGI 1'],
+    ['NGUYỄN VŨ HCM','S003','TIKI','Tiki Logitech','TIKI LOGI 1','TIKI LOGI 1, Tiki Logitech'],
     ['NGUYỄN VŨ','S004','TIKI','Tiki Rapoo','TIKI RAPOO','TIKI RAPOO'],
-    ['NGUYỄN VŨ','S018','TIKI','TIki Logitech 2','TIKI LOGI 2','TIKI LOGI 2'],
+    ['NGUYỄN VŨ','S018','TIKI','TIki Logitech 2','TIKI LOGI 2','TIKI LOGI 2, TIKI LOGITECH 2, TIKI LOGITECH OFFICIAL STORE (LOGI 2)'],
     ['NGUYỄN VŨ','S015','TIKTOK','Tiktok 1','TIKTOK 1','TIKTOK 1'],
-    ['NGUYỄN VŨ','S017','TIKTOK','AOC Tiktok','TIKTOK AOC','TIKTOK AOC'],
+    ['NGUYỄN VŨ','S017','TIKTOK','AOC Tiktok','TIKTOK AOC','TIKTOK AOC, AOC Tiktok'],
     ['NGUYỄN VŨ','S029','TIKTOK','TikTok Microsoft','TIKTOK Microsoft','TIKTOK MICROSOFT'],
     ['NGUYỄN VŨ','S034','TIKTOK','TikTok Philips','TikTok Philips','TIKTOK PHILIPS'],
     ['NGUYỄN VŨ','S035','TIKTOK','TikTok Hardwware','Tiktok Hardware','TIKTOK HARDWARE'],
     ['CN NGUYỄN VŨ','S037','TIKTOK','Nguyễn Vũ Flash Sale','TikTok Flash Sale','TIKTOK FLASH SALE'],
-    ['CN NGUYỄN VŨ','S040','TIKTOK','Nguyễn Vũ Audio&Gear','Tiktok Audio & Gear','TIKTOK AUDIO&GEAR'],
+    ['CN NGUYỄN VŨ','S040','TIKTOK','Nguyễn Vũ Audio&Gear','Tiktok Audio & Gear','TIKTOK AUDIO&GEAR, TikTok Audio & Gear'],
     ['NGUYỄN VŨ HCM','S041','TIKTOK','TikTok TechMart','TikTok TechMart','TIKTOK TECHMART']
   ].map(function (r) { return { phapNhan: r[0], ma: r[1], san: r[2], ten: r[3], nhom: r[4], khoa: r[5] }; });
   var SHOP_CODE_COLS = [['phapNhan', 'PHÁP NHÂN'], ['ma', 'MÃ SỐ'], ['san', 'SÀN'], ['ten', 'TÊN SHOP'], ['nhom', 'NHÓM'], ['khoa', 'TÊN TRONG FILE (khóa để tool nhận shop)']];
   function shopCodes() { var v = lsGet('lami-ma-so', null); return (v && v.length) ? v : SHOP_CODES_DEF.slice(); }
   function setShopCodes(v) { if (v) lsSet('lami-ma-so', v); else { try { localStorage.removeItem('lami-ma-so'); } catch (e) {} } }
   function shopKey_(x) { return String(x || '').normalize('NFC').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-  function codeOf(shop) {
+  function codeOf(shop, san) {
     var k = shopKey_(shop); if (!k) return '';
-    var L = shopCodes();
-    for (var i = 0; i < L.length; i++) { var ks = String(L[i].khoa || '').split(/[,;\n]/); for (var j = 0; j < ks.length; j++) if (ks[j].trim() && shopKey_(ks[j]) === k) return L[i].ma; }
-    for (var i2 = 0; i2 < L.length; i2++) if (shopKey_(L[i2].nhom) === k || shopKey_(L[i2].ten) === k) return L[i2].ma;
-    return '';
+    var sk = shopKey_(san), L = shopCodes(), D = SHOP_CODES_DEF, hit = [];
+    var keysOf = function (r) { var ks = String(r.khoa || '').split(/[,;\n]/); for (var d = 0; d < D.length; d++) if (D[d].ma === r.ma) ks = ks.concat(String(D[d].khoa || '').split(/[,;\n]/)); return ks; };
+    for (var i = 0; i < L.length; i++) { var ks = keysOf(L[i]); for (var j = 0; j < ks.length; j++) if (ks[j].trim() && shopKey_(ks[j]) === k) return L[i].ma; }
+    for (var i2 = 0; i2 < L.length; i2++) if (shopKey_(L[i2].nhom) === k || shopKey_(L[i2].ten) === k) hit.push(L[i2]);
+    if (hit.length > 1 && sk) hit = hit.filter(function (r) { return shopKey_(r.san) === sk || sk.indexOf(shopKey_(r.san)) >= 0; });
+    return hit.length === 1 ? hit[0].ma : '';
   }
+  /* Tự thêm cột “Mã số” vào mọi file Excel tool xuất ra (sheet có cột tên shop) */
+  var SHOP_HDR = ['TÊNSHOP', 'SHOP', 'FANPAGE', 'FANPAGE/GIANHÀNG', 'GIANHÀNG', 'TÊNGIANHÀNG'], SAN_HDR = ['KÊNH', 'KÊNHBÁNHÀNG', 'SÀN', 'SÀNTHƯƠNGMẠIĐIỆNTỬ'];
+  var hz = function (x) { return String(x == null ? '' : (x && x.richText ? x.richText.map(function (t) { return t.text; }).join('') : x)).normalize('NFC').toUpperCase().replace(/\s+/g, ''); };
+  function codeTagExcelJS(wb) {
+    try { wb.eachSheet(function (ws) {
+      if (/^DL_/i.test(ws.name) || ws.state === 'hidden' || ws.state === 'veryHidden') return;
+      var hr = 0, sc = 0, nc = 0, last = 0, has = false;
+      for (var r = 1; r <= Math.min(12, ws.rowCount) && !hr; r++) { var row = ws.getRow(r), s0 = 0, n0 = 0, l0 = 0, h0 = false;
+        row.eachCell(function (c, i) { var t = hz(c.value); if (t) l0 = i; if (SHOP_HDR.indexOf(t) >= 0 && !s0) s0 = i; if (SAN_HDR.indexOf(t) >= 0 && !n0) n0 = i; if ((t === 'MÃSỐ' || t === 'MÃSỐSHOP') && !h0) h0 = i; });
+        if (s0) { hr = r; sc = s0; nc = n0; last = l0; has = h0; } }
+      if (!hr) return;
+      var col = has || last + 1, hc = ws.getCell(hr, col), src = ws.getCell(hr, sc);
+      if (!has) { hc.value = 'Mã số'; try { hc.style = JSON.parse(JSON.stringify(src.style || {})); } catch (e) {} }
+      var n = 0;
+      for (var r2 = hr + 1; r2 <= ws.rowCount; r2++) { var v = ws.getCell(r2, sc).value; if (v == null || v === '') continue; if (ws.getCell(r2, col).value) continue; var c2 = codeOf(hz(v) && (v.richText ? v.richText.map(function (t) { return t.text; }).join('') : v), nc ? ws.getCell(r2, nc).value : ''); if (c2) { ws.getCell(r2, col).value = c2; n++; } }
+      if (ws.getColumn(col).width == null || ws.getColumn(col).width < 8) ws.getColumn(col).width = 9;
+      if (ws.autoFilter && typeof ws.autoFilter === 'object' && ws.autoFilter.to && ws.autoFilter.to.column === last) ws.autoFilter.to.column = col;
+    }); } catch (e) { console.warn('Mã số:', e); }
+  }
+  function codeTagSheetJS(wb) {
+    try { var X = window.XLSX; if (!X || !wb || !wb.SheetNames) return;
+      wb.SheetNames.forEach(function (nm) { var ws = wb.Sheets[nm]; if (!ws || !ws['!ref'] || /^DL_/i.test(nm)) return;
+        var R = X.utils.decode_range(ws['!ref']), hr = -1, sc = -1, nc = -1, has = false;
+        for (var r = R.s.r; r <= Math.min(R.e.r, R.s.r + 11) && hr < 0; r++) { var s0 = -1, n0 = -1, h0 = false;
+          for (var c = R.s.c; c <= R.e.c; c++) { var cell = ws[X.utils.encode_cell({ r: r, c: c })], t = cell ? hz(cell.v) : ''; if (SHOP_HDR.indexOf(t) >= 0 && s0 < 0) s0 = c; if (SAN_HDR.indexOf(t) >= 0 && n0 < 0) n0 = c; if ((t === 'MÃSỐ' || t === 'MÃSỐSHOP') && h0 === false) h0 = c; }
+          if (s0 >= 0) { hr = r; sc = s0; nc = n0; has = h0; } }
+        if (hr < 0) return;
+        var col = has !== false ? has : R.e.c + 1; if (has === false) ws[X.utils.encode_cell({ r: hr, c: col })] = { t: 's', v: 'Mã số' };
+        for (var r2 = hr + 1; r2 <= R.e.r; r2++) { var sv = ws[X.utils.encode_cell({ r: r2, c: sc })]; if (!sv || sv.v == null || sv.v === '') continue; var nv = nc >= 0 ? ws[X.utils.encode_cell({ r: r2, c: nc })] : null; var cur = ws[X.utils.encode_cell({ r: r2, c: col })]; if (cur && cur.v) continue; var cd = codeOf(sv.v, nv ? nv.v : ''); if (cd) ws[X.utils.encode_cell({ r: r2, c: col })] = { t: 's', v: cd }; }
+        if (col > R.e.c) R.e.c = col; ws['!ref'] = X.utils.encode_range(R); if (ws['!cols']) ws['!cols'][col] = { wch: 9 };
+      });
+    } catch (e) { console.warn('Mã số:', e); }
+  }
+  function hookCodeTag() {
+    try { var E = window.ExcelJS; if (E && E.Workbook && !E.__lamiTag) { var p = new E.Workbook().xlsx.constructor.prototype; ['writeBuffer', 'write'].forEach(function (m) { var o = p[m]; if (o) p[m] = function () { if (!this.__noCode) codeTagExcelJS(this.workbook); return o.apply(this, arguments); }; }); E.__lamiTag = 1; } } catch (e) {}
+    try { var X = window.XLSX; if (X && X.write && !X.__lamiTag) { ['write', 'writeFile', 'writeFileXLSX'].forEach(function (m) { var o = X[m]; if (o) X[m] = function (wb) { codeTagSheetJS(wb); return o.apply(this, arguments); }; }); X.__lamiTag = 1; } } catch (e) {}
+  }
+  hookCodeTag(); document.addEventListener('DOMContentLoaded', hookCodeTag); window.addEventListener('load', hookCodeTag); setTimeout(hookCodeTag, 1500); setTimeout(hookCodeTag, 5000);
 
   var cs = document.currentScript;
   window.LAMI = { embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,

@@ -1282,6 +1282,15 @@ function applyNewRecords(ctx, records, res, stats) {
     }
   }
   stats.sua_ten_shop = fixes.length;
+  // cột Mã số shop (lấy từ danh sách mã số ở Cài đặt)
+  const LM = window.LAMI;
+  if (LM && LM.codeOf) for (const [ts, shopCol] of [[ks, 'Fanpage'], [bt, 'Tên shop'], [th, 'TÊN SHOP']]) {
+    try {
+      ts.addColumn('Mã số', 'tick'); const mc = ts.col('Mã số'), sc = ts.col(shopCol);
+      const kc = ts.has('KÊNH') ? ts.col('KÊNH') : ts.has('Kênh bán hàng') ? ts.col('Kênh bán hàng') : null;
+      for (const r of ts.rows()) { if (toText(ts.doc.get(r, mc))) continue; const code = LM.codeOf(toText(ts.doc.get(r, sc)), kc ? toText(ts.doc.get(r, kc)) : ''); if (code) ts.doc.set(r, mc, code); }
+    } catch (e) { console.warn('Mã số', e); }
+  }
   for (const ts of [ks, bt, th]) ts.beautify();
   return fixes;
 }
@@ -1376,10 +1385,10 @@ function applyRowMoney(row, flags, tv, onhold, stats, mlog) {
 }
 
 /* ---------- dựng file DOANH THU (chỉ sheet TỔNG HỢP, đúng bố cục của bạn) ---------- */
-const DT_COLS = ['Ngày tạo đơn', 'Số hóa đơn', 'Mã đơn trên sàn', 'Fanpage', 'Trạng thái đơn', 'KÊNH', 'Gía sản phẩm', 'Phí', 'Thực nhận', 'Điều chỉnh tháng sau', 'Tiền về ví', 'Số tiền cuối cùng nhận được', 'Ghi chú'];
+const DT_COLS = ['Ngày tạo đơn', 'Số hóa đơn', 'Mã đơn trên sàn', 'Fanpage', 'Trạng thái đơn', 'KÊNH', 'Gía sản phẩm', 'Phí', 'Thực nhận', 'Điều chỉnh tháng sau', 'Tiền về ví', 'Số tiền cuối cùng nhận được', 'Ghi chú', 'Mã số'];
 async function buildTongHopXlsx(rows) {
   const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-  const widths = [15.3, 27.3, 27.1, 23, 18, 10.1, 17.9, 16.1, 17.7, 21.9, 16, 37.6, 38];
+  const widths = [15.3, 27.3, 27.1, 23, 18, 10.1, 17.9, 16.1, 17.7, 21.9, 16, 37.6, 38, 9];
   const T = 'Table3'; const last = rows.length + 3;
   let sumG = 0, sumH = 0, sumI = 0, sumJ = 0, sumK = 0, sumL = 0; const out = [];
   const colL = i => colName(i);
@@ -1400,13 +1409,14 @@ async function buildTongHopXlsx(rows) {
     s += x.vi !== null ? `<c r="K${r}" s="5"><v>${x.vi}</v></c>` : `<c r="K${r}" s="5"><f>${T}[[#This Row],[Thực nhận]]</f><v>${x.net}</v></c>`;
     s += `<c r="L${r}" s="5"><f>${T}[[#This Row],[Tiền về ví]]+${T}[[#This Row],[Điều chỉnh tháng sau]]</f><v>${fin}</v></c>`;
     if (x.note) s += `<c r="M${r}" s="3" t="inlineStr"><is><t xml:space="preserve">${escXml(x.note)}</t></is></c>`;
+    { const cd = window.LAMI && window.LAMI.codeOf ? window.LAMI.codeOf(x.shop, x.channel) : ''; if (cd) s += `<c r="N${r}" s="3" t="inlineStr"><is><t>${escXml(cd)}</t></is></c>`; }
     out.push(s + '</row>');
   });
   const tot = [['G', 'Gía sản phẩm', sumG], ['H', 'Phí', sumH], ['I', 'Thực nhận', sumI], ['J', 'Điều chỉnh tháng sau', sumJ], ['K', 'Tiền về ví', sumK], ['L', 'Số tiền cuối cùng nhận được', sumL]]
     .map(([c, n, v]) => `<c r="${c}2" s="7"><f>SUBTOTAL(9,${T}[${n}])</f><v>${v}</v></c>`).join('');
   const hdr = DT_COLS.map((h, i) => `<c r="${colL(i)}3" s="${i === 11 ? 2 : 1}" t="inlineStr"><is><t>${escXml(h)}</t></is></c>`).join('');
-  const ref = `A3:M${last}`;
-  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><dimension ref="A1:M${last}"/><sheetViews><sheetView tabSelected="1" zoomScale="90" zoomScaleNormal="90" workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="2" ht="17" customHeight="1">${tot}</row><row r="3" ht="32" customHeight="1">${hdr}</row>${out.join('')}</sheetData><tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>`;
+  const ref = `A3:N${last}`;
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><dimension ref="A1:N${last}"/><sheetViews><sheetView tabSelected="1" zoomScale="90" zoomScaleNormal="90" workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="17"/><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="2" ht="17" customHeight="1">${tot}</row><row r="3" ht="32" customHeight="1">${hdr}</row>${out.join('')}</sheetData><tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>`;
   const table = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="${T}" displayName="${T}" ref="${ref}" totalsRowShown="0"><autoFilter ref="${ref}"/><tableColumns count="13">${DT_COLS.map((h, i) => `<tableColumn id="${i + 1}" name="${escXml(h)}"/>`).join('')}</tableColumns><tableStyleInfo name="TableStyleMedium2" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>`;
   const F = (b, c) => `<font>${b ? '<b/>' : ''}<sz val="13"/>${c ? `<color rgb="${c}"/>` : ''}<name val="Times New Roman"/><family val="1"/></font>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="4">${F(0)}${F(1, 'FFFFFFFF')}${F(1, 'FF000000')}${F(1)}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D7E2"/></left><right style="thin"><color rgb="FFD0D7E2"/></right><top style="thin"><color rgb="FFD0D7E2"/></top><bottom style="thin"><color rgb="FFD0D7E2"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="3" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
