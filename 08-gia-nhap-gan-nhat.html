@@ -448,10 +448,20 @@
       if (!row) continue;
       var ma = g(row, cMa);
       if (!ma || typeof ma !== 'string') continue;
-      if (ma.indexOf('+') < 0 && ma.indexOf('*') < 0) continue;
+      var hasOp = ma.indexOf('+') >= 0 || ma.indexOf('*') >= 0;
+      var isPrefix = /^combo\./i.test(ma.trim());
+      if (!hasOp && !isPrefix) continue;
       var ngay = toDate(g(row, cNgay));
       if (!ngay) continue;
-      var p = parseCombo(ma);
+      var p;
+      if (!hasOp && isPrefix) {
+        // Mã dạng COMBO.NGUON.366: thành phần = phần sau "COMBO.", số lượng lấy từ tên "Combo 5 x ..."
+        var tenHang = cTen ? g(row, cTen) : '';
+        var mm = String(tenHang || '').match(/(\d+)\s*x\s/i);
+        p = mm ? { tp1: ma.trim().slice(6), sl: Number(mm[1]), tp2: null } : null;
+      } else {
+        p = parseCombo(ma);
+      }
       if (!p) { bad.push('dòng ' + r + ': ' + ma); continue; }
       var info = { ten: cTen ? g(row, cTen) : null, dvt: cDvt ? g(row, cDvt) : null, ngay: ngay, tp1: p.tp1, sl: p.sl, tp2: p.tp2 };
       var cur = best.get(ma);
@@ -462,7 +472,7 @@
 
   function updateCombos(main, combo, salesBest) {
     var num = function (x) { return isNum(x) ? x : 0; };
-    var newOnes = [], soldCount = 0, junk = [];
+    var newOnes = [], soldCount = 0, junk = [], noPrice = [];
 
     salesBest.forEach(function (info, ma) {
       if (!combo.has(ma)) {
@@ -470,6 +480,8 @@
           gia_moi_1: 0, tien_moi_1: 0, gia_cu: 0, tien_cu: 0, cu2: 0, gia_moi_tp2: 0,
           cong_cu: 0, cong_gia_moi: 0, chenh_lech: 0 });
         newOnes.push(ma);
+        var miss = [info.tp1].concat(info.tp2 ? [info.tp2] : []).filter(function (t) { var e = main.get(t); return !e || !isNum(e.gia_truoc); });
+        if (miss.length) noPrice.push(ma + ' (chưa có giá: ' + miss.join(', ') + ')');
       }
     });
 
@@ -505,7 +517,7 @@
         m.thue = THUE_COMBO; m.ngay = null; m.combo = 'Combo';
       }
     });
-    return { newOnes: newOnes, soldCount: soldCount, total: combo.size, junk: junk };
+    return { newOnes: newOnes, soldCount: soldCount, total: combo.size, junk: junk, noPrice: noPrice, newList: newOnes };
   }
 
   function fillAfterTax(main) {
@@ -627,7 +639,7 @@
     summary.comboSold = s.best.size; summary.badCombo = s.bad;
     log('  ' + s.best.size + ' mã combo' + (s.bad.length ? ' | ' + s.bad.length + ' mã sai định dạng cần xem tay' : ''));
     var c = updateCombos(m.main, m.combo, s.best);
-    summary.comboNew = c.newOnes.length; summary.comboTotal = c.total; summary.junk = c.junk;
+    summary.comboNew = c.newOnes.length; summary.comboTotal = c.total; summary.junk = c.junk; summary.noPrice = c.noPrice; summary.newList = c.newList;
     log('  Combo mới ' + c.newOnes.length + ' | tính lại giá ' + c.total + ' combo | bỏ qua ' + c.junk.length + ' dòng combo lỗi');
 
     summary.filledAfterTax = fillAfterTax(m.main);
@@ -723,6 +735,8 @@
 
       var warn = '';
       if (s.junk.length) warn += '<div class="warn">Có ' + s.junk.length + ' dòng combo dữ liệu lỗi (TP1 trùng chính mã, không có TP2) đã bỏ qua, không ghi vào bảng chính.</div>';
+      if (s.newList.length) warn += '<details><summary>Combo mới thêm (' + s.newList.length + ')</summary>' + s.newList.join('<br>') + '</details>';
+      if (s.noPrice.length) warn += '<div class="warn">Combo mới chưa có giá thành phần (đang tính 0):<details open><summary>Chi tiết</summary>' + s.noPrice.join('<br>') + '</details></div>';
       if (s.badCombo.length) warn += '<div class="warn">Có ' + s.badCombo.length + ' mã combo sai định dạng, cần xem tay:<details open><summary>Chi tiết</summary>' + s.badCombo.join('<br>') + '</details></div>';
       $('warnBox').innerHTML = warn;
       $('result').style.display = 'block';
