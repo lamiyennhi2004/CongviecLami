@@ -484,7 +484,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.XlsxW = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<script id="lib-amis">/* ===== LÕI "AMIS TỰ ĐỘNG": kiểm tra phiếu thu + lập phiếu chi / chuyển tiền nội bộ (chuyển từ amis_tu_dong.py) =====
+<script id="lib-amis">/* TK Nợ bắt buộc theo nội dung (dùng cho lập phiếu chi và kiểm tra sổ). Sửa/thêm ở đây. */
+var LAMI_TK_THEO_ND = [
+  { re: /\bTT\s*THUE\b.*\bCR\b/, tk: '6422', ly: 'Thuê kho CR trả theo tháng: hạch toán thẳng 6422 (không qua 242)' },
+];
+function lamiTkTheoNd(txt) {
+  const t = String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'D').toUpperCase();
+  return LAMI_TK_THEO_ND.find((r) => r.re.test(t)) || null;
+}
+if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_TK_THEO_ND = LAMI_TK_THEO_ND; }
+/* ===== LÕI "AMIS TỰ ĐỘNG": kiểm tra phiếu thu + lập phiếu chi / chuyển tiền nội bộ (chuyển từ amis_tu_dong.py) =====
    Giữ nguyên quy tắc của script Python; tên hàm giữ như bản Python để dễ dò. */
 (function (root) {
   'use strict';
@@ -1099,13 +1108,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const cb_h = fl.map(([muc, nd]) => ['ma', muc, nd]);
     const ly_do = Object.prototype.hasOwnProperty.call(CFG.LY_DO_CHI_THEO_TK, v.lc[0].tk) ? CFG.LY_DO_CHI_THEO_TK[v.lc[0].tk] : CFG.LY_DO_CHI_KHAC;
     const ket_qua = [];
-    for (const l of v.lc) {
+    for (let l of v.lc) {
       let cb = cb_chung.concat(cb_h);
       let ma_ht = l.ma_ct || ma_h;
       if (ma_ht && ma_ht !== v.ma && ma_ht !== ma_h) {
         const r = kiem_tra_doi_tuong(ma_ht, l.ten_ct, dm, ma_da_dung, tkc.has(l.tk));
         ma_ht = r[0]; cb = cb.concat(r[2].map(([muc, nd]) => ['ma_hach_toan', muc, nd]));
       } else if (ma_ht === v.ma) ma_ht = ma_h;
+      const rTk = lamiTkTheoNd(l.dg);
+      if (rTk && l.tk !== rTk.tk) { cb.push(['tk_no', 'vang', `Sổ ghi TK ${l.tk || '(trống)'} → đổi sang ${rTk.tk}. ${rTk.ly}`]); l = Object.assign({}, l, { tk: rTk.tk }); }
       if (!l.tk) cb.push(['tk_no', 'do', 'Sổ không có TK đối ứng - kế toán tự xác định TK Nợ']);
       if (!l.dg) cb.push(['dien_giai', 'do', 'Thiếu diễn giải']);
       const gt = {
@@ -1866,7 +1877,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const aOnly = A.filter((a) => !am.has(a.id));
 
     // phân loại phần còn lại
-    const cats = { thieu: [], du: [], sai_tien: [], sai_chieu: [] };
+    const cats = { thieu: [], du: [], sai_tien: [], sai_chieu: [], sai_tk: [] };
+    A.forEach((a) => { const r = typeof lamiTkTheoNd === 'function' ? lamiTkTheoNd(a.desc) : null; if (r && a.tkdu && a.tkdu !== r.tk) cats.sai_tk.push({ a, tk: r.tk, note: `Sổ ghi TK ${a.tkdu}, nên là ${r.tk}. ${r.ly}` }); });
     const usedB = new Set(), usedA = new Set();
     // sai chiều: cùng số tiền, ngược chiều
     {
@@ -2482,7 +2494,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function render2() {
     const R = R2, T = R.totals, c = R.cats;
     const diffZero = Math.abs(T.diff) < 1;
-    const nProb = c.thieu.length + c.du.length + c.sai_tien.length + c.sai_chieu.length;
+    const nProb = c.thieu.length + c.du.length + c.sai_tien.length + c.sai_chieu.length + (c.sai_tk || []).length;
     const openDiff = T.bOpen - T.aOpen;
     let h = `<p class="note" style="margin:-8px 0 14px">Sao kê <b>${esc(st2.names.bank)}</b> (${esc(st2.bank.meta.bank)} · TK ${esc(st2.bank.meta.account)}) với sổ <b>${esc(st2.names.amis)}</b> (TK ${esc(st2.amis.meta.account)}${st2.amis.meta.period ? ' · ' + esc(st2.amis.meta.period) : ''}).</p>`;
     h += '<div class="tiles">'
@@ -2519,7 +2531,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         + sec('Nghi sai số tiền', 'Một giao dịch sao kê và một dòng AMIS gần nhau về ngày và nội dung nhưng khác số tiền. Sửa số tiền trên chứng từ AMIS.', c.sai_tien.length,
           table(pairCols, [].concat(...c.sai_tien.map(pr)), 'Không có.'))
         + sec('Nghi sai chiều thu/chi', 'Cùng số tiền nhưng AMIS ghi ngược chiều so với sao kê (thu ghi thành chi hoặc ngược lại).', c.sai_chieu.length,
-          table(pairCols, [].concat(...c.sai_chieu.map(pr)), 'Không có.'));
+          table(pairCols, [].concat(...c.sai_chieu.map(pr)), 'Không có.'))
+        + sec('Sai tài khoản đối ứng', 'Số tiền đã khớp, nhưng TK đối ứng trên sổ khác TK quy định cho loại chi này (ví dụ thuê kho CR trả theo tháng hạch toán thẳng 6422). Sửa TK trên chứng từ AMIS, không làm thay đổi số dư 1121.', (c.sai_tk || []).length,
+          table(COLS, (c.sai_tk || []).map((x) => aRow(x.a, nt(x))), 'Không có.'));
     }
     if (tab2 === 'nhom') return '<p class="note" style="margin-top:0">Một khoản trên sao kê tương ứng nhiều dòng AMIS (thu hộ COD, cổng thanh toán, doanh thu sàn). “Bù trừ phí” nghĩa là tổng thu trừ tổng phí/hoàn đơn của các dòng bằng đúng số tiền ngân hàng báo. Bấm vào từng nhóm để xem các dòng.</p>'
       + groupsHtml(R.groups.slice().sort((x, y) => (x.net ? 1 : 0) - (y.net ? 1 : 0) || y.one.amt - x.one.amt));
@@ -2552,6 +2566,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     c.thieu.forEach((x) => todo.push(['Sao kê có, AMIS thiếu', D(x.b.date), 'Sao kê', dir(x.b.dir), x.b.amt, x.b.desc, x.b.ref, x.note || 'Lập thêm chứng từ thu/chi ngân hàng']));
     c.du.forEach((x) => todo.push(['AMIS có, sao kê không có', D(x.a.date), 'AMIS', dir(x.a.dir), x.a.amt, x.a.desc, x.a.ref, x.note || 'Kiểm tra, sửa hoặc xoá chứng từ']));
     c.sai_tien.forEach((x) => { todo.push(['Nghi sai số tiền', D(x.b.date), 'Sao kê', dir(x.b.dir), x.b.amt, x.b.desc, x.b.ref, 'Chênh ' + x.diff]); todo.push(['Nghi sai số tiền', D(x.a.date), 'AMIS', dir(x.a.dir), x.a.amt, x.a.desc, x.a.ref, 'Sửa số tiền trên chứng từ']); });
+    (c.sai_tk || []).forEach((x) => todo.push(['Sai TK đối ứng', D(x.a.date), 'AMIS', dir(x.a.dir), x.a.amt, x.a.desc, x.a.ref, x.note]));
     c.sai_chieu.forEach((x) => { todo.push(['Nghi sai chiều', D(x.b.date), 'Sao kê', dir(x.b.dir), x.b.amt, x.b.desc, x.b.ref, '']); todo.push(['Nghi sai chiều', D(x.a.date), 'AMIS', dir(x.a.dir), x.a.amt, x.a.desc, x.a.ref, 'Đổi chiều thu/chi']); });
     add('Cần xử lý', todo, [26, 12, 9, 7, 16, 70, 24, 48]);
     const gr = [['Nhóm', 'Kiểu', 'Bên', 'Ngày', 'Chiều', 'Số tiền', 'Nội dung', 'Số GD / Số CT', 'Lệch ngày tối đa']];
