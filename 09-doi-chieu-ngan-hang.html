@@ -486,6 +486,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 </script>
 <script id="lib-amis">/* TK Nợ bắt buộc theo nội dung (dùng cho lập phiếu chi và kiểm tra sổ). Sửa/thêm ở đây. */
 var LAMI_TK_THEO_ND = [
+  { re: /\bTHUE\b.*\bSR\b(?!\s*-\s*\d)|\bSR\b(?!\s*-\s*\d).*\bTHUE\b/, tk: '242', ly: 'Thuế thuê SR: hạch toán 242 để phân bổ chung với tiền thuê SR' },
   { re: /\bTT\s*THUE\b.*\bCR\b/, tk: '6422', ly: 'Thuê kho CR trả theo tháng: hạch toán thẳng 6422 (không qua 242)' },
 ];
 function lamiTkTheoNd(txt) {
