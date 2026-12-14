@@ -188,7 +188,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
 </main>
 
 <footer class="band"><div class="wrap">
-  Quy tắc tính: doanh số lấy cột "Tổng (1)=(2)+(3)+(4)-(5)-(16)"; bỏ đơn trả hàng (số HĐ đuôi TH) và đơn bồi thường/khiếu nại; Shopee vào Kho EGR nếu tên kho có "EGURU", vào Kho Shopee nếu shop là NVU_SHOPEE_1 hoặc NVU_SHOPEE_LIFE_EASY và được Shopee xử lý, còn lại vào Kho CR.
+  Quy tắc tính: doanh số lấy cột "Tổng (1)=(2)+(3)+(4)-(5)-(16)"; bỏ đơn trả hàng (số HĐ đuôi TH) và đơn bồi thường/khiếu nại; Shopee vào Kho EGR nếu tên kho có "EGURU", vào Kho Shopee nếu cột “Đơn hàng được xử lý bởi Shopee” = Yes (shop nào cũng vậy), còn lại vào Kho CR. Kho xét theo ngày hóa đơn trên Bảng kê: đơn Shopee xử lý tháng này mà tháng sau mới xuất hóa đơn thì tính vào tháng sau.
 </div></footer>
 
 <script>
@@ -352,7 +352,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (kenh === 'Shopee') {
       const up = isBlank(tenKho) ? '' : String(tenKho).toUpperCase();
       if (up.includes('EGURU')) return 'Kho EGR';
-      if (SPECIAL_SHOPEE_SHOPS.has(tenShop) && xuLy === 'Yes') return 'Kho Shopee';
+      if (String(xuLy || '').trim().toLowerCase() === 'yes') return 'Kho Shopee';
       return 'Kho CR';
     }
     return 'Kho CR';
