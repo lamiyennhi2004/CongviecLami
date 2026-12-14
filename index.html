@@ -220,6 +220,10 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       <div class="card"><span class="em">🔁</span><p><strong>Tháng mới chép đè</strong>file MISA mới vào đúng chỗ, cùng tên. Bản cũ muốn giữ thì để vào “Lưu trữ”.</p></div>
       <div class="card"><span class="em">🧮</span><p><strong>File MISA theo từng bước</strong>vì mỗi bước cần khoảng ngày khác nhau (bước 05 cần Bảng kê cả năm, bước 03 chỉ cần quanh tháng). Bước 03 đọc file ngay trong thư mục của nó và trong KET_QUA.</p></div>
     </div>
+    <h2>Dữ liệu dùng chung giữa các bước</h2>
+    <p class="lead">Các file dưới đây được nhiều bước cùng đọc. Cập nhật 1 lần là các bước đều dùng được, nhưng nhớ mỗi bước cần <b>khoảng ngày</b> khác nhau. Rê chuột vào dấu ✓ để xem bước đó lấy gì từ file.</p>
+    <div class="card" id="bkNote" style="padding:12px 16px;margin-bottom:12px"></div>
+    <div class="card" style="padding:6px 16px;overflow:auto"><table class="tb" id="shareTb"></table></div>
     <h2>Sơ đồ thư mục nên dùng</h2>
     <div class="card tree" id="tree"></div>
     <h2>Kiểm tra thư mục</h2>
@@ -554,7 +558,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
         li('📁', 'Báo cáo đơn sàn', 'SHOPEE, TIKTOK', ['02']) +
         li('📄', 'Bảng kê, Bán hàng, Chi tiết doanh thu, Tổng hợp đơn, DOANH THU CHI TIẾT ĐƠN SÀN, Báo cáo Shopee tổng hợp, Tong_hop_don_hang_TIKTOK', 'để ngay đây', ['03']) +
         li('📁', 'KET_QUA', 'bước 01 và 03 tự ghi kết quả vào đây', ['01', '03'])) +
-      li('📂', '04 Đối chiếu Shopee eShop', 'Tổng hợp đơn đã cập nhật, Bảng kê, Chi tiết đơn theo kênh, BaoCao_Shopee_YYYY-MM; Income lấy từ thư mục chung', ['04']) +
+      li('📂', '04 Đối chiếu Shopee eShop', 'Tổng hợp đơn đã cập nhật, Chi tiết đơn theo kênh, BaoCao_Shopee_YYYY-MM; Income lấy từ thư mục chung (bước 04 không dùng Bảng kê)', ['04']) +
       li('📂', '05 Bồi thường có giá', 'Bảng kê cả năm, Bán hàng bồi thường, danh sách cũ', ['05']) +
       li('📂', '06 Tính thưởng kho', 'Bảng kê, Chi tiết doanh thu, Báo cáo Shopee tổng hợp', ['06']) +
       li('📂', '07 Báo cáo doanh thu', 'SR, VP, TRADE, SAN, báo cáo tháng trước', ['07']) +
@@ -562,8 +566,20 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       li('📂', '09 Đối chiếu ngân hàng', 'sao kê, sổ tiền gửi AMIS', ['09']) +
       li('📁', 'Lưu trữ', 'file tháng cũ, máy bỏ qua') + '</ul></li></ul>';
   }
+  function renderShared() {
+    const ST = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
+    const sh = L.INPUTS.filter((x) => x.steps.length > 1);
+    $('shareTb').innerHTML = '<thead><tr><th>File</th>' + ST.map((n) => '<th style="text-align:center">' + n + '</th>').join('') + '</tr></thead><tbody>' +
+      sh.map((x) => '<tr><td><b>' + esc(x.name) + '</b>' + (x.from ? '<small>Tạo ở bước ' + x.from + '</small>' : '') + '</td>' + ST.map((n) => x.steps.includes(n)
+        ? '<td style="text-align:center" title="' + esc('Bước ' + n + ': ' + ((x.use || {})[n] || '')) + '"><b style="color:var(--ok,#137a4c)">✓</b>' + ((x.use || {})[n] ? '<small style="display:block;max-width:150px;margin:auto;text-align:left">' + esc(x.use[n]) + '</small>' : '') + '</td>'
+        : '<td></td>').join('') + '</tr>').join('') + '</tbody>';
+    const bk = L.INPUTS.find((x) => x.id === 'bk');
+    $('bkNote').innerHTML = '<h3 style="margin:0 0 6px">🧾 Bảng kê hóa đơn dùng ở ' + bk.steps.length + ' bước: ' + bk.steps.map((n) => 'bước ' + n).join(', ') + '</h3><ul style="margin:0;padding-inline-start:20px">' +
+      bk.steps.map((n) => { const st = L.STEPS.find((s) => s.n === n); return '<li><b>Bước ' + n + ' ' + esc(st ? st.title : '') + '</b>: ' + esc((bk.use || {})[n] || '') + '</li>'; }).join('') +
+      '</ul><p class="none" style="margin:8px 0 0">Bước 01, 02, 04, 07, 08, 09 không dùng Bảng kê. Bước 05 cần Bảng kê <b>cả năm</b> (để vào thư mục “05 Bồi thường có giá”); bước 03 và 06 chỉ cần quanh tháng (để ở thư mục chung / thư mục 06).</p>';
+  }
   function renderInputs() {
-    renderTree();
+    renderTree(); renderShared();
     $('inTb').innerHTML = L.INPUTS.map((x) => {
       let st = '<span class="st na">Chưa kiểm tra</span>';
       if (scanRes) {
@@ -689,6 +705,7 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       const g = stg(s.n);
       return '<article class="card ds"><header><span class="em" style="background:' + g.c + '">' + s.ic + '</span>' + sn(s.n) + '<h3>' + esc(s.title) + '</h3><a href="' + s.file + '">Mở công cụ ›</a></header>' +
         (s.note ? '<p class="none" style="margin-bottom:8px">' + esc(s.note) + '</p>' : '') +
+        (() => { const sh = L.INPUTS.filter((x) => x.steps.length > 1 && x.steps.includes(s.n)); return sh.length ? '<p class="none" style="margin-bottom:8px">🔗 <b>Dữ liệu dùng chung:</b> ' + sh.map((x) => esc(x.name) + ' (cũng dùng ở bước ' + x.steps.filter((n) => n !== s.n).join(', ') + ')').join('; ') + '</p>' : ''; })() +
         '<div class="cols"><div><h4>File đầu vào</h4><ul class="in">' + s.inputs.map((x) => '<li><span class="code">' + esc(x[0]) + '</span><small>' + esc(x[1]) + '</small></li>').join('') + '</ul></div>' +
         '<div><h4>File kết quả' + (s.usedBy.length ? ' · dùng cho bước ' + s.usedBy.join(', ') : '') + '</h4>' + (s.outputs.length ? s.outputs.map(outRow).join('') : '<p class="none">Không có.</p>') + '</div></div></article>';
     }).join('');
