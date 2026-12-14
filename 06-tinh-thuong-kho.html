@@ -188,7 +188,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
 </main>
 
 <footer class="band"><div class="wrap">
-  Quy tắc tính: doanh số lấy cột "Tổng (1)=(2)+(3)+(4)-(5)-(16)"; bỏ đơn trả hàng (số HĐ đuôi TH) và đơn bồi thường/khiếu nại; Shopee vào Kho EGR nếu tên kho có "EGURU", vào Kho Shopee nếu cột “Đơn hàng được xử lý bởi Shopee” = Yes (shop nào cũng vậy), còn lại vào Kho CR. Đơn Shopee tính theo THÁNG TẠO ĐƠN (Ngày đặt hàng trong báo cáo Shopee), không theo ngày hóa đơn; vì vậy Bảng kê và Chi tiết doanh thu nên xuất tới giữa tháng sau. Kênh khác tính theo ngày hóa đơn.
+  Quy tắc tính: doanh số lấy cột "Tổng (1)=(2)+(3)+(4)-(5)-(16)"; bỏ đơn trả hàng (số HĐ đuôi TH) và đơn bồi thường/khiếu nại; Shopee vào Kho EGR nếu tên kho có "EGURU", vào Kho Shopee nếu cột “Đơn hàng được xử lý bởi Shopee” = Yes (shop nào cũng vậy), còn lại vào Kho CR. Lấy đúng các hóa đơn trên Bảng kê; kho (EGR, Shopee, CR) lấy theo cột kho của đơn trong báo cáo Shopee.
 </div></footer>
 
 <script>
@@ -754,7 +754,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     try {
       const [a, b, c] = await Promise.all([files.bk, files.ct, files.sp].map((f) => f.arrayBuffer()));
       const thang = $('thang').value.trim() || 'Tháng ?';
-      result = TinhThuong.buildDataset(XLSX, a, b, c, TinhThuong.parseThang(thang));
+      result = TinhThuong.buildDataset(XLSX, a, b, c); // lấy đúng các hóa đơn trên Bảng kê
       if (!result.data.length) throw new Error('Không có hóa đơn hợp lệ nào trong Bảng kê. Bạn kiểm tra lại đúng file chưa nhé.');
       result.sum = TinhThuong.summarize(result.data); result.thang = thang;
       say('Đang tạo file Excel...');
