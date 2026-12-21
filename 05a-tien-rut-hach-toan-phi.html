@@ -900,16 +900,24 @@ const CORE = (function () {
   const tkNorm = s => String(s).normalize('NFC').toLowerCase();
   const tkKey = (y, m) => y * 12 + m;
   const TK_LAB = { 'Tổng doanh thu': 'rev', 'Total Revenue': 'rev', 'Tổng phí': 'fee', 'Total Fees': 'fee', 'Điều chỉnh': 'adj', 'Total adjustments': 'adj', 'Tổng số tiền quyết toán': 'sett', 'Total settlement amount': 'sett' };
+  // Từng khoản phí trong sheet Báo cáo (giữa "Tổng phí" và "Điều chỉnh"). Các dòng con của "Phí vận chuyển của người bán" và "Hoa hồng liên kết" không tách riêng (đã nằm trong dòng cha).
+  const TK_FEE_ORDER = ['Phí giao dịch', 'Phí hoa hồng của TikTok Shop', 'Phí vận chuyển của người bán', 'Hoa hồng liên kết', 'Hoa hồng liên kết Quảng cáo cửa hàng', 'Hoa hồng của đối tác liên kết', 'Tiền cọc hoa hồng liên kết', 'Hoàn hoa hồng liên kết', 'Hoa hồng quảng cáo cửa hàng của Đối tác liên kết', 'Phí dịch vụ SFP', 'Phí dịch vụ hoàn tiền thưởng', 'Phí tiếp cận lợi ích độc quyền', 'Phí dịch vụ Ưu đãi đặc biệt trên LIVE', 'Phí dịch vụ Voucher Xtra', 'Phí xử lý đơn hàng', 'Phí dịch vụ Chương trình EAMS', 'Phí dịch vụ Flash Sale', 'Thuế GTGT do TikTok Shop khấu trừ', 'Thuế TNCN do TikTok Shop khấu trừ', 'Phí chương trình TikTok PayLater', 'Phí nguồn lực chiến dịch', 'Phí dịch vụ SFR', 'Voucher GMV Max', 'Thuế bán hàng của voucher GMV Max', 'Gói dịch vụ được quản lý (thuế bán hàng)', 'Gói dịch vụ được quản lý (phí mỗi đơn hàng)', 'Phí quảng cáo GMV Max', 'Thuế phí hoa hồng bán quản lý của nền tảng', 'Phí hoa hồng bán quản lý của nền tảng (theo GMV)', 'Điều chỉnh yêu cầu bồi thường bảo hiểm'];
+  const TK_FEE_EN = { 'Transaction fee': 'Phí giao dịch', 'TikTok Shop commission fee': 'Phí hoa hồng của TikTok Shop', 'Seller shipping fee': 'Phí vận chuyển của người bán', 'Affiliate Commission': 'Hoa hồng liên kết', 'Affiliate Shop Ads commission': 'Hoa hồng liên kết Quảng cáo cửa hàng', 'Affiliate partner commission': 'Hoa hồng của đối tác liên kết', 'Affiliate commission deposit': 'Tiền cọc hoa hồng liên kết', 'Affiliate commission refund': 'Hoàn hoa hồng liên kết', 'Affiliate Partner shop ads commission': 'Hoa hồng quảng cáo cửa hàng của Đối tác liên kết', 'SFP service fee': 'Phí dịch vụ SFP', 'Bonus cashback service fee': 'Phí dịch vụ hoàn tiền thưởng', 'Exclusive benefits access fee': 'Phí tiếp cận lợi ích độc quyền', 'LIVE Specials service fee': 'Phí dịch vụ Ưu đãi đặc biệt trên LIVE', 'Voucher Xtra service fee': 'Phí dịch vụ Voucher Xtra', 'Order processing fee': 'Phí xử lý đơn hàng', 'EAMS Program service fee': 'Phí dịch vụ Chương trình EAMS', 'Flash Sale service fee': 'Phí dịch vụ Flash Sale', 'VAT withheld by TikTok Shop': 'Thuế GTGT do TikTok Shop khấu trừ', 'PIT withheld by TikTok Shop': 'Thuế TNCN do TikTok Shop khấu trừ', 'TikTok PayLater program fee': 'Phí chương trình TikTok PayLater', 'Campaign resource fee': 'Phí nguồn lực chiến dịch', 'SFR service fee': 'Phí dịch vụ SFR', 'GMV Max Coupon': 'Voucher GMV Max', 'GMV Max coupon sales tax': 'Thuế bán hàng của voucher GMV Max', 'Managed service plan (Sales tax)': 'Gói dịch vụ được quản lý (thuế bán hàng)', 'Managed service plan (Per order fee)': 'Gói dịch vụ được quản lý (phí mỗi đơn hàng)', 'GMV Max ads fee': 'Phí quảng cáo GMV Max', 'Platform semi-managed commission fee tax': 'Thuế phí hoa hồng bán quản lý của nền tảng', 'Platform semi-managed commission fee(GMV based)': 'Phí hoa hồng bán quản lý của nền tảng (theo GMV)' };
+  const TK_FEE_CHILD = new Set(['Phí vận chuyển thực tế', 'Chiết khấu phí vận chuyển của nền tảng', 'Chi phí vận chuyển của khách hàng', 'Phí vận chuyển trả hàng thực tế', 'Phí vận chuyển của khách hàng được hoàn lại', 'Guarantee program reimbursement', 'Hoàn tiền chương trình đảm bảo', 'Hoàn phí SFR', 'Trợ cấp giao hàng không thành công', 'Trợ giá vận chuyển', 'Phí vận hành logistic', 'Actual shipping fee', 'Platform shipping fee discount', 'Customer shipping fee', 'Actual return shipping fee', 'Refunded customer shipping fee', 'SFR reimbursement', 'Failed delivery subsidy', 'Shipping subsidy', 'Logistics operation fee', 'Hoa hồng liên kết trước thuế TNCN (thuế thu nhập cá nhân)', 'Thuế TNCN đã khấu trừ', 'Hoa hồng của Quảng cáo cửa hàng liên kết trước thuế TNCN', 'Thuế thu nhập cá nhân đã được khấu trừ vào khoản hoa hồng của Quảng cáo cửa hàng liên kết', 'Affiliate commission before PIT (personal income tax)', 'Personal income tax withheld from affiliate commission', 'Affiliate Shop Ads commission before PIT', 'Personal income tax withheld from affiliate Shop Ads commission']);
+  const TK_FEE_NOTE = { 'Phí vận chuyển của người bán': 'Gồm: phí vận chuyển thực tế, chiết khấu phí vận chuyển của nền tảng, chi phí vận chuyển của khách hàng, phí vận chuyển trả hàng, phí vận chuyển khách được hoàn, hoàn tiền chương trình đảm bảo / hoàn phí SFR, trợ cấp giao hàng không thành công, trợ giá vận chuyển, phí vận hành logistic.', 'Hoa hồng liên kết': 'Hoa hồng trả cho KOC/affiliate (trước thuế TNCN + thuế TNCN đã khấu trừ).', 'Hoa hồng liên kết Quảng cáo cửa hàng': 'Hoa hồng Quảng cáo cửa hàng liên kết (trước thuế TNCN + thuế TNCN đã khấu trừ).' };
   function tkFixRef(w) { let R = 0, Cc = 0; for (const k in w) { if (k[0] === '!') continue; const c = G.XLSX.utils.decode_cell(k); if (c.r > R) R = c.r; if (c.c > Cc) Cc = c.c; } w['!ref'] = G.XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: R, c: Cc } }); }
   function tkSheet(wb, ks) { const n = wb.SheetNames.find(x => ks.some(k => tkNorm(x).includes(k))); const w = n ? wb.Sheets[n] : null; if (w) tkFixRef(w); return w; }
   function tkShopName(f) { const m = /TIKTOK[_\s]*([^.]*)\.xlsx?$/i.exec(f); if (!m) return String(f).replace(/\.xlsx?$/i, '').toUpperCase(); let s = m[1].replace(/_/g, ' ').trim() || '1'; if (s.toUpperCase() === 'PHILIS') s = 'PHILIPS'; return 'TIKTOK ' + s.toUpperCase(); }
   function readTikTok(buf, fname) {
     const wb = G.XLSX.read(buf, { type: 'array' });
     const rs = tkSheet(wb, ['báo cáo', 'report']); if (!rs) throw new Error('không có sheet báo cáo');
-    const d = {}; const rows = G.XLSX.utils.sheet_to_json(rs, { header: 1, defval: null, raw: true }); let ym = null;
+    const d = {}; const rows = G.XLSX.utils.sheet_to_json(rs, { header: 1, defval: null, raw: true }); let ym = null; const fees = {}; let inFee = false;
     for (const r of rows) {
       const c = r.filter(x => x !== null && x !== ''); if (c.length < 2) continue;
       const lab = String(c[0]).trim(), val = c[c.length - 1];
+      if (lab === 'Tổng phí' || lab === 'Total Fees') inFee = true;
+      else if (lab === 'Điều chỉnh' || lab === 'Total adjustments' || TK_LAB[lab]) inFee = false;
+      else if (inFee && !TK_FEE_CHILD.has(lab)) { const v = num(val); if (v) { const nm = TK_FEE_EN[lab] || lab; fees[nm] = (fees[nm] || 0) + v; } }
       if (lab === 'Khoảng thời gian' || lab === 'Time period:') { const m = String(val).match(/(\d{4})[\/.-](\d{1,2})/); if (m) ym = [+m[1], +m[2]]; continue; }
       const k = TK_LAB[lab]; if (k) { const v = num(val); if (v !== null && !(typeof val === 'string' && isNaN(Number(String(val).replace(/,/g, ''))))) d[k] = v; }
     }
@@ -941,7 +949,7 @@ const CORE = (function () {
         bt.push({ loai: t, id: String(r[cId2] ?? '').trim(), don: String(cDon >= 0 ? (r[cDon] ?? '') : '').trim(), tao: ds(r[cTao2]), qt: ds(r[cQt2]), tien: num(r[cTien]) || 0 });
       }
     }
-    return { shop: tkShopName(fname), y: ym[0], m: ym[1], rev: d.rev || 0, fee: d.fee || 0, adj: d.adj || 0, sett: d.sett, wd, noWd: !ws, bt };
+    return { shop: tkShopName(fname), y: ym[0], m: ym[1], rev: d.rev || 0, fee: d.fee || 0, adj: d.adj || 0, sett: d.sett, wd, noWd: !ws, bt, fees };
   }
   function computeTikTok(S, OPEN) {
     OPEN = OPEN || {}; const by = {};
@@ -979,7 +987,8 @@ const CORE = (function () {
     const A = rd('DL_TikTok'), B = rd('DL_TikTok_Rút'), O = rd('Số dư đầu kỳ TikTok'), BT = rd('Bồi thường TikTok');
     const hdr = (arr) => { for (let i = 0; i < Math.min(4, arr.length); i++) if (arr[i] && arr[i][0] === 'Shop') return i; return 0; };
     const S = {}, OPEN = {};
-    for (let i = hdr(A) + 1; i < A.length; i++) { const r = A[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const shop = String(r[0]); S[shop + '|' + tkKey(r[1], r[2])] = { shop, y: r[1], m: r[2], rev: num(r[3]), fee: num(r[4]), adj: num(r[5]), sett: num(r[6]), wd: [], bt: [] }; }
+    const AH = (A[hdr(A)] || []).map(x => String(x || '').trim());
+    for (let i = hdr(A) + 1; i < A.length; i++) { const r = A[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const shop = String(r[0]); const fees = {}; for (let c = 7; c < AH.length; c++) if (AH[c] && AH[c] !== 'Phí chưa tách chi tiết' && num(r[c])) fees[AH[c]] = num(r[c]); S[shop + '|' + tkKey(r[1], r[2])] = { shop, y: r[1], m: r[2], rev: num(r[3]), fee: num(r[4]), adj: num(r[5]), sett: num(r[6]), wd: [], bt: [], fees }; }
     for (let i = hdr(BT) + 1; i < BT.length; i++) { const r = BT[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const k = String(r[0]) + '|' + tkKey(r[1], r[2]); const dv = v => typeof v === 'number' ? (() => { const q = G.XLSX.SSF.parse_date_code(v); return q.y + '/' + String(q.m).padStart(2, '0') + '/' + String(q.d).padStart(2, '0'); })() : String(v || ''); if (S[k] && r[8] !== null && r[8] !== '') S[k].bt.push({ loai: String(r[3] || ''), id: String(r[4] ?? ''), don: String(r[5] ?? ''), tao: dv(r[6]), qt: dv(r[7]), tien: num(r[8]) || 0 }); }
     for (let i = hdr(B) + 1; i < B.length; i++) { const r = B[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const k = String(r[0]) + '|' + tkKey(r[1], r[2]); if (S[k]) S[k].wd.push({ d: String(r[3]), a: num(r[4]) }); }
     for (let i = hdr(O) + 1; i < O.length; i++) { const r = O[i]; if (r && r[0] && r[1] !== null && r[1] !== '') OPEN[String(r[0])] = String(r[1]); }
@@ -996,11 +1005,20 @@ const CORE = (function () {
     // DL_TikTok
     const nd = Math.max(recs.length + 2, 3), nw = Math.max(wds.length + 2, 3);
     dd.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${nd})&" dòng)"`, result: `Tổng theo bộ lọc (${recs.length} dòng)` };
-    hd(dd, 2, ['Shop', 'Năm', 'Tháng', 'Doanh thu', 'Phí', 'Bồi thường (điều chỉnh)', 'Quyết toán'], '7F7F7F');
-    recs.forEach((r, i) => { const row = dd.getRow(i + 3); row.values = [r.shop, r.y, r.m, r.rev, r.fee, r.adj, r.sett]; for (let c = 4; c <= 7; c++) row.getCell(c).numFmt = MON; });
-    for (let c = 4; c <= 7; c++) { const L_ = COLS[c - 1]; const cell = dd.getCell(1, c); cell.value = { formula: `SUBTOTAL(109,${L_}3:${L_}${nd})`, result: recs.reduce((t, r) => t + [r.rev, r.fee, r.adj, r.sett][c - 4], 0) }; cell.numFmt = MON; }
-    for (let c = 1; c <= 7; c++) { dd.getCell(1, c).fill = fill('FFF2CC'); dd.getCell(1, c).font = { name: F, bold: true }; }
-    dd.autoFilter = { from: { row: 2, column: 1 }, to: { row: nd, column: 7 } }; dd.views = [{ state: 'frozen', ySplit: 2 }]; [26, 8, 8, 18, 18, 22, 18].forEach((w, i) => dd.getColumn(i + 1).width = w);
+    // từng khoản phí: chỉ lấy khoản có phát sinh; tháng nào chưa tách được (dữ liệu cũ) thì vào "Phí chưa tách chi tiết"
+    const fz = r => r.fees || {};
+    const FEES = TK_FEE_ORDER.filter(n => recs.some(r => Math.abs(fz(r)[n] || 0) > 0.5));
+    recs.forEach(r => Object.keys(fz(r)).forEach(n => { if (!FEES.includes(n) && Math.abs(fz(r)[n]) > 0.5) FEES.push(n); }));
+    const feeRest = r => r.fee - FEES.reduce((t, n) => t + (fz(r)[n] || 0), 0);
+    if (recs.some(r => Math.abs(feeRest(r)) > 0.5)) FEES.push('Phí chưa tách chi tiết');
+    const feeV = (r, n) => n === 'Phí chưa tách chi tiết' ? feeRest(r) : (fz(r)[n] || 0);
+    const DLC = 7 + FEES.length;
+    hd(dd, 2, ['Shop', 'Năm', 'Tháng', 'Doanh thu', 'Phí', 'Bồi thường (điều chỉnh)', 'Quyết toán'].concat(FEES), '7F7F7F');
+    for (let c = 8; c <= DLC; c++) dd.getCell(2, c).fill = fill('2F75B5');
+    recs.forEach((r, i) => { const row = dd.getRow(i + 3); row.values = [r.shop, r.y, r.m, r.rev, r.fee, r.adj, r.sett].concat(FEES.map(n => feeV(r, n))); for (let c = 4; c <= DLC; c++) row.getCell(c).numFmt = MON; });
+    for (let c = 4; c <= DLC; c++) { const L_ = CL(c); const cell = dd.getCell(1, c); cell.value = { formula: `SUBTOTAL(109,${L_}3:${L_}${nd})`, result: recs.reduce((t, r) => t + (c <= 7 ? [r.rev, r.fee, r.adj, r.sett][c - 4] : feeV(r, FEES[c - 8])), 0) }; cell.numFmt = MON; }
+    for (let c = 1; c <= DLC; c++) { dd.getCell(1, c).fill = fill('FFF2CC'); dd.getCell(1, c).font = { name: F, bold: true }; }
+    dd.autoFilter = { from: { row: 2, column: 1 }, to: { row: nd, column: DLC } }; dd.views = [{ state: 'frozen', ySplit: 2 }]; [26, 8, 8, 18, 18, 22, 18].forEach((w, i) => dd.getColumn(i + 1).width = w); for (let c = 8; c <= DLC; c++) dd.getColumn(c).width = 18;
     // DL_TikTok_Rút
     dw.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${nw})&" dòng)"`, result: `Tổng theo bộ lọc (${wds.length} dòng)` };
     hd(dw, 2, ['Shop', 'Năm', 'Tháng (file)', 'Ngày rút', 'Số tiền'], '7F7F7F');
@@ -1091,7 +1109,7 @@ const CORE = (function () {
     ob.getCell(`A${res.length + 4}`).value = 'Tiền TikTok gộp chung, lệnh rút đầu tiên thường trả nốt tiền tháng trước. Shop mới mở thì nhập 0. Nếu bạn nạp thêm tháng mới, nhập số cần rút còn lại cuối tháng trước vào đây.'; ob.getCell(`A${res.length + 4}`).font = { name: F, italic: true };
     // Tổng hợp
     sm.getCell('A1').value = 'TỔNG HỢP DOANH THU TIKTOK SHOP THEO SHOP VÀ THÁNG (VNĐ)'; sm.getCell('A1').font = { name: F, bold: true, size: 13 };
-    sm.getCell('A2').value = 'Doanh thu + Phí + Bồi thường = Quyết toán. Quyết toán - Đã rút trong tháng = Số cần rút còn lại. Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước. Ô tô đỏ là bất thường. Cột E = Doanh thu − Trừ doanh thu. Cột O–R lấy từ sheet Bồi thường TikTok theo nguyên tắc; cột S ghi lý do.'; sm.getCell('A2').font = { name: F, italic: true };
+    sm.getCell('A2').value = 'Doanh thu + Phí + Bồi thường = Quyết toán. Quyết toán - Đã rút trong tháng = Số cần rút còn lại. Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước. Ô tô đỏ là bất thường. Cột Phí là tổng; các cột ngay sau (tiêu đề xanh nhạt) là từng khoản phí theo sheet Báo cáo của income TikTok, bấm dấu − / + phía trên để thu gọn / mở. "Doanh thu sau xuất đơn bồi thường" = Doanh thu − Trừ doanh thu. Các cột bồi thường lấy từ sheet Bồi thường TikTok theo nguyên tắc; cột cuối ghi lý do.'; sm.getCell('A2').font = { name: F, italic: true };
     // vị trí cột
     const K = { rev: 'D', after: 'E', fee: 'F', adj: 'G', sett: 'H', raw: 'I', inM: 'J', need: 'K', aft: 'L', left: 'M', chk: 'N', btP: 'O', btV: 'P', dc: 'Q', tru: 'R', note: 'S' };
     const NUMK = ['rev', 'after', 'fee', 'adj', 'sett', 'raw', 'inM', 'need', 'aft', 'left', 'chk', 'btP', 'btV', 'dc', 'tru'];
@@ -1103,7 +1121,7 @@ const CORE = (function () {
     const crit = n => `DL_TikTok!$A$3:$A$${nd},$A${n},DL_TikTok!$B$3:$B$${nd},$B${n},DL_TikTok!$C$3:$C$${nd},$C${n}`;
     const bad = fill('F8CBAD');
     const valOf = x => ({ rev: x.rev, after: x.after, fee: x.fee, adj: x.adj, sett: x.sett, raw: x.raw, inM: x.inM, need: x.need, aft: x.aft, left: x.left, chk: x.chk, btP: x.btP, btV: x.btV, dc: x.dc, tru: x.tru });
-    let r = 5; const subs = []; const allRows = [];
+    let r = 5; const subs = []; const allRows = []; const rowInfo = {};
     for (const s of res) {
       const s0 = r;
       for (const x of s.rows) {
@@ -1120,14 +1138,14 @@ const CORE = (function () {
         const nt = g.notes.slice(); if (g.n711) nt.push(`711 gồm ${g.n711} khoản (xem sheet Bồi thường TikTok)`);
         const nc = sm.getCell(`${K.note}${r}`); nc.value = nt.join('; ') || null; nc.alignment = { wrapText: true, vertical: 'top' };
         if (tkKey(x.y, x.m) !== mx && Math.abs(x.left) > 0.5) sm.getCell(`${K.left}${r}`).fill = bad; if (Math.abs(x.chk) > 0.5) sm.getCell(`${K.chk}${r}`).fill = bad;
-        allRows.push(x); r++;
+        allRows.push(x); rowInfo[r] = { t: 'd', x }; r++;
       }
       sm.getCell(`A${r}`).value = 'Cộng ' + s.shop; const e0 = r - 1;
       for (const k of NUMK) { const c = K[k]; sm.getCell(`${c}${r}`).value = { formula: `SUM(${c}${s0}:${c}${e0})`, result: s.rows.reduce((t, x) => t + (valOf(x)[k] || 0), 0) }; }
       for (let ci = 1; ci <= NC; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true }; c.fill = fill('DDEBF7'); }
-      subs.push(r); r++;
+      rowInfo[r] = { t: 's', s0, e0, rows: s.rows }; subs.push(r); r++;
     }
-    sm.getCell(`A${r}`).value = 'TỔNG CỘNG';
+    sm.getCell(`A${r}`).value = 'TỔNG CỘNG'; rowInfo[r] = { t: 'T' };
     for (const k of NUMK) { const c = K[k]; sm.getCell(`${c}${r}`).value = { formula: subs.map(x => `${c}${x}`).join('+'), result: allRows.reduce((t, x) => t + (valOf(x)[k] || 0), 0) }; }
     for (let ci = 1; ci <= NC; ci++) { const c = sm.getCell(r, ci); c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('1F4E78'); }
     const last = r;
@@ -1137,9 +1155,25 @@ const CORE = (function () {
     const warn = res.filter(s => s.un > 0.5).map(s => s.shop + ': ' + Math.round(s.un).toLocaleString('vi-VN'));
     const notes = ['CÁCH ĐỌC', 'Mỗi dòng là một shop TikTok trong một tháng, lấy từ file income TikTok (sheet báo cáo và sheet lịch sử rút tiền).', 'Tổng lệnh rút trong file = cộng mọi dòng Withdrawal ở sheet Lịch sử rút tiền của tháng đó, để đối chiếu thẳng với file.', 'Đã rút trong tháng chỉ tính phần thuộc tiền của chính tháng đó (lệnh rút đầu tháng thường trả nốt tiền tháng trước nên không tính).', 'Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước (phần dư mới tính sang tháng sau). Cột Còn chưa rút phải bằng 0 với mọi tháng đã có lệnh rút bù ở tháng sau.', 'Số dư trước tháng đầu: xem sheet Số dư đầu kỳ TikTok (nhập tay hoặc để trống để tự suy ra).', 'Tháng sau: mở trang web, chọn file này làm dữ liệu cũ của TikTok rồi chọn file income TikTok của tháng mới.'];
     if (warn.length) notes.push('CẢNH BÁO: tiền rút nhiều hơn quyết toán đã nạp (' + warn.join('; ') + '). Kiểm tra số dư đầu kỳ.');
-    notes.splice(1, 0, 'Cột A "Mã số" lấy từ danh sách mã số shop ở trang Cài đặt. Tên cột nhắc trong các dòng dưới đây là theo bảng chưa có cột Mã số (cộng thêm 1 chữ, ví dụ D ở dưới là cột E trong bảng).');
+    notes.splice(1, 0, 'Cột A "Mã số" lấy từ danh sách mã số shop ở trang Cài đặt.');
+    if (FEES.length) notes.splice(2, 0, 'Từng khoản phí (các cột ngay sau cột Phí): ' + FEES.join(', ') + '. Cộng các cột này luôn bằng cột Phí. "Phí vận chuyển của người bán" và "Hoa hồng liên kết" là dòng tổng trong file TikTok (đã gồm các dòng con), rê chuột vào tiêu đề để xem gồm những gì.');
     notes.forEach(n => gc.addRow([n])); gc.getColumn(1).width = 150; gc.getCell('A1').font = { name: F, bold: true }; for (let i = 2; i <= notes.length; i++) { const c = gc.getCell(`A${i}`); c.font = { name: F }; c.alignment = { wrapText: true }; }
+    // chèn từng khoản phí ngay sau cột Phí (chèn ngược để giữ đúng thứ tự)
+    const FEE_AT = 7; // ngay sau cột Phí (cột F, trước khi thêm cột Mã số)
+    for (let j = FEES.length - 1; j >= 0; j--) {
+      const n = FEES[j], dc = CL(8 + j), L_ = CL(FEE_AT);
+      const nt = (TK_FEE_NOTE[n] ? TK_FEE_NOTE[n] + ' ' : '') + (n === 'Phí chưa tách chi tiết' ? 'Phí của các tháng nạp từ file tổng hợp cũ (chưa có chi tiết) hoặc khoản chưa nhận diện: = Phí − cộng các khoản.' : 'Lấy từ dòng "' + n + '" trong sheet Báo cáo của file income TikTok (số âm là phí, số dương là được hoàn).');
+      insertColTH(wb, sm, FEE_AT, last, n, nt, (rr) => {
+        const o = rowInfo[rr]; if (!o) return null;
+        if (o.t === 'd') return [`SUMIFS(DL_TikTok!$${dc}$3:$${dc}$${nd},${crit(rr)})`, feeV(o.x, n)];
+        if (o.t === 's') return [`SUM(${L_}${o.s0}:${L_}${o.e0})`, o.rows.reduce((t, x) => t + feeV(x, n), 0)];
+        return [subs.map(x => `${L_}${x}`).join('+'), allRows.reduce((t, x) => t + feeV(x, n), 0)];
+      });
+      for (let rr = 5; rr <= last; rr++) sm.getCell(rr, FEE_AT).numFmt = NF;
+      sm.getCell(4, FEE_AT).fill = fill('5B9BD5'); sm.getColumn(FEE_AT).width = 16;
+    }
     addCodeCol(wb, sm, last);
+    if (FEES.length) { for (let c = FEE_AT + 1; c < FEE_AT + 1 + FEES.length; c++) sm.getColumn(c).outlineLevel = 1; sm.properties.outlineLevelCol = 1; sm.properties.outlineProperties = { summaryRight: false }; }
     return wb;
   }
 
