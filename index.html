@@ -564,10 +564,11 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
       li('📂', '07 Báo cáo doanh thu', 'SR, VP, TRADE, SAN, báo cáo tháng trước', ['07']) +
       li('📂', '08 Giá nhập gần nhất', 'giá nhập tháng trước, sổ mua hàng, sổ bán hàng', ['08']) +
       li('📂', '09 Đối chiếu ngân hàng', 'sao kê, sổ tiền gửi AMIS', ['09']) +
+      li('📂', '10 Đối chiếu công nợ 131 sàn', 'sổ Chi tiết công nợ phải thu (MISA), file Tổng hợp Shopee của bước 05a', ['10']) +
       li('📁', 'Lưu trữ', 'file tháng cũ, máy bỏ qua') + '</ul></li></ul>';
   }
   function renderShared() {
-    const ST = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
+    const ST = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
     const sh = L.INPUTS.filter((x) => x.steps.length > 1);
     $('shareTb').innerHTML = '<thead><tr><th>File</th>' + ST.map((n) => '<th style="text-align:center">' + n + '</th>').join('') + '</tr></thead><tbody>' +
       sh.map((x) => '<tr><td><b>' + esc(x.name) + '</b>' + (x.from ? '<small>Tạo ở bước ' + x.from + '</small>' : '') + '</td>' + ST.map((n) => x.steps.includes(n)
