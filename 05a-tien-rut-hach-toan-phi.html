@@ -285,9 +285,9 @@ const CORE = (function () {
   // Đơn trả hàng: mỗi dòng là 1 SKU của đơn có Số tiền hoàn lại khác 0 (sheet Doanh thu của Income)
   function retRows(o, shop, ym) {
     const inf = o.retInfo || {}; const L = (o.ret || []).filter(x => x.hoan || (o.ret || []).length === 1);
-    const rows = L.map(x => ({ shop, ym, id: o.id, req: inf.req || '', dOrd: inf.dOrd || '', dPay: inf.dPay || '', pid: x.pid, name: x.name, sku: '', qr: '', hoan: x.hoan, note: '' }));
+    const rows = L.map(x => ({ src: 'Sao kê doanh thu', shop, ym, id: o.id, req: inf.req || '', dOrd: inf.dOrd || '', dPay: inf.dPay || '', pid: x.pid, name: x.name, sku: '', qr: '', hoan: x.hoan, note: '' }));
     const diff = o.hoan - rows.reduce((t, x) => t + x.hoan, 0);
-    if (Math.abs(diff) > 0.5) { if (rows.length) { rows[rows.length - 1].hoan += diff; rows[rows.length - 1].note = 'Số hoàn trên dòng đơn khác cộng các SKU ' + Math.round(diff).toLocaleString('vi-VN') + ', đã cộng vào dòng này cho khớp'; } else rows.push({ shop, ym, id: o.id, req: inf.req || '', dOrd: inf.dOrd || '', dPay: inf.dPay || '', pid: '', name: '', sku: '', qr: '', hoan: o.hoan, note: 'Income không có dòng SKU của đơn này' }); }
+    if (Math.abs(diff) > 0.5) { if (rows.length) { rows[rows.length - 1].hoan += diff; rows[rows.length - 1].note = 'Số hoàn trên dòng đơn khác cộng các SKU ' + Math.round(diff).toLocaleString('vi-VN') + ', đã cộng vào dòng này cho khớp'; } else rows.push({ src: 'Sao kê doanh thu', shop, ym, id: o.id, req: inf.req || '', dOrd: inf.dOrd || '', dPay: inf.dPay || '', pid: '', name: '', sku: '', qr: '', hoan: o.hoan, note: 'Income không có dòng SKU của đơn này' }); }
     return rows;
   }
   function readOrderSku(buf) {
@@ -305,7 +305,8 @@ const CORE = (function () {
       if (t.sku) continue; const L = M[t.id]; if (!L || !L.length) continue;
       let hit = L.filter(x => x.name && x.name === t.name); if (!hit.length && L.length === 1) hit = L;
       if (!hit.length) hit = L.filter(x => x.qr > 0);
-      if (hit.length) { t.sku = Array.from(new Set(hit.map(x => x.sku).filter(Boolean))).join(', '); t.qr = hit.reduce((s, x) => s + (x.qr || 0), 0) || ''; if (t.sku) n++; }
+      if (!hit.length && !t.name) hit = L;
+      if (hit.length) { t.sku = Array.from(new Set(hit.map(x => x.sku).filter(Boolean))).join(', '); t.qr = hit.reduce((s, x) => s + (x.qr || 0), 0) || ''; if (!t.name) t.name = Array.from(new Set(hit.map(x => x.name).filter(Boolean))).join(' | '); if (t.sku) n++; }
     }
     return n;
   }
@@ -335,7 +336,7 @@ const CORE = (function () {
     if (wb.Sheets['Đơn trả hàng']) {
       const T = G.XLSX.utils.sheet_to_json(wb.Sheets['Đơn trả hàng'], { header: 1, raw: true, defval: null }); const ht = T.findIndex(r => r && r.includes('Mã đơn hàng') && r.includes('Số tiền hoàn lại'));
       if (ht >= 0) { traOk = true; const H = T[ht]; const k = n => H.indexOf(n); const g = (r, n) => { const j = k(n); return j >= 0 && r[j] != null ? r[j] : ''; };
-        for (let i = ht + 1; i < T.length; i++) { const r = T[i]; if (!r || !g(r, 'Shop') || !g(r, 'Mã đơn hàng')) continue; tra.push({ shop: normShop(g(r, 'Shop')), ym: toYm(g(r, 'Tháng')), id: String(g(r, 'Mã đơn hàng')), req: String(g(r, 'Mã yêu cầu hoàn tiền')), dOrd: String(g(r, 'Ngày đặt hàng')), dPay: String(g(r, 'Ngày hoàn thành thanh toán')), pid: String(g(r, 'Mã sản phẩm (Shopee)')), name: String(g(r, 'Tên sản phẩm')), sku: String(g(r, 'SKU phân loại hàng')), qr: g(r, 'Số lượng hoàn trả'), hoan: num(g(r, 'Số tiền hoàn lại')), note: String(g(r, 'Ghi chú')) }); } }
+        for (let i = ht + 1; i < T.length; i++) { const r = T[i]; if (!r || !g(r, 'Shop') || !g(r, 'Mã đơn hàng')) continue; tra.push({ src: String(g(r, 'Nguồn') || 'Sao kê doanh thu'), dAdj: String(g(r, 'Ngày điều chỉnh (ví)')), shop: normShop(g(r, 'Shop')), ym: toYm(g(r, 'Tháng')), id: String(g(r, 'Mã đơn hàng')), req: String(g(r, 'Mã yêu cầu hoàn tiền')), dOrd: String(g(r, 'Ngày đặt hàng')), dPay: String(g(r, 'Ngày hoàn thành thanh toán')), pid: String(g(r, 'Mã sản phẩm (Shopee)')), name: String(g(r, 'Tên sản phẩm')), sku: String(g(r, 'SKU phân loại hàng')), qr: g(r, 'Số lượng hoàn trả'), hoan: num(g(r, 'Số tiền hoàn lại')), note: String(g(r, 'Ghi chú')) }); } }
     }
     const A = G.XLSX.utils.sheet_to_json(wb.Sheets['DL_DoanhThu'], { header: 1, raw: true, defval: null });
     const B = G.XLSX.utils.sheet_to_json(wb.Sheets['DL_Vi'], { header: 1, raw: true, defval: null });
@@ -371,7 +372,7 @@ const CORE = (function () {
       for (let i = hb + 1; i < Br.length; i++) { const r = Br[i]; if (!r || !r[3]) continue; comp.push({ ngay: bParseDate(r[1]), soCT: bT(r[2]), eshop: bT(r[3]), san: bT(r[4]), shop: bT(r[5]), oid: bT(r[6]), note: bT(r[7]), cls: bT(r[8]), tien: bNum(r[9]) }); }
     }
     // file tổng hợp cũ chưa có sheet Đơn trả hàng: dựng lại theo đơn (chưa có tên sản phẩm / SKU)
-    if (!traOk) for (const o of dt) if (o.hoan) tra.push({ shop: o.shop, ym: o.ym, id: o.id, req: '', dOrd: '', dPay: '', pid: '', name: '', sku: '', qr: '', hoan: o.hoan, note: 'Tháng nạp từ file tổng hợp cũ: chưa có chi tiết SKU, chọn lại file Income tháng này để lấy' });
+    if (!traOk) for (const o of dt) if (o.hoan) tra.push({ src: 'Sao kê doanh thu', shop: o.shop, ym: o.ym, id: o.id, req: '', dOrd: '', dPay: '', pid: '', name: '', sku: '', qr: '', hoan: o.hoan, note: 'Tháng nạp từ file tổng hợp cũ: chưa có chi tiết SKU, chọn lại file Income tháng này để lấy' });
     return { dt, vi, notes, threshold, overrides, listIds, sales, comp, tra };
   }
 
@@ -562,15 +563,16 @@ const CORE = (function () {
 
     /* --- Đơn trả hàng: từ cột Số tiền hoàn lại (sheet Doanh thu của Income), SKU lấy từ báo cáo đơn Shopee --- */
     { const tra = opts.tra || []; const nt = Math.max(tra.length + 2, 3);
-      const TH = ['Shop', 'Tháng', 'Mã đơn hàng', 'Mã yêu cầu hoàn tiền', 'Ngày đặt hàng', 'Ngày hoàn thành thanh toán', 'Mã sản phẩm (Shopee)', 'Tên sản phẩm', 'SKU phân loại hàng', 'Số lượng hoàn trả', 'Số tiền hoàn lại', 'Ghi chú'];
-      trh.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,C3:C${nt})&" dòng)"`, result: `Tổng theo bộ lọc (${tra.length} dòng)` };
-      trh.getCell('K1').value = { formula: `SUBTOTAL(109,K3:K${nt})`, result: tra.reduce((t, x) => t + x.hoan, 0) }; trh.getCell('K1').numFmt = MON;
-      ['A1', 'K1'].forEach(a => { trh.getCell(a).font = { name: F, bold: true }; trh.getCell(a).fill = fill('FFF2CC'); });
+      const TH = ['Shop', 'Tháng', 'Nguồn', 'Mã đơn hàng', 'Mã yêu cầu hoàn tiền', 'Ngày đặt hàng', 'Ngày hoàn thành thanh toán', 'Ngày điều chỉnh (ví)', 'Mã sản phẩm (Shopee)', 'Tên sản phẩm', 'SKU phân loại hàng', 'Số lượng hoàn trả', 'Số tiền hoàn lại', 'Ghi chú'];
+      trh.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,D3:D${nt})&" dòng)"`, result: `Tổng theo bộ lọc (${tra.length} dòng)` };
+      trh.getCell('M1').value = { formula: `SUBTOTAL(109,M3:M${nt})`, result: tra.reduce((t, x) => t + x.hoan, 0) }; trh.getCell('M1').numFmt = MON;
+      ['A1', 'M1'].forEach(a => { trh.getCell(a).font = { name: F, bold: true }; trh.getCell(a).fill = fill('FFF2CC'); });
       head(trh, 2, TH, '833C0B');
-      trh.getCell('K2').note = 'Cột Số tiền hoàn lại trong sheet Doanh thu của file Income (dòng SKU). Cộng theo Shop + Tháng bằng cột "Trả hàng - sao kê doanh thu" ở sheet Tổng hợp.';
-      trh.getCell('I2').note = 'SKU phân loại hàng lấy từ báo cáo đơn Shopee (BaoCao_Shopee_YYYY-MM.xlsx, sheet Shopee_Orders) theo mã đơn + tên sản phẩm. Ô tô cam (trống): sản phẩm chưa gắn SKU trên Shopee, hoặc chưa chọn báo cáo đơn của tháng đặt hàng (ví dụ đơn đặt năm 2025).';
-      tra.forEach((x, i) => { const row = trh.getRow(i + 3); row.values = [x.shop, ymLabel(x.ym), x.id, x.req, x.dOrd, x.dPay, x.pid, x.name, x.sku, x.qr === '' ? null : x.qr, x.hoan, x.note || null]; row.getCell(11).numFmt = MON; row.eachCell(c => { c.font = { name: F }; }); if (!x.sku) row.getCell(9).fill = fill('FCE4D6'); });
-      [30, 9, 18, 18, 13, 13, 15, 60, 16, 10, 16, 40].forEach((w, i) => trh.getColumn(i + 1).width = w);
+      trh.getCell('C2').note = 'Sao kê doanh thu: đơn có Số tiền hoàn lại trong sheet Doanh thu của file Income (cộng theo Shop + Tháng = cột "Trả hàng - sao kê doanh thu" ở Tổng hợp). Sao kê điều chỉnh: dòng "Điều chỉnh đơn hàng do phát sinh Trả hàng/Hoàn tiền" trong báo cáo ví (cộng theo Shop + Tháng = cột "Trả hàng - sao kê điều chỉnh"). Lọc cột này để xem riêng từng loại.';
+      trh.getCell('M2').note = 'Số tiền hoàn lại: dòng sao kê doanh thu lấy cột Số tiền hoàn lại (dòng SKU) của Income; dòng sao kê điều chỉnh lấy cột Số tiền của báo cáo ví.';
+      trh.getCell('K2').note = 'SKU phân loại hàng lấy từ báo cáo đơn Shopee (BaoCao_Shopee_YYYY-MM.xlsx, sheet Shopee_Orders) theo mã đơn + tên sản phẩm. Ô tô cam (trống): sản phẩm chưa gắn SKU trên Shopee, hoặc chưa chọn báo cáo đơn của tháng đặt hàng (ví dụ đơn đặt năm 2025).';
+      tra.forEach((x, i) => { const row = trh.getRow(i + 3); row.values = [x.shop, ymLabel(x.ym), x.src || 'Sao kê doanh thu', x.id, x.req || null, x.dOrd || null, x.dPay || null, x.dAdj || null, x.pid || null, x.name || null, x.sku || null, x.qr === '' ? null : x.qr, x.hoan, x.note || null]; row.getCell(13).numFmt = MON; row.eachCell(c => { c.font = { name: F }; }); if (!x.sku) row.getCell(11).fill = fill('FCE4D6'); if (x.src === 'Sao kê điều chỉnh') row.getCell(3).fill = fill('E2EFDA'); });
+      [30, 9, 17, 18, 18, 13, 13, 18, 15, 60, 16, 10, 16, 50].forEach((w, i) => trh.getColumn(i + 1).width = w);
       trh.autoFilter = { from: { row: 2, column: 1 }, to: { row: nt, column: TH.length } }; trh.views = [{ state: 'frozen', ySplit: 2 }]; }
 
     /* --- dữ liệu thô: dòng 1 = subtotal, dòng 2 = tiêu đề, dữ liệu từ dòng 3 --- */
@@ -950,8 +952,12 @@ const CORE = (function () {
         log.push({ name: it.name, msg: `Ví ${it.shop} ${Array.from(yms).map(ymLabel).join(', ')}: ${rows.length} giao dịch` });
       }
     }
+    // trả hàng trên sao kê điều chỉnh (báo cáo ví): dựng lại từ DL_Vi, giữ SKU/tên đã lấy ở lần trước
+    { const keep = {}; tra.filter(t => t.src === 'Sao kê điều chỉnh').forEach(t => { keep[t.shop + '|' + t.id + '|' + Math.round(t.hoan) + '|' + t.dAdj] = t; });
+      tra = tra.filter(t => t.src !== 'Sao kê điều chỉnh');
+      for (const v of vi) if (v.nhom === 'Trả hàng điều chỉnh') { const old = keep[v.shop + '|' + v.id + '|' + Math.round(v.amt) + '|' + v.date] || {}; tra.push({ src: 'Sao kê điều chỉnh', shop: v.shop, ym: v.ym, id: v.id, req: '', dOrd: '', dPay: '', dAdj: v.date, pid: '', name: old.name || '', sku: old.sku || '', qr: old.qr || '', hoan: v.amt, note: v.ct }); } }
     { const ord = newItems.filter(it => it.kind === 'orders'); if (ord.length) { const M = {}; for (const it of ord) { const m = readOrderSku(it.buf); for (const k in m) (M[k] = M[k] || []).push(...m[k]); } const n = fillSku(tra, M); log.push({ name: ord.map(x => x.name).join(', '), msg: 'Báo cáo đơn Shopee: lấy được SKU cho ' + n + ' dòng đơn trả hàng' }); } }
-    tra.sort((a, b) => a.shop.localeCompare(b.shop) || a.ym - b.ym || a.id.localeCompare(b.id));
+    tra.sort((a, b) => a.shop.localeCompare(b.shop) || a.ym - b.ym || (a.src || '').localeCompare(b.src || '') || a.id.localeCompare(b.id));
     let sales = base && base.sales ? base.sales.slice() : [];
     for (const it of newItems) if (it.kind === 'sales') { const rows = it.sales || readSales(it.buf); const have = new Set(sales.map(salesKey)); let add = 0; for (const v of rows) if (!have.has(salesKey(v))) { sales.push(v); have.add(salesKey(v)); add++; } log.push({ name: it.name, msg: 'Phiếu bán hàng: ' + rows.length + ' dòng, thêm mới ' + add }); }
     return { dt, vi, log, sales, tra, comp: base && base.comp ? base.comp.map(r => Object.assign({}, r)) : [], notes: base && base.notes ? base.notes : [], threshold: base ? base.threshold : 0.7, overrides: base ? base.overrides : {}, listIds: base && base.listIds ? new Set(base.listIds) : new Set() };
