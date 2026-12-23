@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- LAMI Desk: đèn bàn (LAMI ≈ lamp) rọi xuống tờ giấy note đã tick -->
+  <rect width="512" height="512" rx="120" fill="#2F5BFF"/>
+  <!-- vệt sáng từ miệng đèn xuống tờ note -->
+  <path d="M170 232 L250 308 L330 452 L92 452 Z" fill="#FFF0A8" opacity=".92"/>
+  <!-- tờ note -->
+  <g transform="translate(-14 18) rotate(-6 220 380)">
+    <rect x="128" y="314" width="190" height="146" rx="16" fill="#FFC93C" stroke="#1C2551" stroke-width="12"/>
+    <path d="M172 388 l30 30 l64 -68" fill="none" stroke="#1C2551" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- chân đèn -->
+  <rect x="356" y="420" width="110" height="30" rx="15" fill="#1C2551"/>
+  <path d="M410 424 L392 286 L318 176" fill="none" stroke="#1C2551" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="392" cy="286" r="20" fill="#FF6F59" stroke="#1C2551" stroke-width="10"/>
+  <!-- chụp đèn: hình nón, miệng quay xuống trái -->
+  <path d="M300 150 L336 196 Q300 282 246 318 Q186 302 164 232 Q236 196 300 150 Z" fill="#FF6F59" stroke="#1C2551" stroke-width="14" stroke-linejoin="round"/>
+  <circle cx="318" cy="176" r="13" fill="#1C2551"/>
+  <!-- lấp lánh -->
+  <path d="M104 100 l10 26 l26 10 l-26 10 l-10 26 l-10 -26 l-26 -10 l26 -10 z" fill="#FFFFFF"/>
+  <path d="M430 92 l6 15 l15 6 l-15 6 l-6 15 l-6 -15 l-15 -6 l15 -6 z" fill="#2ED3A0"/>
+</svg>

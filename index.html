@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Công việc LAMI ở NVU</title>
+<title>LAMI Desk</title>
 <link rel="icon" href="logo-96.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
 /* VOICE: dễ thương, vui, nhưng gọn: một màu chủ đạo, khoảng trống rộng
    IDEA: góc bàn làm việc của LAMI: sổ tay nhiều ngăn màu pastel, mỗi giai đoạn một màu
@@ -185,42 +185,110 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
 @media (max-width:600px){.hero{grid-template-columns:1fr}.rules,.quick{grid-template-columns:1fr}.set .card{grid-template-columns:auto minmax(0,1fr)}.set .card>:last-child{grid-column:1/-1}
   table.tb{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px dashed var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:12.5px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== LAMI Desk – giao diện mới =====
+   Ý tưởng: bàn làm việc dán giấy note nhiều màu. Mỗi giai đoạn một màu note, viền mực xanh đậm, bóng đổ cứng như giấy dán.
+   Màu: bảng #EEF1FF, mực #1C2551, xanh điện #2F5BFF, xoài #FFC93C, san hô #FF8A73, bạc hà #3DDBA8, nho #A68CFF, trời #6EC3FF.
+   Chữ: Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung. */
+:root{--bg:light-dark(#EEF1FF,#12162E);--card:light-dark(#FFFFFF,#1C2246);--ink:light-dark(#1C2551,#EEF0FF);--muted:light-dark(#5A6290,#A9B0DA);
+  --line:light-dark(#CBD2F5,#343C70);--soft:light-dark(#E3E8FF,#262D5C);--pink:#2F5BFF;--red:#1F43D6;--accent:light-dark(#2F5BFF,#8EA8FF);
+  --edge:light-dark(#1C2551,#0A0D22);--sh:4px 4px 0 var(--edge);--round:"Bricolage Grotesque","Be Vietnam Pro",system-ui,sans-serif}
+body{background:var(--bg);background-image:radial-gradient(light-dark(#D6DCFA,#222852) 1.2px,transparent 1.4px);background-size:22px 22px;background-attachment:fixed}
+h1,h2,h3{font-family:var(--round);letter-spacing:-.01em}
+.card{border:2px solid var(--edge);border-radius:16px;box-shadow:var(--sh)}
+.btn{background:#2F5BFF;color:#fff;border:2px solid var(--edge);border-radius:12px;box-shadow:3px 3px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--edge)}
+:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}
+input:focus{border-color:#2F5BFF}
+.pagehead .em{border:2px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge)}
+.tag{border:1.5px solid var(--line)}
+/* đầu trang chủ */
+.dtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:18px}
+.dtop img{width:64px;height:64px;border-radius:18px;border:2px solid var(--edge);box-shadow:var(--sh)}
+.dtop .hi{color:var(--muted);font-weight:600}
+.dtop h1{font-size:clamp(34px,4.6vw,52px);font-weight:800;margin:0;line-height:1}
+.dprog{display:grid;justify-items:end;gap:4px;text-align:right}
+.dprog span{font-size:13.5px;color:var(--muted)}.dprog b{font:800 26px/1 var(--round)}
+.pips{display:flex;gap:4px}.pips i{width:16px;height:16px;border-radius:5px;border:2px solid var(--edge);background:var(--card)}.pips i.on{background:var(--pc)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+/* tờ note việc tiếp theo: điểm nhấn duy nhất */
+.nextnote{position:relative;background:var(--nc);color:#1C2551;border:2.5px solid var(--edge);border-radius:6px 6px 6px 26px;padding:30px 28px 24px;box-shadow:7px 7px 0 var(--edge);transform:rotate(-1.2deg)}
+.nextnote .tape{position:absolute;top:-14px;left:50%;width:110px;height:28px;margin-left:-55px;background:rgba(255,255,255,.65);border:1.5px solid rgba(28,37,81,.25);transform:rotate(3deg)}
+.nextnote .nl{font-weight:700;font-size:14.5px;color:var(--nd)}
+.nextnote h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:6px 0 6px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;color:#1C2551}
+.nextnote .nn{font:800 .8em/1 var(--round);background:#1C2551;color:var(--nc);border-radius:10px;padding:6px 10px 4px}
+.nextnote .ns{color:#2C3566;max-width:52ch}
+.nextnote .nh{margin-top:14px;font-weight:700;font-size:14.5px}
+.nextnote ul{margin:6px 0 0;padding-left:20px}.nextnote li{margin:3px 0;font-weight:600}.nextnote li.mo{font-weight:500;color:#3C4576}
+.nextnote .na{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.nextnote .btn.ghost{background:#fff;color:#1C2551;border-color:#1C2551;box-shadow:3px 3px 0 #1C2551}
+.dside{display:grid;gap:12px}
+.qc{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:14px 16px;font:inherit;text-align:left;width:100%;cursor:pointer}
+button.qc{background:var(--card)}
+.qc .em{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none;background:var(--soft);border:2px solid var(--edge)}
+.qc small{display:block;color:var(--muted);font-size:13px}.qc b{font-family:var(--round);font-size:17px;line-height:1.2;display:block}
+.qc .btn{margin-left:auto}
+a.qc:hover,button.qc:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--edge)}
+/* bảng việc: mỗi giai đoạn một làn ngang */
+h2.bh{margin-top:40px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.dtop .dtt{text-align:left}
+.board{display:grid;gap:22px}
+.lane{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;align-items:start;padding-top:18px;border-top:2px solid var(--line)}
+.lane:first-child{border-top:0;padding-top:4px}
+.lh header{display:flex;align-items:center;gap:8px}
+.lh header em{font:800 14px/1 var(--round);font-style:normal;background:var(--sc);color:#1C2551;border:2px solid var(--edge);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+.lh h3{font-size:17px}
+.lh p{font-size:13px;color:var(--muted);margin:6px 0 0}
+.lnotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.note{background:var(--sc);color:#1C2551;border:2px solid var(--edge);border-radius:4px 4px 4px 16px;padding:12px 14px 12px;box-shadow:4px 4px 0 var(--edge);transform:rotate(var(--tilt))}
+.note.cur{outline:3px dashed #2F5BFF;outline-offset:4px}
+.note.done{opacity:.62;transform:none}.note.done .tt{text-decoration:line-through}
+.note .nt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
+.note .ni{font-size:22px;line-height:1}
+.note a.tt{font-weight:800;text-decoration:none;color:#1C2551;line-height:1.2;font-family:var(--round);font-size:16px}
+.note a.tt small{display:block;font:600 12px "Be Vietnam Pro",sans-serif;color:var(--sd)}
+.note a.tt:hover{text-decoration:underline}
+.note .sb{font-size:12.5px;color:#2C3566;margin:6px 0 0}
+.note .more{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}
+.note .tag{background:rgba(255,255,255,.7);color:#1C2551;border:1.5px solid rgba(28,37,81,.35)}
+.note .tag.ff{cursor:pointer;font-weight:700;background:#fff;border-color:#1C2551}
+.note .tag.ff:hover{background:#1C2551;color:#fff}
+.note .tag.au{background:#1C2551;color:#fff;border-color:#1C2551}
+.note .sn{border:1.5px solid #1C2551}
+.note .tick span{width:28px;height:28px;border-radius:7px;border:2px solid #1C2551;background:rgba(255,255,255,.75);color:transparent;font-size:15px}
+.note .tick input:checked+span{background:#1C2551;color:#fff;border-color:#1C2551}
+@media (max-width:1150px){.lane{grid-template-columns:1fr;gap:8px}}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}}
+@media (max-width:560px){.dtop{grid-template-columns:auto minmax(0,1fr)}.dprog{grid-column:1/-1;justify-items:start;text-align:left}}
+@media (prefers-reduced-motion:reduce){.note,.nextnote{transform:none}}
 </style>
 </head>
 <body>
 <script src="lami.js"></script>
 <main>
-  <!-- ===== TRANG CHỦ ===== -->
+  <!-- ===== TRANG CHỦ: bàn làm việc ===== -->
   <section class="view" id="v-trang-chu" aria-labelledby="t1">
-    <div class="hero">
-      <svg class="spark" width="22" height="22" viewBox="0 0 24 24" style="left:30%;top:16px" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
-      <svg class="spark" width="14" height="14" viewBox="0 0 24 24" style="right:24%;bottom:22px" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>
-      <img src="logo.png" alt="Logo Công việc LAMI ở NVU">
-      <div class="tx">
-        <div class="hi" id="hi">Chào LAMI!</div>
-        <h1 id="t1">Công việc LAMI ở NVU</h1>
-        <p>9 bước xử lý số liệu sàn và kế toán, xếp theo thứ tự làm trong tháng. File chỉ xử lý ngay trên máy bạn.</p>
+    <header class="dtop">
+      <img src="logo.svg" alt="" width="64" height="64">
+      <div class="dtt"><p class="hi" id="hi">Chào LAMI!</p><h1 id="t1">LAMI Desk</h1></div>
+      <div class="dprog" aria-label="Tiến độ tháng"><span id="mlabel"></span><b id="mcount">0/9</b><div class="pips" id="pips"></div></div>
+    </header>
+    <div class="dgrid">
+      <article class="nextnote" id="nextNote" aria-live="polite"></article>
+      <div class="dside">
+        <div class="card qc"><span class="em">📂</span><div><small>Thư mục dữ liệu</small><b id="fname">Chưa kết nối</b></div><button class="btn sm" id="pick" type="button">Kết nối</button></div>
+        <a class="card qc" href="#chay-thang"><span class="em">🚀</span><div><small>Bước 01, 03, 04, 05, 06</small><b>Kiểm tra &amp; chạy cả tháng</b></div></a>
+        <a class="card qc" href="#ket-qua"><span class="em">📤</span><div><small>Kết quả gần nhất</small><b id="lastRes">Chưa có</b></div></a>
+        <button class="card qc qb" type="button" id="allFiles"><span class="em">📋</span><div><small>Cả 9 bước</small><b>File cần có và kết quả</b></div></button>
       </div>
-      <div class="ring" aria-label="Tiến độ tháng">
-        <svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/><circle id="ringC" cx="66" cy="66" r="56" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9" style="transition:stroke-dashoffset .6s"/></svg>
-        <div><b id="mcount">0/9</b><small id="mlabel"></small></div>
-      </div>
     </div>
-    <div class="quick">
-      <a class="card qc" id="next" href="#"></a>
-      <div class="card qc"><span class="em" style="background:#ddf4e8">📂</span><div><small>Thư mục dữ liệu chung</small><b id="fname">Chưa kết nối</b></div><button class="btn sm" id="pick" type="button">Kết nối</button></div>
-      <a class="card qc" href="#chay-thang"><span class="em" style="background:#ffe4ec">🚀</span><div><small>Một lần bấm</small><b>Kiểm tra &amp; chạy cả tháng</b></div></a>
-      <a class="card qc" href="#ket-qua"><span class="em" style="background:#e9e4ff">📤</span><div><small>Kết quả gần nhất</small><b id="lastRes">Chưa có</b></div></a>
-    </div>
-    <h2>Bắt đầu từ đây</h2>
-    <div class="start">
-      <div class="card st"><em>1</em><div><b>Kết nối thư mục DỮ LIỆU LAMI</b><small>Làm 1 lần trên máy (Chrome/Edge). Tool nhớ thư mục cho các lần sau.</small></div><button class="btn sm" type="button" id="startPick">Kết nối</button></div>
-      <div class="card st"><em>2</em><div><b>Bấm “Kiểm tra &amp; chạy cả tháng”</b><small>Tự tìm file và chạy bước 01, 03, 04, 05, 06. Thiếu file nào tool báo ngay.</small></div><a class="btn sm" href="#chay-thang">Chạy</a></div>
-      <div class="card st"><em>3</em><div><b>Làm các bước chọn file bằng tay</b><small>02, 07, 08, 09: mở bước rồi chọn file. Ở mỗi bước đều có nút <b>📋 File cần có</b>.</small></div><button class="btn sm" type="button" id="allFiles">📋 Xem file cần</button></div>
-    </div>
-    <h2>Lộ trình mỗi tháng</h2>
-    <p class="lead" id="fstat">Làm theo số thứ tự. Bấm ô tròn bên phải để đánh dấu đã làm; bước nào lưu hoặc tải kết quả sẽ tự được đánh dấu.</p>
-    <div class="stages" id="stages"></div>
+    <h2 class="bh">Bảng việc tháng này</h2>
+    <p class="lead" id="fstat">Mỗi tờ note là một bước. Bấm ô vuông để đánh dấu đã làm; bước nào tải kết quả sẽ tự được đánh dấu.</p>
+    <div class="board" id="stages"></div>
+    <a id="next" hidden></a><button id="startPick" hidden type="button"></button>
   </section>
 
   <!-- ===== DỮ LIỆU ĐẦU VÀO ===== -->
@@ -472,27 +540,38 @@ ul.in small{display:block;color:var(--muted);font-size:13px}
     const done = L.doneMap(), c = L.STEPS.filter((s) => done[s.n]).length, h = new Date().getHours();
     $('hi').textContent = (h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối') + ', LAMI!';
     $('mcount').textContent = c + '/' + L.STEPS.length; $('mlabel').textContent = monthText();
-    $('ringC').style.strokeDashoffset = 351.9 * (1 - c / L.STEPS.length);
+    $('pips').innerHTML = L.STEPS.map((s) => '<i style="--pc:' + stg(s.n).c + '"' + (done[s.n] ? ' class="on"' : '') + ' title="' + s.n + '"></i>').join('');
     const nx = L.STEPS.find((s) => !done[s.n]);
-    $('next').href = nx ? nx.file : '#ket-qua';
-    $('next').innerHTML = nx ? '<span class="em" style="background:' + stg(nx.n).c + '">' + nx.ic + '</span><div><small>Bước tiếp theo · ' + nx.n + '</small><b>' + esc(nx.title) + '</b></div>'
-      : '<span class="em" style="background:#ddf4e8">🎉</span><div><small>Xong cả ' + L.STEPS.length + ' bước</small><b>Hết việc ' + monthText() + '!</b></div>';
+    if (nx) {
+      const g = stg(nx.n);
+      $('nextNote').style.setProperty('--nc', g.c); $('nextNote').style.setProperty('--nd', g.d);
+      $('nextNote').innerHTML = '<span class="tape" aria-hidden="true"></span><p class="nl">Việc tiếp theo</p>' +
+        '<h2><span class="nn">' + nx.n + '</span>' + esc(nx.title) + '</h2><p class="ns">' + esc(nx.sub) + '</p>' +
+        '<p class="nh">' + (L.AUTO_RUN[nx.n] ? '🚀 “Chạy cả tháng” tự tìm các file này' : '✋ Bước này chọn file bằng tay') + '</p>' +
+        '<ul>' + nx.inputs.slice(0, 5).map((x) => '<li>' + esc(x[0]) + '</li>').join('') + (nx.inputs.length > 5 ? '<li class="mo">và ' + (nx.inputs.length - 5) + ' file nữa</li>' : '') + '</ul>' +
+        '<div class="na"><a class="btn" href="' + nx.file + '">Mở bước ' + nx.n + '</a><button class="btn ghost" type="button" data-files="' + nx.n + '">📋 Xem đủ file và kết quả</button></div>';
+    } else {
+      $('nextNote').style.setProperty('--nc', '#3DDBA8'); $('nextNote').style.setProperty('--nd', '#0B7A57');
+      $('nextNote').innerHTML = '<span class="tape" aria-hidden="true"></span><p class="nl">Xong cả ' + L.STEPS.length + ' bước</p><h2>Hết việc ' + monthText() + '! 🎉</h2><p class="ns">Kết quả nằm ở mục Kết quả. Sang tháng mới, đổi tháng làm việc trong Cài đặt.</p><div class="na"><a class="btn" href="#ket-qua">Xem kết quả</a></div>';
+    }
     const lr = L.log()[0];
     $('lastRes').textContent = lr ? lr.name : 'Chưa có';
-    $('stages').innerHTML = L.STAGES.map((g, gi) => '<section class="stage" style="--sc:' + g.c + ';--sd:' + g.d + '"><header><em>' + (gi + 1) + '</em><h3>' + esc(g.name) + '</h3></header><p>' + esc(g.note) + '</p>' +
-      L.STEPS.filter((s) => s.stage === g.id).map((s) => {
+    $('stages').innerHTML = L.STAGES.map((g, gi) => '<section class="lane" style="--sc:' + g.c + ';--sd:' + g.d + '"><div class="lh"><header><em>' + (gi + 1) + '</em><h3>' + esc(g.name) + '</h3></header><p>' + esc(g.note) + '</p></div><div class="lnotes">' +
+      L.STEPS.filter((s) => s.stage === g.id).map((s, k) => {
         const lo = lastOf(s.n);
-        return '<article class="step' + (done[s.n] ? ' done' : '') + '"><span class="no"><span>' + s.ic + '</span><i>' + s.n + '</i></span>' +
-          '<a class="tt" href="' + s.file + '">' + esc(s.title) + '</a>' +
-          '<label class="tick" title="Đã làm"><input type="checkbox" data-n="' + s.n + '"' + (done[s.n] ? ' checked' : '') + ' aria-label="Đã làm bước ' + s.n + '"><span>✓</span></label>' +
-          '<span class="sb">' + esc(s.sub) + '</span>' +
-          '<div class="more"><button type="button" class="tag ff" data-files="' + s.n + '">📋 File cần có</button></div>' +
-          ((s.needs.length || s.shared || lo || s.parts) ? '<div class="more">' + (s.parts ? s.parts.map((pt) => '<a class="tag" href="' + s.file + '#' + (pt.id === 'b' ? 'boi-thuong' : 'tien-rut') + '">' + pt.ic + ' ' + esc(pt.title) + '</a>').join('') : '') + (s.needs.length ? '<span class="tag">Cần trước</span>' + s.needs.map(sn).join('') : '') +
-            (s.shared ? '<span class="tag sh">📂 Thư mục chung</span>' : '') + (lo ? '<a class="tag rs" href="#ket-qua" title="' + esc(lo.name) + '">📤 ' + when(lo.t) + '</a>' : '') + '</div>' : '') +
-          '</article>';
-      }).join('') + '</section>').join('');
+        return '<article class="note' + (done[s.n] ? ' done' : '') + (nx && nx.n === s.n ? ' cur' : '') + '" style="--tilt:' + ((+s.n % 3) - 1) * 0.8 + 'deg">' +
+          '<div class="nt"><span class="ni" aria-hidden="true">' + s.ic + '</span><a class="tt" href="' + s.file + '"><small>Bước ' + s.n + '</small>' + esc(s.title) + '</a>' +
+          '<label class="tick" title="Đã làm"><input type="checkbox" data-n="' + s.n + '"' + (done[s.n] ? ' checked' : '') + ' aria-label="Đã làm bước ' + s.n + '"><span>✓</span></label></div>' +
+          '<p class="sb">' + esc(s.sub) + '</p>' +
+          '<div class="more"><button type="button" class="tag ff" data-files="' + s.n + '">📋 File cần có</button>' +
+          (s.parts ? s.parts.map((pt) => '<a class="tag" href="' + s.file + '#' + (pt.id === 'b' ? 'boi-thuong' : 'tien-rut') + '">' + pt.ic + ' ' + esc(pt.title) + '</a>').join('') : '') +
+          (L.AUTO_RUN[s.n] ? '<span class="tag au">🚀 Tự chạy</span>' : '') +
+          (s.needs.length ? '<span class="tag">Sau bước</span>' + s.needs.map(sn).join('') : '') +
+          (lo ? '<a class="tag rs" href="#ket-qua" title="' + esc(lo.name) + '">📤 ' + when(lo.t) + '</a>' : '') + '</div></article>';
+      }).join('') + '</div></section>').join('');
     showDir();
   }
+  $('nextNote').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-files]'); if (b) L.showFiles(b.dataset.files); });
   $('stages').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-files]'); if (b) { e.preventDefault(); L.showFiles(b.dataset.files); } });
   $('allFiles').onclick = () => L.showFiles('all');
   $('startPick').onclick = () => { const b = $('pick'); if (b) b.click(); };

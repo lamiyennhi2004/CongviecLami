@@ -7,11 +7,11 @@
 (function () {
   'use strict';
   var STAGES = [
-    { id: 'A', c: '#ffe1ea', d: '#c2185b', name: 'Gộp dữ liệu sàn', note: 'Làm đầu tiên mỗi tháng: gom file thô của Shopee và TikTok thành file tổng hợp.' },
-    { id: 'B', c: '#ffe8d4', d: '#c25a0a', name: 'Dò soát và đối chiếu đơn', note: 'Dùng file tổng hợp ở giai đoạn 1 cùng file MISA (Bảng kê, Bán hàng, Chi tiết doanh thu).' },
-    { id: 'R', c: '#ddf4e8', d: '#137a4c', name: 'Tiền rút, phí và bồi thường', note: 'Một bước, hai thẻ: đối chiếu tiền rút, hạch toán phí rồi cập nhật bồi thường có giá.' },
-    { id: 'C', c: '#e9e4ff', d: '#5b3fc4', name: 'Báo cáo và tính thưởng', note: 'Chạy khi số liệu đơn sàn đã dò soát xong.' },
-    { id: 'D', c: '#fff1bf', d: '#8a6200', name: 'Kế toán', note: 'Độc lập với dữ liệu sàn, làm lúc nào cũng được.' }
+    { id: 'A', c: '#FFC93C', d: '#7A4E00', name: 'Gộp dữ liệu sàn', note: 'Làm đầu tiên mỗi tháng: gom file thô của Shopee và TikTok thành file tổng hợp.' },
+    { id: 'B', c: '#FF8A73', d: '#8F2412', name: 'Dò soát và đối chiếu đơn', note: 'Dùng file tổng hợp ở giai đoạn 1 cùng file MISA (Bảng kê, Bán hàng, Chi tiết doanh thu).' },
+    { id: 'R', c: '#3DDBA8', d: '#0A5C41', name: 'Tiền rút, phí và bồi thường', note: 'Một bước, hai thẻ: đối chiếu tiền rút, hạch toán phí rồi cập nhật bồi thường có giá.' },
+    { id: 'C', c: '#B9A6FF', d: '#3E23A8', name: 'Báo cáo và tính thưởng', note: 'Chạy khi số liệu đơn sàn đã dò soát xong.' },
+    { id: 'D', c: '#7FCBFF', d: '#0B4F8C', name: 'Kế toán', note: 'Độc lập với dữ liệu sàn, làm lúc nào cũng được.' }
   ];
   var STEPS = [
     { n: '01', stage: 'A', ic: '🧺', file: '01-gop-du-lieu-san.html', title: 'Gộp dữ liệu sàn', sub: 'Tiền về ví, doanh thu và phí Shopee, TikTok', needs: [], shared: true,
@@ -262,18 +262,18 @@
 
   /* ---------- menu bên trái ---------- */
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var FONT = '"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif', ROUND = '"Baloo 2","Be Vietnam Pro",system-ui,sans-serif';
-  var CSS = ':host{all:initial;--sb:#fffaf3;--sk:#3b2a2c;--sm:#9a7d80;--sh:#fff0f3;--ln:#f6d5dc}' +
-    ':host([data-dark]){--sb:#1e1518;--sk:#f6e8ea;--sm:#c4a3a8;--sh:#2c1d22;--ln:#4a2c35}' +
-    '@media (prefers-color-scheme:dark){:host(:not([data-light])){--sb:#1e1518;--sk:#f6e8ea;--sm:#c4a3a8;--sh:#2c1d22;--ln:#4a2c35}}' +
+  var FONT = '"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif', ROUND = '"Bricolage Grotesque","Be Vietnam Pro",system-ui,sans-serif';
+  var CSS = ':host{all:initial;--sb:#FFFFFF;--sk:#1C2551;--sm:#5A6290;--sh:#E3E8FF;--ln:#1C2551}' +
+    ':host([data-dark]){--sb:#1C2246;--sk:#EEF0FF;--sm:#A9B0DA;--sh:#262D5C;--ln:#0A0D22}' +
+    '@media (prefers-color-scheme:dark){:host(:not([data-light])){--sb:#1C2246;--sk:#EEF0FF;--sm:#A9B0DA;--sh:#262D5C;--ln:#0A0D22}}' +
     '*{box-sizing:border-box}' +
-    '.side{position:fixed;left:0;top:0;bottom:0;width:256px;z-index:2147483000;background:var(--sb);border-right:2px dashed var(--ln);' +
+    '.side{position:fixed;left:0;top:0;bottom:0;width:256px;z-index:2147483000;background:var(--sb);border-right:2.5px solid var(--ln);' +
     'display:flex;flex-direction:column;font:15px/1.35 ' + FONT + ';color:var(--sk);transition:transform .25s}' +
     '.brand{display:flex;align-items:center;gap:12px;padding:18px 18px 10px;text-decoration:none;color:inherit}' +
-    '.brand img{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(216,27,96,.22)}' +
-    '.brand b{display:block;font:800 22px/1 ' + ROUND + ';color:#d81b60;letter-spacing:.01em}.brand small{font-size:12.5px;color:var(--sm)}' +
+    '.brand img{width:48px;height:48px;border-radius:14px;border:2px solid #1C2551;box-shadow:3px 3px 0 #1C2551}' +
+    '.brand b{display:block;font:800 24px/1 ' + ROUND + ';color:var(--sk);letter-spacing:-.01em}.brand small{font-size:12.5px;color:var(--sm)}' +
     '.pg{margin:4px 18px 8px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sm)}' +
-    '.pg i{flex:1;height:7px;border-radius:9px;background:var(--ln);overflow:hidden}.pg i b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff8fb1,#d81b60)}' +
+    '.pg i{flex:1;height:7px;border-radius:9px;background:var(--ln);overflow:hidden}.pg i b{display:block;height:100%;border-radius:9px;background:#2F5BFF}' +
     'nav{flex:1;overflow-y:auto;padding:2px 12px 12px;scrollbar-width:thin}' +
     '.g{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sm);margin:14px 8px 4px}' +
     '.g span{width:8px;height:8px;border-radius:50%}' +
@@ -281,15 +281,15 @@
     'a.it:hover{background:var(--sh)}' +
     'a.it .i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:16px;background:var(--sh)}' +
     'a.it .t{flex:1;min-width:0}a.it .no{font-size:11px;font-weight:800;display:block;line-height:1.1;opacity:.8}' +
-    'a.it.on{background:linear-gradient(135deg,#ff5c8a,#d81b60 55%,#c8101a);color:#fff;box-shadow:0 6px 16px rgba(216,27,96,.32)}' +
-    'a.it.on .i{background:rgba(255,255,255,.25)!important}a.it.on .no{color:#ffe0ea!important;opacity:1}' +
+    'a.it.on{background:#2F5BFF;color:#fff;box-shadow:3px 3px 0 #1C2551;outline:2px solid #1C2551;outline-offset:-2px}' +
+    'a.it.on .i{background:rgba(255,255,255,.25)!important}a.it.on .no{color:#DCE4FF!important;opacity:1}' +
     '.dot{width:18px;height:18px;border-radius:50%;background:#2bb673;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}' +
     'a.it.on .dot{background:#fff;color:#2bb673}' +
-    '.foot{padding:8px 12px 14px;border-top:2px dashed var(--ln)}' +
-    'a:focus-visible,button:focus-visible{outline:3px solid #ff8fb1;outline-offset:1px}' +
+    '.foot{padding:8px 12px 14px;border-top:2px solid var(--sh)}' +
+    'a:focus-visible,button:focus-visible{outline:3px solid #FFC93C;outline-offset:1px}' +
     '.fab{display:none;position:fixed;left:12px;bottom:14px;z-index:2147483001;border:0;border-radius:999px;padding:11px 18px;font:700 15px ' + FONT + ';' +
-    'background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff;box-shadow:0 6px 18px rgba(216,27,96,.35);cursor:pointer}' +
-    '.shade{display:none;position:fixed;inset:0;background:rgba(40,12,20,.35);z-index:2147482999}' +
+    'background:#2F5BFF;color:#fff;border:2px solid #1C2551;box-shadow:3px 3px 0 #1C2551;cursor:pointer}' +
+    '.shade{display:none;position:fixed;inset:0;background:rgba(18,22,46,.4);z-index:2147482999}' +
     '@media (max-width:899px){.side{transform:translateX(-105%);box-shadow:0 0 30px rgba(0,0,0,.25)}.open .side{transform:none}.fab{display:block}.open .shade{display:block}.open .fab{left:auto;right:14px}}' +
     '@media (prefers-reduced-motion:reduce){.side,a.it{transition:none}}';
   var host = null, base = '', page = '', inTool = false;
@@ -302,7 +302,7 @@
       host.attachShadow({ mode: 'open' });
       var st = document.createElement('style');
       st.textContent = '@media (min-width:900px){html{padding-left:256px!important}}';
-      if (!document.querySelector('link[data-lami-font]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.setAttribute('data-lami-font', ''); lk.href = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap'; (document.head || document.documentElement).appendChild(lk); }
+      if (!document.querySelector('link[data-lami-font]')) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.setAttribute('data-lami-font', ''); lk.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap'; (document.head || document.documentElement).appendChild(lk); }
       (document.head || document.documentElement).appendChild(st);
     }
     var th = settings().theme;
@@ -315,7 +315,7 @@
     };
     var nd = STEPS.filter(function (x) { return done[x.n]; }).length, wmn = workMonth().split('-');
     var h = '<style>' + CSS + '</style><div class="wrap"><div class="shade"></div><aside class="side" aria-label="Menu LAMI">' +
-      '<a class="brand" href="' + home + '#trang-chu"><img src="logo-96.png" alt=""><span><b>LAMI</b><small>Công việc ở NVU</small></span></a>' +
+      '<a class="brand" href="' + home + '#trang-chu"><img src="logo.svg" alt=""><span><b>LAMI Desk</b><small>Bàn làm việc kế toán sàn</small></span></a>' +
       '<div class="pg" title="Tiến độ tháng làm việc">T' + (+wmn[1]) + ' <i><b style="width:' + (nd * 100 / STEPS.length) + '%"></b></i> ' + nd + '/' + STEPS.length + '</div><nav>' +
       item('trang-chu', (inTool ? home : '') + '#trang-chu', '🏠', 'Trang chủ') +
       item('chay-thang', (inTool ? home : '') + '#chay-thang', '🚀', 'Chạy cả tháng') +
@@ -349,12 +349,12 @@
     var r = el.attachShadow({ mode: 'open' });
     var li = function (x) { return '<li><b>' + esc(x[0]) + '</b>' + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</li>'; };
     var outs = outsOf(n);
-    r.innerHTML = '<style>:host{all:initial}.bg{position:fixed;inset:0;background:rgba(40,20,25,.45);display:grid;place-items:center;z-index:2147483000;padding:16px}' +
-      '.bx{font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2629;background:#fffaf4;border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
-      'h2{margin:0 0 4px;font-size:20px}h3{margin:16px 0 6px;font-size:15px;color:#a30d3a}p{margin:4px 0;color:#7a5b60;font-size:14px}ul{margin:0;padding-left:20px}li{margin:5px 0}li small{display:block;color:#8a6a6e;font-size:13px}' +
+    r.innerHTML = '<style>:host{all:initial}.bg{position:fixed;inset:0;background:rgba(18,22,46,.45);display:grid;place-items:center;z-index:2147483000;padding:16px}' +
+      '.bx{font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1C2551;background:#FFFFFF;border:2.5px solid #1C2551;border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:8px 8px 0 #1C2551}' +
+      'h2{margin:0 0 4px;font-size:20px}h3{margin:16px 0 6px;font-size:15px;color:#2F5BFF}p{margin:4px 0;color:#5A6290;font-size:14px}ul{margin:0;padding-left:20px}li{margin:5px 0}li small{display:block;color:#5A6290;font-size:13px}' +
       '.tg{display:inline-block;background:#e4f6ec;color:#11553a;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;margin-top:6px}.tg.m{background:#fff4c9;color:#5c4300}' +
-      '.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}button,a.b{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;background:#fde4ea;color:#a30d3a;text-decoration:none}button.p,a.b{background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}' +
-      'button:focus-visible,a:focus-visible{outline:3px solid #ff7a9a;outline-offset:2px}@media (prefers-color-scheme:dark){.bx{background:#1f1416;color:#f6e6e8}p,li small{color:#c7a3a8}}</style>' +
+      '.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}button,a.b{font:inherit;font-weight:700;border:2px solid #1C2551;border-radius:12px;padding:8px 18px;cursor:pointer;background:#fff;color:#1C2551;text-decoration:none;box-shadow:3px 3px 0 #1C2551}a.b{background:#2F5BFF;color:#fff}' +
+      'button:focus-visible,a:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}@media (prefers-color-scheme:dark){.bx{background:#1C2246;color:#EEF0FF}p,li small{color:#A9B0DA}}</style>' +
       '<div class="bg"><div class="bx" role="dialog" aria-modal="true" aria-label="File cần có cho bước ' + n + '">' +
       '<h2>' + s.ic + ' ' + n + '. ' + esc(s.title) + '</h2><p>' + esc(s.sub) + '</p>' +
       (AUTO_RUN[n] ? '<span class="tg">🚀 “Chạy cả tháng” tự tìm file trong thư mục DỮ LIỆU LAMI</span>' : '<span class="tg m">✋ Chọn file bằng tay</span>') +
@@ -373,12 +373,12 @@
     var old = document.querySelector('lami-files'); if (old) old.remove();
     var el = document.createElement('lami-files'); document.body.appendChild(el);
     var r = el.attachShadow({ mode: 'open' });
-    r.innerHTML = '<style>:host{all:initial}.bg{position:fixed;inset:0;background:rgba(40,20,25,.45);display:grid;place-items:center;z-index:2147483000;padding:16px}' +
-      '.bx{font:14.5px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2629;background:#fffaf4;border-radius:20px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
-      'h2{margin:0 0 10px;font-size:20px}section{border-top:1px dashed #f3b6c8;padding:10px 0}h3{margin:0 0 4px;font-size:15px}h3 a{color:#a30d3a;text-decoration:none}h3 small{font-weight:600;color:#11553a;font-size:12.5px;margin-left:6px}h3 small.m{color:#8a5a00}' +
-      'ul{margin:2px 0;padding-left:20px}li{margin:2px 0}li small{color:#8a6a6e}.o{font-size:13.5px;color:#7a5b60}.ft{display:flex;justify-content:flex-end;margin-top:12px}' +
-      'button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}button:focus-visible{outline:3px solid #ff7a9a;outline-offset:2px}' +
-      '@media (prefers-color-scheme:dark){.bx{background:#1f1416;color:#f6e6e8}li small,.o{color:#c7a3a8}}</style>' +
+    r.innerHTML = '<style>:host{all:initial}.bg{position:fixed;inset:0;background:rgba(18,22,46,.45);display:grid;place-items:center;z-index:2147483000;padding:16px}' +
+      '.bx{font:14.5px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1C2551;background:#FFFFFF;border:2.5px solid #1C2551;border-radius:18px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:8px 8px 0 #1C2551}' +
+      'h2{margin:0 0 10px;font-size:20px}section{border-top:1.5px solid #CBD2F5;padding:10px 0}h3{margin:0 0 4px;font-size:15px}h3 a{color:#2F5BFF;text-decoration:none}h3 small{font-weight:600;color:#11553a;font-size:12.5px;margin-left:6px}h3 small.m{color:#8a5a00}' +
+      'ul{margin:2px 0;padding-left:20px}li{margin:2px 0}li small{color:#5A6290}.o{font-size:13.5px;color:#5A6290}.ft{display:flex;justify-content:flex-end;margin-top:12px}' +
+      'button{font:inherit;font-weight:700;border:2px solid #1C2551;border-radius:12px;padding:8px 18px;cursor:pointer;background:#2F5BFF;color:#fff;box-shadow:3px 3px 0 #1C2551}button:focus-visible{outline:3px solid #FFC93C;outline-offset:2px}' +
+      '@media (prefers-color-scheme:dark){.bx{background:#1C2246;color:#EEF0FF}li small,.o{color:#A9B0DA}}</style>' +
       '<div class="bg"><div class="bx" role="dialog" aria-modal="true" aria-label="File cần có cho từng bước"><h2>📋 File cần có cho từng bước</h2>' +
       STEPS.map(function (s) { var outs = outsOf(s.n); return '<section><h3><a href="' + s.file + '">' + s.ic + ' ' + s.n + '. ' + esc(s.title) + '</a>' + (AUTO_RUN[s.n] ? '<small>🚀 chạy cả tháng tự tìm</small>' : '<small class="m">✋ chọn tay</small>') + '</h3><ul>' +
         s.inputs.map(function (x) { return '<li>' + esc(x[0]) + (x[1] ? ' <small>– ' + esc(x[1]) + '</small>' : '') + '</li>'; }).join('') + '</ul>' + (outs.length ? '<div class="o">📤 Kết quả: ' + outs.map(esc).join(' · ') + '</div>' : '') + '</section>'; }).join('') +
@@ -398,17 +398,17 @@
     var r = el.attachShadow({ mode: 'open' });
     var chip = function (k) { var o = byN[k]; return '<a class="c" href="' + o.file + '">' + k + ' · ' + esc(o.title) + '</a>'; };
     r.innerHTML = '<style>:host{all:initial;display:block}' +
-      '.s{font:14px/1.4 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2629;background:#fffaf4;border-bottom:2px dashed #f3b6c8;' +
+      '.s{font:14px/1.4 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1C2551;background:#FFFFFF;border-bottom:2.5px solid #1C2551;' +
       'display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px max(14px,2.5vw)}' +
-      '.n{font:800 20px/1 "Baloo 2","Be Vietnam Pro",sans-serif;color:' + g.d + ';background:' + g.c + ';border-radius:12px;padding:6px 10px 3px}.t{font-weight:700;flex:1 1 200px}' +
-      '.c{background:#fde4ea;color:#a30d3a;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12.5px;text-decoration:none}.c:hover{background:#c8101a;color:#fff}' +
-      '.m{font-size:12.5px;color:#8a6a6e}.p{display:flex;gap:6px}.p .fi{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:999px;padding:4px 12px;cursor:pointer;background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}.p a{border:1px solid #f3b6c8;border-radius:999px;padding:4px 12px;color:#a30d3a;text-decoration:none;font-weight:700;font-size:13px}.p a:hover{background:#c8101a;color:#fff;border-color:#c8101a}' +
-      'a:focus-visible,button:focus-visible{outline:3px solid #ff7a9a;outline-offset:1px}' +
+      '.n{font:800 19px/1 "Bricolage Grotesque","Be Vietnam Pro",sans-serif;border:2px solid #1C2551;color:' + g.d + ';background:' + g.c + ';border-radius:12px;padding:6px 10px 3px}.t{font-weight:700;flex:1 1 200px}' +
+      '.c{background:#E3E8FF;color:#1C2551;border:1.5px solid #1C2551;border-radius:8px;padding:2px 10px;font-weight:700;font-size:12.5px;text-decoration:none}.c:hover{background:#2F5BFF;color:#fff}' +
+      '.m{font-size:12.5px;color:#5A6290}.p{display:flex;gap:6px}.p .fi{font:inherit;font-weight:700;font-size:13px;border:2px solid #1C2551;border-radius:10px;padding:4px 12px;cursor:pointer;background:#2F5BFF;color:#fff;box-shadow:2px 2px 0 #1C2551}.p a{border:2px solid #1C2551;border-radius:10px;padding:4px 12px;color:#1C2551;text-decoration:none;font-weight:700;font-size:13px;background:#fff}.p a:hover{background:#2F5BFF;color:#fff}' +
+      'a:focus-visible,button:focus-visible{outline:3px solid #FFC93C;outline-offset:1px}' +
       '.s.e{padding:6px 10px;border:0;background:none}.s.e:has(.cy[hidden]){display:none}' +
       '.cy{flex-basis:100%;display:grid;gap:6px}.cr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff4c9;color:#5c4300;border-radius:14px;padding:7px 12px;font-size:13.5px}' +
       '.cr.ok{background:#e4f6ec;color:#11553a}.cr span{flex:1 1 260px}.cr small{opacity:.8}.cr em{font-style:normal;font-weight:700}' +
-      '.cr button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:6px 14px;min-height:34px;cursor:pointer;background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}' +
-      '@media (prefers-color-scheme:dark){.s{background:#1f1416;color:#f6e6e8;border-color:#5a2f3b}.m{color:#c7a3a8}}</style>' +
+      '.cr button{font:inherit;font-weight:700;border:2px solid #1C2551;border-radius:10px;padding:6px 14px;min-height:34px;cursor:pointer;background:#2F5BFF;color:#fff}' +
+      '@media (prefers-color-scheme:dark){.s{background:#1C2246;color:#EEF0FF;border-color:#0A0D22}.m{color:#A9B0DA}}</style>' +
       (embedded ? '<div class="s e"><div class="cy" hidden></div></div>' : '<div class="s"><span class="n">' + s.ic + ' ' + s.n + '</span><span class="t">' + esc(s.title) + '</span>' +
       (s.needs.length ? '<span class="m">Cần làm trước:</span>' + s.needs.map(chip).join('') : '') +
       '<span class="p"><button type="button" class="fi">📋 File cần có</button>' + (prev ? '<a href="' + prev.file + '">‹ ' + prev.n + '</a>' : '') + (next ? '<a href="' + next.file + '">' + next.n + ' ›</a>' : '') + '</span>' +
