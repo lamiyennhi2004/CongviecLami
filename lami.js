@@ -61,11 +61,7 @@
     { n: '09', stage: 'D', ic: '🏦', file: '09-doi-chieu-ngan-hang.html', title: 'Đối chiếu ngân hàng', sub: 'Phiếu AMIS và số dư sao kê', needs: [], shared: false,
       inputs: [['884_1.xls, 192_1.xls...', 'Sao kê ngân hàng, tên là số tài khoản'],
         ['So_tien_gui_ngan_hang_tong_hop.xlsx', 'Sổ tiền gửi AMIS'], ['So_tien_gui_ngan_hang_da_co.xlsx', 'Phiếu đã có trên AMIS'],
-        ['Danh_sach_nha_cung_cap.xlsx', 'Tuỳ chọn'], ['phieu_chi_tien_gui.xls, mau_phieu_chuyen_tien_noi_bo.xls', 'Mẫu nhập AMIS, tuỳ chọn']] },
-    { n: '10', stage: 'D', ic: '📒', file: '10-doi-chieu-cong-no-131.html', title: 'Đối chiếu công nợ 131 sàn', sub: 'Sổ 131 MISA (bên hóa đơn) với file Tổng hợp Shopee', needs: ['05'], shared: false,
-      note: 'So theo từng tháng và từng đơn: hóa đơn ↔ income, BTL ↔ đơn trả, bù trừ phí ↔ phí income trừ phí đơn trả, phiếu thu ↔ tiền rút, bồi thường.',
-      inputs: [['Tổng hợp Shopee đến tháng ….xlsx', 'Kết quả bước 05a (thẻ Tiền rút)'],
-        ['Chi_tiet_cong_no_phai_thu_chi_tiet_theo_cac_khoan_giam_tru.xlsx', 'Xuất từ MISA, TK 131, một hoặc nhiều khách hàng sàn Shopee']] }
+        ['Danh_sach_nha_cung_cap.xlsx', 'Tuỳ chọn'], ['phieu_chi_tien_gui.xls, mau_phieu_chuyen_tien_noi_bo.xls', 'Mẫu nhập AMIS, tuỳ chọn']] }
   ];
   /* Tên file kết quả: tên gốc của công cụ -> tên tải về. {1}, {2} là phần lấy từ tên gốc (tháng, năm, số tài khoản...).
      keep: chữ phải còn trong tên để bước sau (hoặc chính bước đó) vẫn nhận ra file. */
