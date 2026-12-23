@@ -338,6 +338,55 @@
   }
 
   /* dải nhỏ trên đầu công cụ: bước mấy, cần làm trước, bước trước / sau */
+  /* ---------- hộp "File cần có" cho từng bước ---------- */
+  var AUTO_RUN = { '01': 1, '03': 1, '04': 1, '05': 1, '06': 1 };
+  function outsOf(n) { var seen = {}; return NAMES.filter(function (x) { return x.step === n; }).map(function (x) { return x.to.replace(/\{1\}-\{2\}/g, 'mm-yyyy').replace(/T\{1\} \{2\}/g, 'Tmm yyyy').replace(/\{1\}/g, '…').replace(/\{2\}/g, '…'); }).filter(function (t) { if (seen[t]) return false; seen[t] = 1; return true; }); }
+  function showFiles(n) {
+    if (n === 'all') return showAll();
+    var s = byN[n]; if (!s) return;
+    var old = document.querySelector('lami-files'); if (old) old.remove();
+    var el = document.createElement('lami-files'); document.body.appendChild(el);
+    var r = el.attachShadow({ mode: 'open' });
+    var li = function (x) { return '<li><b>' + esc(x[0]) + '</b>' + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</li>'; };
+    var outs = outsOf(n);
+    r.innerHTML = '<style>:host{all:initial}.bg{position:fixed;inset:0;background:rgba(40,20,25,.45);display:grid;place-items:center;z-index:2147483000;padding:16px}' +
+      '.bx{font:15px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2629;background:#fffaf4;border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
+      'h2{margin:0 0 4px;font-size:20px}h3{margin:16px 0 6px;font-size:15px;color:#a30d3a}p{margin:4px 0;color:#7a5b60;font-size:14px}ul{margin:0;padding-left:20px}li{margin:5px 0}li small{display:block;color:#8a6a6e;font-size:13px}' +
+      '.tg{display:inline-block;background:#e4f6ec;color:#11553a;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;margin-top:6px}.tg.m{background:#fff4c9;color:#5c4300}' +
+      '.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}button,a.b{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;background:#fde4ea;color:#a30d3a;text-decoration:none}button.p,a.b{background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}' +
+      'button:focus-visible,a:focus-visible{outline:3px solid #ff7a9a;outline-offset:2px}@media (prefers-color-scheme:dark){.bx{background:#1f1416;color:#f6e6e8}p,li small{color:#c7a3a8}}</style>' +
+      '<div class="bg"><div class="bx" role="dialog" aria-modal="true" aria-label="File cần có cho bước ' + n + '">' +
+      '<h2>' + s.ic + ' ' + n + '. ' + esc(s.title) + '</h2><p>' + esc(s.sub) + '</p>' +
+      (AUTO_RUN[n] ? '<span class="tg">🚀 “Chạy cả tháng” tự tìm file trong thư mục DỮ LIỆU LAMI</span>' : '<span class="tg m">✋ Chọn file bằng tay</span>') +
+      (s.needs.length ? '<h3>Làm trước</h3><p>' + s.needs.map(function (k) { return 'Bước ' + k + ' · ' + esc(byN[k].title); }).join('<br>') + '</p>' : '') +
+      '<h3>📥 File cần có</h3><ul>' + s.inputs.map(li).join('') + '</ul>' +
+      (outs.length ? '<h3>📤 Kết quả trả về</h3><ul>' + outs.map(function (t) { return '<li><b>' + esc(t) + '</b></li>'; }).join('') + '</ul>' : '') +
+      (s.note ? '<h3>Lưu ý</h3><p>' + esc(s.note) + '</p>' : '') +
+      '<div class="ft">' + (inTool && curStep === n ? '' : '<a class="b" href="' + s.file + '">Mở bước ' + n + '</a>') + '<button type="button" class="x">Đóng</button></div></div></div>';
+    var close = function () { el.remove(); document.removeEventListener('keydown', esc_); };
+    var esc_ = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc_);
+    r.querySelector('.x').onclick = close; r.querySelector('.bg').onclick = function (e) { if (e.target.classList.contains('bg')) close(); };
+    setTimeout(function () { r.querySelector('.x').focus(); }, 30);
+  }
+  function showAll() {
+    var old = document.querySelector('lami-files'); if (old) old.remove();
+    var el = document.createElement('lami-files'); document.body.appendChild(el);
+    var r = el.attachShadow({ mode: 'open' });
+    r.innerHTML = '<style>:host{all:initial}.bg{position:fixed;inset:0;background:rgba(40,20,25,.45);display:grid;place-items:center;z-index:2147483000;padding:16px}' +
+      '.bx{font:14.5px/1.45 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#3a2629;background:#fffaf4;border-radius:20px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
+      'h2{margin:0 0 10px;font-size:20px}section{border-top:1px dashed #f3b6c8;padding:10px 0}h3{margin:0 0 4px;font-size:15px}h3 a{color:#a30d3a;text-decoration:none}h3 small{font-weight:600;color:#11553a;font-size:12.5px;margin-left:6px}h3 small.m{color:#8a5a00}' +
+      'ul{margin:2px 0;padding-left:20px}li{margin:2px 0}li small{color:#8a6a6e}.o{font-size:13.5px;color:#7a5b60}.ft{display:flex;justify-content:flex-end;margin-top:12px}' +
+      'button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}button:focus-visible{outline:3px solid #ff7a9a;outline-offset:2px}' +
+      '@media (prefers-color-scheme:dark){.bx{background:#1f1416;color:#f6e6e8}li small,.o{color:#c7a3a8}}</style>' +
+      '<div class="bg"><div class="bx" role="dialog" aria-modal="true" aria-label="File cần có cho từng bước"><h2>📋 File cần có cho từng bước</h2>' +
+      STEPS.map(function (s) { var outs = outsOf(s.n); return '<section><h3><a href="' + s.file + '">' + s.ic + ' ' + s.n + '. ' + esc(s.title) + '</a>' + (AUTO_RUN[s.n] ? '<small>🚀 chạy cả tháng tự tìm</small>' : '<small class="m">✋ chọn tay</small>') + '</h3><ul>' +
+        s.inputs.map(function (x) { return '<li>' + esc(x[0]) + (x[1] ? ' <small>– ' + esc(x[1]) + '</small>' : '') + '</li>'; }).join('') + '</ul>' + (outs.length ? '<div class="o">📤 Kết quả: ' + outs.map(esc).join(' · ') + '</div>' : '') + '</section>'; }).join('') +
+      '<div class="ft"><button type="button" class="x">Đóng</button></div></div></div>';
+    var close = function () { el.remove(); document.removeEventListener('keydown', k); }; var k = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', k); r.querySelector('.x').onclick = close; r.querySelector('.bg').onclick = function (e) { if (e.target.classList.contains('bg')) close(); };
+    setTimeout(function () { r.querySelector('.x').focus(); }, 30);
+  }
   function strip_(n) {
     var s = byN[n]; if (!s) return;
     var g = STAGES.filter(function (x) { return x.id === s.stage; })[0];
@@ -353,7 +402,7 @@
       'display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px max(14px,2.5vw)}' +
       '.n{font:800 20px/1 "Baloo 2","Be Vietnam Pro",sans-serif;color:' + g.d + ';background:' + g.c + ';border-radius:12px;padding:6px 10px 3px}.t{font-weight:700;flex:1 1 200px}' +
       '.c{background:#fde4ea;color:#a30d3a;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12.5px;text-decoration:none}.c:hover{background:#c8101a;color:#fff}' +
-      '.m{font-size:12.5px;color:#8a6a6e}.p{display:flex;gap:6px}.p a{border:1px solid #f3b6c8;border-radius:999px;padding:4px 12px;color:#a30d3a;text-decoration:none;font-weight:700;font-size:13px}.p a:hover{background:#c8101a;color:#fff;border-color:#c8101a}' +
+      '.m{font-size:12.5px;color:#8a6a6e}.p{display:flex;gap:6px}.p .fi{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:999px;padding:4px 12px;cursor:pointer;background:linear-gradient(135deg,#ff5c8a,#d81b60);color:#fff}.p a{border:1px solid #f3b6c8;border-radius:999px;padding:4px 12px;color:#a30d3a;text-decoration:none;font-weight:700;font-size:13px}.p a:hover{background:#c8101a;color:#fff;border-color:#c8101a}' +
       'a:focus-visible,button:focus-visible{outline:3px solid #ff7a9a;outline-offset:1px}' +
       '.s.e{padding:6px 10px;border:0;background:none}.s.e:has(.cy[hidden]){display:none}' +
       '.cy{flex-basis:100%;display:grid;gap:6px}.cr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff4c9;color:#5c4300;border-radius:14px;padding:7px 12px;font-size:13.5px}' +
@@ -362,9 +411,10 @@
       '@media (prefers-color-scheme:dark){.s{background:#1f1416;color:#f6e6e8;border-color:#5a2f3b}.m{color:#c7a3a8}}</style>' +
       (embedded ? '<div class="s e"><div class="cy" hidden></div></div>' : '<div class="s"><span class="n">' + s.ic + ' ' + s.n + '</span><span class="t">' + esc(s.title) + '</span>' +
       (s.needs.length ? '<span class="m">Cần làm trước:</span>' + s.needs.map(chip).join('') : '') +
-      '<span class="p">' + (prev ? '<a href="' + prev.file + '">‹ ' + prev.n + '</a>' : '') + (next ? '<a href="' + next.file + '">' + next.n + ' ›</a>' : '') + '</span>' +
+      '<span class="p"><button type="button" class="fi">📋 File cần có</button>' + (prev ? '<a href="' + prev.file + '">‹ ' + prev.n + '</a>' : '') + (next ? '<a href="' + next.file + '">' + next.n + ' ›</a>' : '') + '</span>' +
       '<div class="cy" hidden></div></div>');
     stripRoot = r; carryUI();
+    var fb = r.querySelector('.fi'); if (fb) fb.onclick = function () { showFiles(n); };
     if (!embedded) try { document.title = s.n + ' · ' + document.title.replace(/^\d\d · /, ''); } catch (e) {}
   }
 
@@ -540,7 +590,7 @@
   hookCodeTag(); document.addEventListener('DOMContentLoaded', hookCodeTag); window.addEventListener('load', hookCodeTag); setTimeout(hookCodeTag, 1500); setTimeout(hookCodeTag, 5000);
 
   var cs = document.currentScript;
-  window.LAMI = { embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,
+  window.LAMI = { showFiles: showFiles, outsOf: outsOf, AUTO_RUN: AUTO_RUN, embedded: embedded, INPUTS: INPUTS, STEPS: STEPS, STAGES: STAGES, NAMES: NAMES, byN: byN, getDir: getDir, saveDir: saveDir, forgetDir: forgetDir, framed: framed,
     shopCodes: shopCodes, setShopCodes: setShopCodes, codeOf: codeOf, SHOP_CODE_COLS: SHOP_CODE_COLS, SHOP_CODES_DEF: SHOP_CODES_DEF,
     settings: settings, setSetting: setSetting, workMonth: workMonth, dataMonth: dataMonth, doneMap: doneMap, setDone: setDone, overrides: overrides, setOverride: setOverride,
     fname: lamiTen, outMatch: outMatch, CARRY: CARRY, getKV: getKV, openStepDir: openStepDir, folderSink: folderSink, stepDirName: stepDirName, setStepDir: setStepDir, forgetStepDir: forgetStepDir, findSub: findSub, stepNums: stepNums, setKV: function (k, v) { return kv(k, v); }, delKV: function (k) { return kv(k, undefined, true); }, setCarry: setCarry, clearCarry: clearCarry, log: function () { return lsGet('lami-log', []); }, clearLog: function () { lsSet('lami-log', []); }, preview: preview, keepOk: keepOk, side: side, esc: esc };
