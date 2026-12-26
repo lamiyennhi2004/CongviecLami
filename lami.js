@@ -44,6 +44,7 @@
         ['..._YYYYMMDD_YYYYMMDD_<SHOP>.xlsx', 'File Income đã phát hành của từng shop Shopee'],
         ['my_balance_transaction_report', 'Báo cáo ví Shopee (sheet Transaction Report)'],
         ['T07_TIKTOK_<tên shop>.xlsx', 'Income TikTok có sheet Lịch sử rút tiền'],
+        ['Bảng kê hóa đơn TikTok', 'Tuỳ chọn: file theo dõi thuế nhà thầu TikTok (cột Tên gian hàng, Ngày, Tổng thanh toán), để trong thư mục tháng của “doanh thu và phí tiktok”. Có file này thì sheet Đối chiếu phí hóa đơn TikTok tự điền số hóa đơn'],
         ['BaoCao_Shopee_YYYY-MM.xlsx', 'Tuỳ chọn: lấy SKU cho sheet Đơn trả hàng (Chạy cả tháng tự lấy tháng đó và 3 tháng trước)'],
         ['Bồi thường có giá.xlsx', 'Danh sách cũ (tên có “bồi thường”), có cột STT, Số chứng từ eShop, Phân loại'],
         ['Bán hàng (MISA eShop)', 'Tên có “bán hàng”'], ['Bảng kê hóa đơn', 'Tên có “bảng kê” và “hóa đơn”'],

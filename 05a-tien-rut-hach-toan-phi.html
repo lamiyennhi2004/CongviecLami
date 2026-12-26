@@ -99,7 +99,7 @@ select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--li
 
 <section class="card">
 <h2><span class="step">2</span>Cho máy ăn file 🍜</h2>
-<p class="muted">Quăng cả thư mục vào: Income Shopee, báo cáo ví Shopee, income TikTok, Bán hàng, Bảng kê hóa đơn, danh sách bồi thường có giá, cái gì máy cũng nhai. Máy tự đoán loại file, shop và tháng; đoán sai thì ô đỏ lên, bạn sửa giúp máy.</p>
+<p class="muted">Quăng cả thư mục vào: Income Shopee, báo cáo ví Shopee, income TikTok, bảng kê hóa đơn phí TikTok, Bán hàng, Bảng kê hóa đơn, danh sách bồi thường có giá, cái gì máy cũng nhai. Máy tự đoán loại file, shop và tháng; đoán sai thì ô đỏ lên, bạn sửa giúp máy.</p>
 <div class="drop" id="drop">
 <div class="row" style="justify-content:center"><label class="btn" for="pickDir">📁 Chọn thư mục</label><label class="btn ghost" for="pickFiles">📄 Chọn nhiều file</label></div>
 <div class="muted" style="margin-top:8px">hoặc kéo thả vào đây, máy không cắn đâu</div>
@@ -965,6 +965,7 @@ const CORE = (function () {
   /* ================= TIKTOK ================= */
   const tkNorm = s => String(s).normalize('NFC').toLowerCase();
   const tkKey = (y, m) => y * 12 + m;
+  const TK_FEEINV = 'Đối chiếu phí hóa đơn TikTok', TK_GIA = 'Giá bán đơn TikTok';
   const TK_LAB = { 'Tổng doanh thu': 'rev', 'Total Revenue': 'rev', 'Tổng phí': 'fee', 'Total Fees': 'fee', 'Điều chỉnh': 'adj', 'Total adjustments': 'adj', 'Tổng số tiền quyết toán': 'sett', 'Total settlement amount': 'sett' };
   // Từng khoản phí trong sheet Báo cáo (giữa "Tổng phí" và "Điều chỉnh"). Các dòng con của "Phí vận chuyển của người bán" và "Hoa hồng liên kết" không tách riêng (đã nằm trong dòng cha).
   const TK_FEE_ORDER = ['Phí giao dịch', 'Phí hoa hồng của TikTok Shop', 'Phí vận chuyển của người bán', 'Hoa hồng liên kết', 'Hoa hồng liên kết Quảng cáo cửa hàng', 'Hoa hồng của đối tác liên kết', 'Tiền cọc hoa hồng liên kết', 'Hoàn hoa hồng liên kết', 'Hoa hồng quảng cáo cửa hàng của Đối tác liên kết', 'Phí dịch vụ SFP', 'Phí dịch vụ hoàn tiền thưởng', 'Phí tiếp cận lợi ích độc quyền', 'Phí dịch vụ Ưu đãi đặc biệt trên LIVE', 'Phí dịch vụ Voucher Xtra', 'Phí xử lý đơn hàng', 'Phí dịch vụ Chương trình EAMS', 'Phí dịch vụ Flash Sale', 'Thuế GTGT do TikTok Shop khấu trừ', 'Thuế TNCN do TikTok Shop khấu trừ', 'Phí chương trình TikTok PayLater', 'Phí nguồn lực chiến dịch', 'Phí dịch vụ SFR', 'Voucher GMV Max', 'Thuế bán hàng của voucher GMV Max', 'Gói dịch vụ được quản lý (thuế bán hàng)', 'Gói dịch vụ được quản lý (phí mỗi đơn hàng)', 'Phí quảng cáo GMV Max', 'Thuế phí hoa hồng bán quản lý của nền tảng', 'Phí hoa hồng bán quản lý của nền tảng (theo GMV)', 'Điều chỉnh yêu cầu bồi thường bảo hiểm'];
@@ -997,7 +998,7 @@ const CORE = (function () {
       wd.push({ d: ds, a: Math.abs(num(r[3])) });
     }
     // Bồi thường: các dòng ở sheet Chi tiết đơn hàng có Loại giao dịch khác "Đơn hàng"
-    const bt = []; const dsh = tkSheet(wb, ['chi tiết đơn hàng', 'order details']);
+    const bt = [], gia = {}; let fc = null; const dsh = tkSheet(wb, ['chi tiết đơn hàng', 'order details']);
     if (dsh) {
       const R = G.XLSX.utils.sheet_to_json(dsh, { header: 1, defval: null, raw: true });
       // dòng tiêu đề có thể không ở dòng 1 (file đã chỉnh, có dòng tổng phía trên)
@@ -1009,13 +1010,22 @@ const CORE = (function () {
         cTao = col('thời gian tạo đơn hàng', 'order created time'), cQt = col('thời gian quyết toán đơn hàng', 'order settled time'), cTien = col('tổng số tiền quyết toán', 'total settlement amount');
       // file đã bị đổi tên cột (Column1, Column2…): 4 cột đầu luôn là ID, loại, ngày tạo, ngày quyết toán
       let cT2 = cT, cId2 = cId, cTao2 = cTao, cQt2 = cQt; if (cT2 < 0 && cTien >= 0) { cId2 = 0; cT2 = 1; cTao2 = 2; cQt2 = 3; }
+      // giá bán đơn gốc (cột "Tổng phụ sau giảm giá của người bán") và các khoản để đối chiếu hóa đơn phí
+      const cGia = col('tổng phụ sau giảm giá của người bán', 'seller subtotal after seller discounts', 'subtotal after seller discounts');
+      const FC = { N: ['tổng phí', 'total fees'], AA: ['hoa hồng liên kết', 'affiliate commission'], AD: ['hoa hồng liên kết quảng cáo cửa hàng', 'affiliate shop ads commission'],
+        T: ['chi phí vận chuyển của khách hàng', 'customer shipping fee'], V: ['phí vận chuyển của khách hàng được hoàn lại', 'refunded customer shipping fee', 'customer-paid shipping fee refund'],
+        W: ['hoàn tiền chương trình đảm bảo', 'hoàn phí sfr', 'guarantee program reimbursement', 'guarantee program refund', 'sfr refund'] };
+      const fcI = {}; for (const k in FC) fcI[k] = col(...FC[k]);
+      if (fcI.N >= 0) { fc = { N: 0, AA: 0, AD: 0, T: 0, V: 0, W: 0 }; fc.miss = Object.keys(FC).filter(k => fcI[k] < 0); }
       if (cT2 >= 0) for (let i = h0 + 1; i < R.length; i++) {
-        const r = R[i]; const t = String((r && r[cT2]) || '').trim(); if (!t || /^(đơn hàng|order)$/i.test(t)) continue;
+        const r = R[i]; const t = String((r && r[cT2]) || '').trim(); if (!t) continue;
+        if (fc) for (const k in FC) if (fcI[k] >= 0) fc[k] += num(r[fcI[k]]) || 0;
+        if (/^(đơn hàng|order)$/i.test(t)) { if (cGia >= 0) { const id = String(r[cId2] ?? '').trim(), v = num(r[cGia]) || 0; if (id && v > (gia[id] || 0)) gia[id] = v; } continue; }
         const ds = v => { if (v === null || v === undefined || v === '') return ''; if (typeof v === 'number') { const q = G.XLSX.SSF.parse_date_code(v); return q.y + '/' + String(q.m).padStart(2, '0') + '/' + String(q.d).padStart(2, '0'); } return String(v).trim().replace(/-/g, '/').slice(0, 10); };
         bt.push({ loai: t, id: String(r[cId2] ?? '').trim(), don: String(cDon >= 0 ? (r[cDon] ?? '') : '').trim(), tao: ds(r[cTao2]), qt: ds(r[cQt2]), tien: num(r[cTien]) || 0 });
       }
     }
-    return { shop: tkShopName(fname), y: ym[0], m: ym[1], rev: d.rev || 0, fee: d.fee || 0, adj: d.adj || 0, sett: d.sett, wd, noWd: !ws, bt, fees };
+    return { shop: tkShopName(fname), y: ym[0], m: ym[1], rev: d.rev || 0, fee: d.fee || 0, adj: d.adj || 0, sett: d.sett, wd, noWd: !ws, bt, fees, fc, gia };
   }
   function computeTikTok(S, OPEN) {
     OPEN = OPEN || {}; const by = {};
@@ -1048,7 +1058,7 @@ const CORE = (function () {
   }
   function readTikTokBase(buf) {
     const names = sheetNames(buf);
-    const wb = G.XLSX.read(buf, { type: 'array', sheets: ['DL_TikTok', 'DL_TikTok_Rút', 'Số dư đầu kỳ TikTok', 'Bồi thường TikTok'].filter(n => names.includes(n)) });
+    const wb = G.XLSX.read(buf, { type: 'array', sheets: ['DL_TikTok', 'DL_TikTok_Rút', 'Số dư đầu kỳ TikTok', 'Bồi thường TikTok', TK_FEEINV, TK_GIA].filter(n => names.includes(n)) });
     const rd = n => wb.Sheets[n] ? G.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }) : [];
     const A = rd('DL_TikTok'), B = rd('DL_TikTok_Rút'), O = rd('Số dư đầu kỳ TikTok'), BT = rd('Bồi thường TikTok');
     const hdr = (arr) => { for (let i = 0; i < Math.min(4, arr.length); i++) if (arr[i] && arr[i][0] === 'Shop') return i; return 0; };
@@ -1058,12 +1068,20 @@ const CORE = (function () {
     for (let i = hdr(BT) + 1; i < BT.length; i++) { const r = BT[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const k = String(r[0]) + '|' + tkKey(r[1], r[2]); const dv = v => typeof v === 'number' ? (() => { const q = G.XLSX.SSF.parse_date_code(v); return q.y + '/' + String(q.m).padStart(2, '0') + '/' + String(q.d).padStart(2, '0'); })() : String(v || ''); if (S[k] && r[8] !== null && r[8] !== '') S[k].bt.push({ loai: String(r[3] || ''), id: String(r[4] ?? ''), don: String(r[5] ?? ''), tao: dv(r[6]), qt: dv(r[7]), tien: num(r[8]) || 0 }); }
     for (let i = hdr(B) + 1; i < B.length; i++) { const r = B[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const k = String(r[0]) + '|' + tkKey(r[1], r[2]); if (S[k]) S[k].wd.push({ d: String(r[3]), a: num(r[4]) }); }
     for (let i = hdr(O) + 1; i < O.length; i++) { const r = O[i]; if (r && r[0] && r[1] !== null && r[1] !== '') OPEN[String(r[0])] = String(r[1]); }
-    return { S, OPEN };
+    // đối chiếu phí – hóa đơn: các khoản income đã lưu + số hóa đơn đã nhập tay
+    const INV = {}, FI = rd(TK_FEEINV);
+    for (let i = hdr(FI) + 1; i < FI.length; i++) { const r = FI[i]; if (!r || !r[0] || typeof r[1] !== 'number') continue; const k = String(r[0]) + '|' + tkKey(r[1], r[2]);
+      if (S[k] && !S[k].fc && typeof r[3] === 'number') S[k].fc = { N: -num(r[3]), AA: -(num(r[4]) || 0), AD: 0, T: num(r[5]) || 0, V: 0, W: num(r[6]) || 0 };
+      const has = v => v !== null && v !== undefined && v !== ''; if (has(r[8]) || has(r[9])) INV[k] = { mdv: has(r[8]) ? num(r[8]) : null, mgg: has(r[9]) ? num(r[9]) : null, src: String(r[13] || '') }; }
+    const GIA = {}, GI = rd(TK_GIA);
+    for (let i = hdr(GI) + 1; i < GI.length; i++) { const r = GI[i]; if (!r || !r[0] || typeof r[1] !== 'number' || !r[3]) continue; GIA[String(r[3]).trim()] = { shop: String(r[0]), y: r[1], m: r[2], v: num(r[4]) || 0 }; }
+    return { S, OPEN, INV, GIA };
   }
 
-  async function buildTikTokWorkbook(S, OPEN, res, compList) {
+  async function buildTikTokWorkbook(S, OPEN, res, compList, extra) {
+    extra = extra || {}; let feeInvStat = null;
     const EJ = G.ExcelJS; const wb = new EJ.Workbook(); wb.calcProperties = { fullCalcOnLoad: true };
-    const sm = wb.addWorksheet('Tổng hợp TikTok'), bw = wb.addWorksheet('Bồi thường TikTok'), hs = wb.addWorksheet('Hạch toán BT TikTok'), ob = wb.addWorksheet('Số dư đầu kỳ TikTok'), dd = wb.addWorksheet('DL_TikTok'), dw = wb.addWorksheet('DL_TikTok_Rút'), gc = wb.addWorksheet('Ghi chú');
+    const sm = wb.addWorksheet('Tổng hợp TikTok'), bw = wb.addWorksheet('Bồi thường TikTok'), hs = wb.addWorksheet('Hạch toán BT TikTok'), fi = wb.addWorksheet(TK_FEEINV), ob = wb.addWorksheet('Số dư đầu kỳ TikTok'), dd = wb.addWorksheet('DL_TikTok'), dw = wb.addWorksheet('DL_TikTok_Rút'), gc = wb.addWorksheet('Ghi chú');
     const MON = '#,##0';
     const recs = []; res.forEach(s => s.rows.forEach(r => recs.push(r)));
     const wds = []; recs.forEach(r => r.wd.forEach(w => wds.push({ shop: r.shop, y: r.y, m: r.m, d: w.d, a: w.a })));
@@ -1097,6 +1115,10 @@ const CORE = (function () {
       const isTk = c => /tiktok/i.test(c.san || '') || /^\d{15,}$/.test(String(c.oid || ''));
       const am = {}; (compList || []).filter(isTk).forEach(c => { const k = String(c.oid || '').trim(); if (k) (am[k] = am[k] || []).push(c); });
       const bts = []; recs.forEach(r => (r.bt || []).forEach(b => bts.push(Object.assign({ shop: r.shop, y: r.y, m: r.m }, b))));
+      // giá bán đơn gốc: đơn trong các file income đang chạy + đơn lưu ở sheet Giá bán đơn TikTok của file tổng hợp cũ
+      const giaOf = {}; Object.entries(extra.gia || {}).forEach(([id, g]) => giaOf[id] = g.v);
+      recs.forEach(r => Object.entries(r.gia || {}).forEach(([id, v]) => { if (v > (giaOf[id] || 0)) giaOf[id] = v; }));
+      const gOf = don => giaOf[don] > 0 ? giaOf[don] : null;
       // phiếu AMIS có mà TikTok chưa trả (chỉ tính phiếu từ tháng dữ liệu TikTok đầu tiên)
       const paid = new Set(bts.map(b => b.don)); const minYm = recs.length ? Math.min(...recs.map(r => r.y * 100 + r.m)) : 0;
       Object.entries(am).forEach(([oid, cs]) => { if (paid.has(oid)) return; const c = cs[0], d = c.ngay || {}; if (!d.y || d.y * 100 + d.m < minYm) return;
@@ -1105,29 +1127,36 @@ const CORE = (function () {
       const nb = Math.max(bts.length + 2, 3), dt = s => { const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : (s || null); };
       bw.getCell('A1').value = { formula: `"Tổng theo bộ lọc ("&SUBTOTAL(103,A3:A${nb})&" dòng)"`, result: `Tổng theo bộ lọc (${bts.length} dòng)` };
       hd(bw, 2, ['Shop', 'Năm', 'Tháng (file)', 'Loại giao dịch', 'ID giao dịch TikTok', 'Mã đơn hàng liên quan', 'Ngày tạo', 'Ngày quyết toán', 'Tiền TikTok trả', 'Số CT AMIS', 'Số CT eShop', 'Phân loại AMIS', 'Tiền AMIS', 'Chênh lệch (TikTok − AMIS)', 'Tình trạng'], 'C00000');
+      ['Giá bán đơn gốc', '% TikTok trả so với giá bán', 'Mức bồi thường'].forEach((h, k) => { const c = bw.getCell(2, 21 + k); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('7030A0'); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = border; });
       ['Xử lý theo nguyên tắc', '711', 'Trừ doanh thu', 'Còn treo 131', 'Cần kiểm tra xuất phiếu'].forEach((h, k) => { const c = bw.getCell(2, 16 + k); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('375623'); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = border; });
-      const rule = (P, V, loai) => {
+      const isFull = (P, Gb, loai) => Gb ? P >= Gb - 1 : /bồi thường|reimbursement|compensation/i.test(loai);
+      const rule = (P, V, loai, Gb) => {
         if (P === null) return ['Có phiếu, TikTok chưa trả – còn treo 131', 0, 0, V, 0];
-        if (V === null) return /bồi thường|reimbursement|compensation/i.test(loai) ? ['Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)', P, 0, 0, P] : ['Hoàn phí, không có phiếu – vào 711', P, 0, 0, 0];
+        if (V === null) return isFull(P, Gb, loai) ? [Gb ? 'Bồi thường 100% chưa có phiếu – hàng không về kho: xuất hóa đơn; hàng đã về kho: Nợ 131/Có 711' : 'Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)', P, 0, 0, P] : [Gb ? 'Bồi thường dưới 100% – Nợ 131/Có 711' : 'Hoàn phí, không có phiếu – vào 711', P, 0, 0, 0];
         if (P >= V) return ['Đã xuất – phần TikTok trả dư vào 711', P - V, 0, 0, 0];
         if (P < 0.5 * V) return ['TikTok chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền TikTok vào 711', P, V, 0, 0];
         return ['TikTok trả thiếu – còn treo 131', 0, 0, V - P, 0];
       };
       const sums = [0, 0, 0, 0, 0, 0, 0];
-      bts.forEach((b, i) => { const n = i + 3, a = am[b.don] || [], V = a.length ? a.reduce((t, c) => t + (c.tien || 0), 0) : null, P = b.tien;
+      bts.forEach((b, i) => { const n = i + 3, a = am[b.don] || [], V = a.length ? a.reduce((t, c) => t + (c.tien || 0), 0) : null, P = b.tien, Gb = gOf(b.don);
         const row = bw.getRow(n); row.values = [b.shop, b.y, b.m, b.loai, b.id || null, b.don, dt(b.tao), dt(b.qt), P, a.map(c => c.soCT).join(', ') || null, a.map(c => c.eshop).join(', ') || null, [...new Set(a.map(c => c.cls).filter(Boolean))].join('; ') || null, V];
         row.getCell(6).numFmt = '@'; row.getCell(5).numFmt = '@';
         row.getCell(14).value = { formula: `IF(OR(M${n}="",I${n}=""),"",I${n}-M${n})`, result: (V !== null && P !== null) ? P - V : '' };
-        const st = P === null ? 'TikTok chưa trả' : V === null ? 'Chưa thấy trên AMIS' : Math.abs(P - V) < 1 ? 'Khớp' : P > V ? 'TikTok trả nhiều hơn AMIS' : 'TikTok trả ít hơn AMIS';
-        row.getCell(15).value = { formula: `IF(I${n}="","TikTok chưa trả",IF(M${n}="","Chưa thấy trên AMIS",IF(ABS(N${n})<1,"Khớp",IF(N${n}>0,"TikTok trả nhiều hơn AMIS","TikTok trả ít hơn AMIS"))))`, result: st };
-        const R = rule(P, V, b.loai);
-        row.getCell(16).value = { formula: `IF(I${n}="","Có phiếu, TikTok chưa trả – còn treo 131",IF(M${n}="",IF(OR(ISNUMBER(SEARCH("bồi thường",D${n})),ISNUMBER(SEARCH("reimbursement",D${n})),ISNUMBER(SEARCH("compensation",D${n}))),"Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)","Hoàn phí, không có phiếu – vào 711"),IF(I${n}>=M${n},"Đã xuất – phần TikTok trả dư vào 711",IF(I${n}<0.5*M${n},"TikTok chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền TikTok vào 711","TikTok trả thiếu – còn treo 131"))))`, result: R[0] };
+        const st = P === null ? 'TikTok chưa trả' : V === null ? (Gb && P >= Gb - 1 ? 'Chưa xuất bồi thường 100%' : 'Chưa thấy trên AMIS') : Math.abs(P - V) < 1 ? 'Khớp' : P > V ? 'TikTok trả nhiều hơn AMIS' : 'TikTok trả ít hơn AMIS';
+        row.getCell(15).value = { formula: `IF(I${n}="","TikTok chưa trả",IF(M${n}="",IF(AND(U${n}<>"",I${n}>=U${n}-1),"Chưa xuất bồi thường 100%","Chưa thấy trên AMIS"),IF(ABS(N${n})<1,"Khớp",IF(N${n}>0,"TikTok trả nhiều hơn AMIS","TikTok trả ít hơn AMIS"))))`, result: st };
+        const R = rule(P, V, b.loai, Gb);
+        row.getCell(21).value = Gb; row.getCell(21).numFmt = MON;
+        row.getCell(22).value = { formula: `IF(OR(U${n}="",I${n}=""),"",I${n}/U${n})`, result: Gb && P !== null ? P / Gb : '' }; row.getCell(22).numFmt = '0%';
+        const lv = !Gb ? 'Không thấy đơn gốc' : P === null ? '' : P > Gb + 1 ? 'Trên 100%' : P >= Gb - 1 ? '100%' : 'Dưới 100%';
+        row.getCell(23).value = { formula: `IF(U${n}="","Không thấy đơn gốc",IF(I${n}="","",IF(I${n}>U${n}+1,"Trên 100%",IF(I${n}>=U${n}-1,"100%","Dưới 100%"))))`, result: lv };
+        row.getCell(16).value = { formula: `IF(I${n}="","Có phiếu, TikTok chưa trả – còn treo 131",IF(M${n}="",IF(IF(U${n}="",OR(ISNUMBER(SEARCH("bồi thường",D${n})),ISNUMBER(SEARCH("reimbursement",D${n})),ISNUMBER(SEARCH("compensation",D${n}))),I${n}>=U${n}-1),IF(U${n}="","Chưa có phiếu – vào 711 (kiểm tra: bồi thường toàn bộ thì xuất phiếu)","Bồi thường 100% chưa có phiếu – hàng không về kho: xuất hóa đơn; hàng đã về kho: Nợ 131/Có 711"),IF(U${n}="","Hoàn phí, không có phiếu – vào 711","Bồi thường dưới 100% – Nợ 131/Có 711")),IF(I${n}>=M${n},"Đã xuất – phần TikTok trả dư vào 711",IF(I${n}<0.5*M${n},"TikTok chỉ hoàn phí – phiếu xuất nhầm: trừ doanh thu, tiền TikTok vào 711","TikTok trả thiếu – còn treo 131"))))`, result: R[0] };
         row.getCell(17).value = { formula: `IF(I${n}="",0,IF(M${n}="",I${n},IF(I${n}>=M${n},I${n}-M${n},IF(I${n}<0.5*M${n},I${n},0))))`, result: R[1] };
         row.getCell(18).value = { formula: `IF(OR(I${n}="",M${n}=""),0,IF(I${n}<0.5*M${n},M${n},0))`, result: R[2] };
         row.getCell(19).value = { formula: `IF(M${n}="",0,IF(I${n}="",M${n},IF(AND(I${n}<M${n},I${n}>=0.5*M${n}),M${n}-I${n},0)))`, result: R[3] };
-        row.getCell(20).value = { formula: `IF(AND(M${n}="",I${n}<>""),IF(OR(ISNUMBER(SEARCH("bồi thường",D${n})),ISNUMBER(SEARCH("reimbursement",D${n})),ISNUMBER(SEARCH("compensation",D${n}))),I${n},0),0)`, result: R[4] };
+        row.getCell(20).value = { formula: `IF(AND(M${n}="",I${n}<>""),IF(IF(U${n}="",OR(ISNUMBER(SEARCH("bồi thường",D${n})),ISNUMBER(SEARCH("reimbursement",D${n})),ISNUMBER(SEARCH("compensation",D${n}))),I${n}>=U${n}-1),I${n},0),0)`, result: R[4] };
         for (const c of [9, 13, 14, 17, 18, 19, 20]) row.getCell(c).numFmt = MON; for (const c of [7, 8]) row.getCell(c).numFmt = 'dd/mm/yyyy';
-        if (/^(Chưa có phiếu|TikTok chỉ|TikTok trả thiếu|Có phiếu)/.test(R[0])) row.getCell(16).font = { name: F, color: { argb: 'FFC00000' } };
+        if (/^(Chưa có phiếu|TikTok chỉ|TikTok trả thiếu|Có phiếu|Bồi thường 100%)/.test(R[0])) row.getCell(16).font = { name: F, color: { argb: 'FFC00000' } };
+        if (st === 'Chưa xuất bồi thường 100%') { row.getCell(15).font = { name: F, bold: true, color: { argb: 'FFC00000' } }; row.getCell(15).fill = fill('FCE4D6'); }
         { const k = b.shop + '|' + b.y + '|' + b.m, g = btAgg[k] = btAgg[k] || { P: 0, V: 0, dc: 0, tru: 0, notes: [], n711: 0 }; g.P += P || 0; g.V += V || 0; g.dc += R[1]; g.tru += R[2];
           const vn = x => Math.round(x).toLocaleString('vi-VN'), ct = a.map(c => c.soCT).join('+') || '';
           if (R[2]) g.notes.push(`Trừ DT ${ct} ${vn(V)} (TikTok chỉ hoàn phí ${vn(P)}, ĐH ${b.don})`);
@@ -1138,9 +1167,9 @@ const CORE = (function () {
         sums[0] += P || 0; sums[1] += V || 0; sums[2] += R[1]; sums[3] += R[2]; sums[4] += R[3]; sums[5] += R[4];
       });
       for (const [c, v] of [[9, sums[0]], [13, sums[1]], [17, sums[2]], [18, sums[3]], [19, sums[4]], [20, sums[5]]]) { const L_ = COLS[c - 1]; const cell = bw.getCell(1, c); cell.value = { formula: `SUBTOTAL(109,${L_}3:${L_}${nb})`, result: v }; cell.numFmt = MON; }
-      for (let c = 1; c <= 20; c++) { bw.getCell(1, c).fill = fill('FFF2CC'); bw.getCell(1, c).font = { name: F, bold: true }; }
-      btN = nb; bw.getRow(2).height = 32; bw.autoFilter = { from: { row: 2, column: 1 }, to: { row: nb, column: 20 } }; bw.views = [{ state: 'frozen', xSplit: 1, ySplit: 2 }];
-      [22, 7, 8, 28, 21, 21, 11, 12, 14, 22, 17, 30, 13, 15, 24, 44, 13, 13, 13, 15].forEach((w, i) => bw.getColumn(i + 1).width = w);
+      for (let c = 1; c <= 23; c++) { bw.getCell(1, c).fill = fill('FFF2CC'); bw.getCell(1, c).font = { name: F, bold: true }; }
+      btN = nb; bw.getRow(2).height = 32; bw.autoFilter = { from: { row: 2, column: 1 }, to: { row: nb, column: 23 } }; bw.views = [{ state: 'frozen', xSplit: 1, ySplit: 2 }];
+      [22, 7, 8, 28, 21, 21, 11, 12, 14, 22, 17, 30, 13, 15, 24, 44, 13, 13, 13, 15, 14, 11, 16].forEach((w, i) => bw.getColumn(i + 1).width = w);
       if (!(compList || []).length) bw.getCell('J1').value = 'Chưa nạp danh sách bồi thường có giá AMIS nên chưa so được';
       // Bảng hạch toán theo tháng (shop × tháng) để so với 711 trên AMIS
       hs.getCell('A1').value = 'HẠCH TOÁN BỒI THƯỜNG TIKTOK THEO NGUYÊN TẮC'; hs.getCell('A1').font = { name: F, bold: true, size: 13 };
@@ -1152,7 +1181,7 @@ const CORE = (function () {
       const S2 = `'Bồi thường TikTok'!`, rg = c => `${S2}$${c}$3:$${c}$${nb}`;
       keys.forEach((k, i) => { const n = i + 5, [sh, ym] = k.split('|'); const y = Math.floor(+ym / 100), m = +ym % 100; const crit = `${rg('A')},$A${n},${rg('B')},$B${n},${rg('C')},$C${n}`;
         const mine = bts.filter(b => b.shop === sh && b.y === y && b.m === m);
-        const rr = mine.map(b => { const a = am[b.don] || []; return rule(b.tien, a.length ? a.reduce((t, c) => t + (c.tien || 0), 0) : null, b.loai); });
+        const rr = mine.map(b => { const a = am[b.don] || []; return rule(b.tien, a.length ? a.reduce((t, c) => t + (c.tien || 0), 0) : null, b.loai, gOf(b.don)); });
         const row = hs.getRow(n); row.values = [sh, y, m];
         row.getCell(4).value = { formula: `COUNTIFS(${crit})`, result: mine.length };
         row.getCell(5).value = { formula: `SUMIFS(${rg('I')},${crit})`, result: mine.reduce((t, b) => t + (b.tien || 0), 0) };
@@ -1166,6 +1195,58 @@ const CORE = (function () {
       for (let c = 1; c <= 11; c++) { hs.getCell(tr, c).fill = fill('DCE6F2'); hs.getCell(tr, c).border = border; }
       [22, 7, 7, 9, 15, 15, 14, 14, 16, 18, 16].forEach((w, i) => hs.getColumn(i + 1).width = w); hs.views = [{ state: 'frozen', ySplit: 4 }];
       hs.autoFilter = { from: { row: 4, column: 1 }, to: { row: Math.max(tr - 1, 5), column: 11 } };
+    }
+    // Đối chiếu phí – hóa đơn TikTok: phí phải có hóa đơn = Tổng phí − hoa hồng liên kết + ship khách trả + hoàn phí SFR
+    {
+      const invIn = {}; // số hóa đơn từ bảng kê hóa đơn TikTok (nếu có chọn file)
+      (extra.invRows || []).forEach(x => { if (!x.shop || !x.y) return; const k = x.shop + '|' + tkKey(x.y, x.m), o = invIn[k] = invIn[k] || { mdv: 0, mgg: 0, n: 0, so: [] }; if (x.tien < 0 || /giảm/i.test(x.loai)) o.mgg += Math.abs(x.tien); else o.mdv += x.tien; o.n++; o.so.push(x.so); });
+      const fr = recs.filter(r => r.fc).sort((a, b) => a.shop.localeCompare(b.shop, 'vi', { numeric: true }) || (a.y * 100 + a.m) - (b.y * 100 + b.m));
+      fi.getCell('A1').value = 'ĐỐI CHIẾU PHÍ TIKTOK TRÊN INCOME VỚI HÓA ĐƠN PHÍ TỪNG THÁNG'; fi.getCell('A1').font = { name: F, bold: true, size: 13 };
+      fi.getCell('A2').value = 'Phí phải có hóa đơn = Tổng phí − Hoa hồng liên kết (2 cột hoa hồng liên kết, không có hóa đơn: Nợ 6421/Có 131, chi phí không hợp lý) + Ship khách trả (chi phí vận chuyển của khách hàng trừ phần được hoàn lại) + Hoàn phí SFR. Nhập hóa đơn phí (MDV) và hóa đơn điều chỉnh giảm (MGG) theo tháng của ngày hóa đơn vào 2 cột vàng, hoặc chọn kèm bảng kê hóa đơn TikTok để tự điền.';
+      fi.getCell('A2').font = { name: F, italic: true, size: 9, color: { argb: 'FF7F7F7F' } }; fi.getCell('A2').alignment = { wrapText: true, vertical: 'top' }; fi.mergeCells('A2:N2'); fi.getRow(2).height = 42;
+      hd(fi, 4, ['Shop', 'Năm', 'Tháng', 'Tổng phí trên income', 'Hoa hồng liên kết (không hóa đơn)', 'Ship khách trả', 'Hoàn phí SFR', 'Phí phải có hóa đơn', 'Hóa đơn phí (MDV)', 'Hóa đơn điều chỉnh giảm (MGG)', 'Hóa đơn thuần', 'Chênh lệch (hóa đơn − income)', 'Tình trạng', 'Nguồn số hóa đơn'], '1F4E78');
+      [9, 10].forEach(c => fi.getCell(4, c).fill = fill('BF8F00')); fi.getRow(4).height = 36;
+      const sums = Array(12).fill(0); let nOk = 0, nBad = 0, nNo = 0;
+      fr.forEach((r, i) => { const n = i + 5, f = r.fc, k = r.shop + '|' + tkKey(r.y, r.m);
+        const D = -f.N, E = -((f.AA || 0) + (f.AD || 0)), Fv = (f.T || 0) + (f.V || 0), Gv = f.W || 0, H = D - E + Fv + Gv;
+        const bk = invIn[k], old = (extra.inv || {})[k];
+        const mdv = bk ? bk.mdv : old ? old.mdv : null, mgg = bk ? bk.mgg : old ? old.mgg : null;
+        const src = bk ? 'Bảng kê: ' + bk.n + ' chứng từ' : old ? (old.src || 'Nhập tay') : '';
+        const K = mdv === null && mgg === null ? null : (mdv || 0) - (mgg || 0), L = K === null ? null : K - H;
+        const st = K === null ? 'Chưa nhập hóa đơn' : Math.abs(L) < 1 ? 'Khớp' : L > 0 ? 'Hóa đơn nhiều hơn income' : 'Hóa đơn ít hơn income';
+        if (K === null) nNo++; else if (Math.abs(L) < 1) nOk++; else nBad++;
+        const row = fi.getRow(n); row.values = [r.shop, r.y, r.m, D, E, Fv, Gv];
+        row.getCell(8).value = { formula: `D${n}-E${n}+F${n}+G${n}`, result: H };
+        if (mdv !== null) row.getCell(9).value = mdv; if (mgg !== null) row.getCell(10).value = mgg;
+        row.getCell(11).value = { formula: `IF(AND(I${n}="",J${n}=""),"",N(I${n})-N(J${n}))`, result: K === null ? '' : K };
+        row.getCell(12).value = { formula: `IF(K${n}="","",K${n}-H${n})`, result: L === null ? '' : L };
+        row.getCell(13).value = { formula: `IF(K${n}="","Chưa nhập hóa đơn",IF(ABS(L${n})<1,"Khớp",IF(L${n}>0,"Hóa đơn nhiều hơn income","Hóa đơn ít hơn income")))`, result: st };
+        row.getCell(14).value = src || null;
+        for (const c of [9, 10]) { row.getCell(c).fill = fill('FFF2CC'); row.getCell(c).font = { name: F, color: { argb: 'FF0000FF' } }; }
+        row.getCell(13).font = { name: F, bold: st !== 'Khớp', color: { argb: st === 'Khớp' ? 'FF375623' : st === 'Chưa nhập hóa đơn' ? 'FF7F7F7F' : 'FFC00000' } };
+        for (let c = 4; c <= 12; c++) row.getCell(c).numFmt = MON; for (let c = 1; c <= 14; c++) row.getCell(c).border = border;
+        [D, E, Fv, Gv, H].forEach((v, j) => sums[j] += v);
+        if (f.miss && f.miss.length) row.getCell(14).value = (src ? src + ' · ' : '') + 'File income thiếu cột: ' + f.miss.join(', ');
+      });
+      const tr = fr.length + 5; fi.getCell(`A${tr}`).value = 'CỘNG (theo bộ lọc)'; fi.getCell(`A${tr}`).font = { name: F, bold: true };
+      for (let c = 4; c <= 12; c++) { const L_ = COLS[c - 1]; const cell = fi.getCell(tr, c); cell.value = { formula: `SUBTOTAL(109,${L_}5:${L_}${tr - 1})` }; cell.numFmt = MON; cell.font = { name: F, bold: true }; }
+      for (let c = 1; c <= 14; c++) { fi.getCell(tr, c).fill = fill('DCE6F2'); fi.getCell(tr, c).border = border; }
+      [22, 7, 7, 17, 17, 14, 14, 17, 17, 17, 17, 17, 22, 30].forEach((w, i) => fi.getColumn(i + 1).width = w);
+      fi.views = [{ state: 'frozen', xSplit: 1, ySplit: 4 }]; fi.autoFilter = { from: { row: 4, column: 1 }, to: { row: Math.max(tr - 1, 5), column: 14 } };
+      if (!fr.length) fi.getCell('A5').value = 'Chưa có tháng nào đọc được sheet Chi tiết đơn hàng (cột Tổng phí) nên chưa đối chiếu được.';
+      feeInvStat = { ok: nOk, bad: nBad, no: nNo, n: fr.length };
+    }
+    // Giá bán đơn TikTok: lưu giá các đơn 4 tháng gần nhất để tháng sau so tiền bồi thường với giá bán đơn gốc
+    {
+      const gp = wb.addWorksheet(TK_GIA), all = {};
+      Object.entries(extra.gia || {}).forEach(([id, g]) => all[id] = g);
+      recs.forEach(r => Object.entries(r.gia || {}).forEach(([id, v]) => { if (!all[id] || v > all[id].v) all[id] = { shop: r.shop, y: r.y, m: r.m, v }; }));
+      const maxK = recs.length ? Math.max(...recs.map(r => tkKey(r.y, r.m))) : 0;
+      const keep = Object.entries(all).filter(([, g]) => tkKey(g.y, g.m) > maxK - 4).sort((a, b) => a[1].shop.localeCompare(b[1].shop) || tkKey(a[1].y, a[1].m) - tkKey(b[1].y, b[1].m));
+      gp.getCell('A1').value = 'Giá bán các đơn TikTok 4 tháng gần nhất (Tổng phụ sau giảm giá của người bán). Bước 05 dùng để so tiền bồi thường với giá bán đơn gốc, không cần sửa.'; gp.getCell('A1').font = { name: F, italic: true, color: { argb: 'FF7F7F7F' } };
+      hd(gp, 2, ['Shop', 'Năm', 'Tháng', 'Mã đơn hàng', 'Giá bán (sau giảm giá của người bán)'], '7F7F7F');
+      keep.forEach(([id, g], i) => { const row = gp.getRow(i + 3); row.values = [g.shop, g.y, g.m, id, g.v]; row.getCell(4).numFmt = '@'; row.getCell(5).numFmt = MON; });
+      gp.autoFilter = { from: { row: 2, column: 1 }, to: { row: Math.max(keep.length + 2, 3), column: 5 } }; gp.views = [{ state: 'frozen', ySplit: 2 }]; [24, 8, 8, 24, 20].forEach((w, i) => gp.getColumn(i + 1).width = w);
     }
     // Số dư đầu kỳ
     ob.getCell('A1').value = 'SỐ DƯ TRƯỚC THÁNG ĐẦU TIÊN CỦA MỖI SHOP TIKTOK'; ob.getCell('A1').font = { name: F, bold: true, size: 13 };
@@ -1220,6 +1301,8 @@ const CORE = (function () {
     sm.views = [{ state: 'frozen', xSplit: 3, ySplit: 4 }]; sm.autoFilter = { from: { row: 4, column: 1 }, to: { row: last - 1, column: NC } };
     const warn = res.filter(s => s.un > 0.5).map(s => s.shop + ': ' + Math.round(s.un).toLocaleString('vi-VN'));
     const notes = ['CÁCH ĐỌC', 'Mỗi dòng là một shop TikTok trong một tháng, lấy từ file income TikTok (sheet báo cáo và sheet lịch sử rút tiền).', 'Tổng lệnh rút trong file = cộng mọi dòng Withdrawal ở sheet Lịch sử rút tiền của tháng đó, để đối chiếu thẳng với file.', 'Đã rút trong tháng chỉ tính phần thuộc tiền của chính tháng đó (lệnh rút đầu tháng thường trả nốt tiền tháng trước nên không tính).', 'Lệnh rút được trừ vào tháng cũ nhất chưa rút hết trước (phần dư mới tính sang tháng sau). Cột Còn chưa rút phải bằng 0 với mọi tháng đã có lệnh rút bù ở tháng sau.', 'Số dư trước tháng đầu: xem sheet Số dư đầu kỳ TikTok (nhập tay hoặc để trống để tự suy ra).', 'Tháng sau: mở trang web, chọn file này làm dữ liệu cũ của TikTok rồi chọn file income TikTok của tháng mới.'];
+    notes.push('Sheet "Bồi thường TikTok" có thêm 3 cột cuối: Giá bán đơn gốc (Tổng phụ sau giảm giá của người bán của đơn liên quan), % TikTok trả so với giá bán và Mức bồi thường. TikTok trả đủ 100% mà AMIS chưa có phiếu thì cột Tình trạng báo đỏ "Chưa xuất bồi thường 100%": hàng không về kho thì xuất hóa đơn, đã về kho thì Nợ 131/Có 711. Dưới 100% thì Nợ 131/Có 711.');
+    if (feeInvStat) notes.push('Sheet "' + TK_FEEINV + '": ' + feeInvStat.n + ' shop-tháng, ' + feeInvStat.ok + ' khớp, ' + feeInvStat.bad + ' lệch, ' + feeInvStat.no + ' chưa nhập hóa đơn. Phí phải có hóa đơn = Tổng phí − Hoa hồng liên kết + Ship khách trả + Hoàn phí SFR, so với hóa đơn phí (MDV) trừ hóa đơn điều chỉnh giảm (MGG) theo tháng của ngày hóa đơn. Số hóa đơn nhập tay được giữ lại cho lần chạy sau.');
     if (warn.length) notes.push('CẢNH BÁO: tiền rút nhiều hơn quyết toán đã nạp (' + warn.join('; ') + '). Kiểm tra số dư đầu kỳ.');
     notes.splice(1, 0, 'Cột A "Mã số" lấy từ danh sách mã số shop ở trang Cài đặt.');
     if (FEES.length) notes.splice(2, 0, 'Từng khoản phí (các cột ngay sau cột Phí): ' + FEES.join(', ') + '. Cộng các cột này luôn bằng cột Phí. "Phí vận chuyển của người bán" và "Hoa hồng liên kết" là dòng tổng trong file TikTok (đã gồm các dòng con), rê chuột vào tiêu đề để xem gồm những gì.');
@@ -1397,9 +1480,20 @@ const CORE = (function () {
       const rows = btRows(buf, 40);
       if (btFindHeader(rows, ['STT', 'Số chứng từ eShop', 'Phân loại'])) return 'comp';
       if (btFindHeader(rows, ['Ngày hạch toán', 'Số chứng từ', 'Số chứng từ eShop', 'Khách hàng', 'Diễn giải', 'Tổng tiền thanh toán'])) return 'sales';
+      if (btFindHeader(rows, ['Tên gian hàng', 'Ngày', 'Tổng thanh toán'])) return 'tkinv';
       if (btFindHeader(rows, ['Số hóa đơn', 'Ghi chú'])) return 'bangke';
     } catch (e) { }
     return 'unknown';
+  }
+  // Bảng kê hóa đơn phí TikTok (theo dõi thuế nhà thầu): Tên gian hàng, Số hóa đơn / chứng từ, Ngày, Loại chứng từ, Tổng thanh toán
+  function readTkInv(buf) {
+    const rows = btRows(buf); const h = btFindHeader(rows, ['Tên gian hàng', 'Ngày', 'Tổng thanh toán']); if (!h) throw new Error('Bảng kê hóa đơn TikTok: không thấy dòng tiêu đề (Tên gian hàng, Ngày, Tổng thanh toán).');
+    const g = (r, n) => { const p = h.up.indexOf(bKey(n)); return p >= 0 ? r[p] : ''; }; const out = [];
+    for (let i = h.row + 1; i < rows.length; i++) { const r = rows[i]; const gh = bT(g(r, 'Tên gian hàng')); if (!gh || !/tiktok/i.test(gh)) continue;
+      const d = bParseDate(g(r, 'Ngày')); if (!d) continue;
+      let shop = bKey(gh.split(' - ')[0]).replace(/\s+/g, ' '); if (shop === 'TIKTOK') shop = 'TIKTOK 1'; if (shop === 'TIKTOK PHILIS') shop = 'TIKTOK PHILIPS';
+      out.push({ shop, y: d.y, m: d.m, so: bT(g(r, 'Số hóa đơn / chứng từ')) || bT(g(r, 'Số hóa đơn')), loai: bT(g(r, 'Loại chứng từ')), tien: bNum(g(r, 'Tổng thanh toán')) }); }
+    return out;
   }
   function readCompList(buf) {
     const rows = btRows(buf); const h = btFindHeader(rows, ['STT', 'Số chứng từ eShop', 'Tổng tiền thanh toán']); if (!h) throw new Error('File bồi thường có giá: không thấy dòng tiêu đề (STT, Số chứng từ eShop, Tổng tiền thanh toán).');
@@ -1434,7 +1528,7 @@ const CORE = (function () {
     return wb;
   }
 
-  return { KNOWN_SHOPS, ALIAS, ymLabel, normShop, resolveShop, parseFileName, detectKind, readBase, readIncome, readBalance, mergeData, compute, buildWorkbook, buildInvoiceWorkbook, BT_HEADERS, sniffKind, readCompList, readBanHangRows, readBangKeNotes, btLookupFromData, btBuildNew, btMerge, compListToVouchers, buildCompListWorkbook, bKey, bDateStr, SHOP_DISPLAY, readSales, salesShop, matchVouchers, classify, labelYm, parseIds, oidOf, readTikTok, computeTikTok, readTikTokBase, buildTikTokWorkbook, buildPayoutWorkbook, tkKey, tkShopName };
+  return { KNOWN_SHOPS, ALIAS, ymLabel, normShop, resolveShop, parseFileName, detectKind, readBase, readIncome, readBalance, mergeData, compute, buildWorkbook, buildInvoiceWorkbook, BT_HEADERS, sniffKind, readCompList, readBanHangRows, readBangKeNotes, btLookupFromData, btBuildNew, btMerge, compListToVouchers, buildCompListWorkbook, bKey, bDateStr, SHOP_DISPLAY, readSales, salesShop, matchVouchers, classify, labelYm, parseIds, oidOf, readTikTok, computeTikTok, readTikTokBase, readTkInv, buildTikTokWorkbook, buildPayoutWorkbook, tkKey, tkShopName };
 })();
 if (typeof module !== 'undefined') module.exports = CORE;
 
@@ -1566,7 +1660,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
         if (kind === 'base') { await loadBase(f.name, buf); continue; }
         if (kind === 'tkbase') { await loadTkBase(f.name, buf); continue; }
         if (items.some(x => x.name === f.name && x.size === f.size)) continue;
-        if (kind === 'comp' || kind === 'sales' || kind === 'bangke' || kind === 'orders') { items.push({ name: f.name, size: f.size, buf, kind, shop: '-', ym: 0 }); }
+        if (kind === 'comp' || kind === 'sales' || kind === 'bangke' || kind === 'orders' || kind === 'tkinv') { items.push({ name: f.name, size: f.size, buf, kind, shop: '-', ym: 0 }); }
         else if (kind === 'tiktok') {
           const rec = CORE.readTikTok(buf, f.name);
           items.push({ name: f.name, size: f.size, kind, rec, shop: rec.shop, ym: rec.y * 100 + rec.m });
@@ -1595,16 +1689,16 @@ if (typeof module !== 'undefined') module.exports = CORE;
   }
 
   function renderItems() {
-    const box = $('#items'); const real = items.filter(i => ['income', 'balance', 'tiktok', 'comp', 'sales', 'bangke', 'orders'].includes(i.kind));
+    const box = $('#items'); const real = items.filter(i => ['income', 'balance', 'tiktok', 'comp', 'sales', 'bangke', 'orders', 'tkinv'].includes(i.kind));
     const dl = '<datalist id="shopList">' + knownShops().map(s => '<option value="' + esc(s) + '">').join('') + '</datalist>';
     if (!items.length) { box.innerHTML = '<p class="muted">Chưa có file nào. Chọn thư mục hoặc nhiều file ở trên.</p>'; $('#runBtn').disabled = true; return; }
     let h = dl + '<div class="tablewrap"><table class="grid"><thead><tr><th>File</th><th>Loại</th><th>Shop</th><th>Tháng</th><th></th></tr></thead><tbody>';
     items.forEach((it, i) => {
-      const kind = it.kind === 'income' ? 'Shopee - Income' : it.kind === 'balance' ? 'Shopee - báo cáo ví' : it.kind === 'tiktok' ? 'TikTok - income' : it.kind === 'comp' ? 'Danh sách bồi thường có giá' : it.kind === 'sales' ? 'Bán hàng (MISA)' : it.kind === 'bangke' ? 'Bảng kê hóa đơn' : it.kind === 'orders' ? 'Báo cáo đơn Shopee' : 'Không nhận diện';
-      const noKey = ['unknown', 'comp', 'sales', 'bangke', 'orders'].includes(it.kind); const ok = noKey ? '' : (!it.shop || !it.ym ? ' bad' : '');
+      const kind = it.kind === 'tkinv' ? 'Bảng kê hóa đơn TikTok' : it.kind === 'income' ? 'Shopee - Income' : it.kind === 'balance' ? 'Shopee - báo cáo ví' : it.kind === 'tiktok' ? 'TikTok - income' : it.kind === 'comp' ? 'Danh sách bồi thường có giá' : it.kind === 'sales' ? 'Bán hàng (MISA)' : it.kind === 'bangke' ? 'Bảng kê hóa đơn' : it.kind === 'orders' ? 'Báo cáo đơn Shopee' : 'Không nhận diện';
+      const noKey = ['unknown', 'comp', 'sales', 'bangke', 'orders', 'tkinv'].includes(it.kind); const ok = noKey ? '' : (!it.shop || !it.ym ? ' bad' : '');
       h += '<tr class="' + (it.kind === 'unknown' ? 'dim' : '') + '"><td class="fname" title="' + esc(it.name) + '">' + esc(it.name) + '</td><td><span class="tag ' + it.kind + '">' + kind + '</span></td>';
       if (it.kind === 'unknown') h += '<td colspan="2" class="muted">' + esc(it.err || 'Bỏ qua file này') + '</td>';
-      else if (noKey) h += '<td colspan="2" class="muted">' + (it.kind === 'comp' ? 'Dùng để nhận đơn bồi thường 100% (sàn xuất)' : it.kind === 'orders' ? 'Lấy SKU cho sheet Đơn trả hàng' : it.kind === 'sales' ? 'Phiếu bán hàng, cần kèm Bảng kê hóa đơn để lọc bồi thường' : 'Ghi chú khiếu nại/bồi thường theo số hóa đơn') + '</td>';
+      else if (noKey) h += '<td colspan="2" class="muted">' + (it.kind === 'tkinv' ? 'Tự điền hóa đơn phí TikTok để đối chiếu với income' : it.kind === 'comp' ? 'Dùng để nhận đơn bồi thường 100% (sàn xuất)' : it.kind === 'orders' ? 'Lấy SKU cho sheet Đơn trả hàng' : it.kind === 'sales' ? 'Phiếu bán hàng, cần kèm Bảng kê hóa đơn để lọc bồi thường' : 'Ghi chú khiếu nại/bồi thường theo số hóa đơn') + '</td>';
       else h += '<td><input list="' + (it.kind === 'tiktok' ? '' : 'shopList') + '" class="inp' + ok + '" data-i="' + i + '" data-f="shop" value="' + esc(it.shop) + '"></td><td><input type="month" class="inp' + ok + '" data-i="' + i + '" data-f="ym" value="' + (it.ym ? Math.floor(it.ym / 100) + '-' + pad2(it.ym % 100) : '') + '"></td>';
       h += '<td><button class="x" data-del="' + i + '" aria-label="Bỏ file">×</button></td></tr>';
     });
@@ -1754,7 +1848,8 @@ if (typeof module !== 'undefined') module.exports = CORE;
   $('#dlTikTok').addEventListener('click', async () => {
     try {
       setStatus('Đang tạo file TikTok...'); await tick(); const res = tkRes();
-      const wb = await CORE.buildTikTokWorkbook(result.tkS, tkOpen, res, result.compList); const blob = new Blob([await wb.xlsx.writeBuffer()], { type: XLSX_MIME });
+      const invRows = []; items.filter(i => i.kind === 'tkinv' && i.buf).forEach(i => { try { invRows.push(...CORE.readTkInv(i.buf)); } catch (e) { } });
+      const wb = await CORE.buildTikTokWorkbook(result.tkS, tkOpen, res, result.compList, { gia: tkBase ? tkBase.GIA : null, inv: tkBase ? tkBase.INV : null, invRows }); const blob = new Blob([await wb.xlsx.writeBuffer()], { type: XLSX_MIME });
       const mx = Math.max(...res.flatMap(s => s.rows.map(x => x.y * 100 + x.m)));
       await saveBlob(blob, 'tong_hop_tiktok_den_thang_' + pad2(mx % 100) + '_' + Math.floor(mx / 100) + '.xlsx');
     } catch (e) { setStatus('Có lỗi: ' + (e.message || e), 'warn'); }
