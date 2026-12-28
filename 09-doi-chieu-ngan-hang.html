@@ -1251,6 +1251,13 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     if (to_mau) for (let i = 0; i < dong.length; i++) to_mau(i, i + 1);
   }
 
+  // giao dịch thẻ tín dụng trên sao kê, ví dụ "GD thanh toan tai FACEBK *J6Y6XLWVP4, the 7917", "Phi GD MOTO tai ANTHROPIC* CLAUDE SUB, the 7917"
+  function the_tin_dung(mo_ta) {
+    const m = /^\s*(phi\s+)?gd\s+(?:thanh\s*toan|moto)\s+tai\s+(.+?),\s*the\s+(\d{3,6})\s*$/i.exec(bo_dau(String(mo_ta || '')));
+    if (!m) return '';
+    const noi = /tai\s+(.+?),\s*the\s+\d+\s*$/i.exec(String(mo_ta))?.[1] || m[2];
+    return (m[1] ? 'Phí thanh toán bằng thẻ tín dụng' : 'Thanh toán bằng thẻ tín dụng') + ` (thẻ ${m[3]}, tại ${noi.trim()})`;
+  }
   function ghi_sao_ke_to_mau(wbw, sk, credits, debits, stk_chon) {
     const rows = sk.rows, hi = sk.hi, S = sk.S;
     const ncols = Math.max(0, ...rows.map((r) => r.length));
@@ -1273,9 +1280,11 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     // tiền chi trên sao kê chưa lên phiếu chi
     let n_chi_thieu = 0;
     for (const d of debits || []) {
-      if (d.stk !== sk.stk || d.dc || (stk_chon && !stk_chon.has(chuan_stk(d.stk)))) continue;
+      if (d.stk !== sk.stk) continue;
+      const ttd = the_tin_dung(d.mo_ta);
+      if (d.dc || (stk_chon && !stk_chon.has(chuan_stk(d.stk)))) { if (ttd) ws.set(d.dong, cot_kt, ttd); continue; }
       const i = d.dong, fill = d.th ? F.TIM_NHAT : F.TIM;
-      ws.set(i, cot_kt, d.th ? 'CHI - TỔNG HỢP CÓ PHIẾU, CHƯA VÀO AMIS - ' + mo_ta_phieu(d.th) : 'CHI - CHƯA CÓ PHIẾU CHI (cả AMIS lẫn tổng hợp)');
+      ws.set(i, cot_kt, (d.th ? 'CHI - TỔNG HỢP CÓ PHIẾU, CHƯA VÀO AMIS - ' + mo_ta_phieu(d.th) : 'CHI - CHƯA CÓ PHIẾU CHI (cả AMIS lẫn tổng hợp)') + (ttd ? ' - ' + ttd : ''));
       for (let j = 0; j <= cot_kt; j++) ws.st(i, j, { fill }); if (!d.th) ws.st(i, cot_kt, { font: CHU_DAM });
       n_chi_thieu++;
     }
@@ -1500,9 +1509,9 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
 
     // --- sao kê chi chưa có phiếu
     const sk_thua = sortBy(debits, (d) => [d.stk, d.ngay]).filter((d) => !d.th && !d.dc && stk_chon.has(chuan_stk(d.stk)))
-      .map((d) => [d.stk, new XDate(d.ngay), d.no, d.mo_ta, d.dung_stk, d.dung_ten]);
+      .map((d) => [d.stk, new XDate(d.ngay), d.no, d.mo_ta, d.dung_stk, d.dung_ten, the_tin_dung(d.mo_ta) || null]);
     const ws5 = w.sheet('SK chi chua co phieu');
-    ghi_bang(ws5, ['STK', 'Ngày', 'Số tiền chi', 'Nội dung sao kê', 'TK đối ứng', 'Tên đối ứng'], sk_thua, [18, 12, 16, 80, 20, 34]);
+    ghi_bang(ws5, ['STK', 'Ngày', 'Số tiền chi', 'Nội dung sao kê', 'TK đối ứng', 'Tên đối ứng', 'Ghi chú'], sk_thua, [18, 12, 16, 80, 20, 34, 52]);
     for (let r = 1; r < ws5.nrows(); r++) { ws5.st(r, 1, { numFmt: 'dd/mm/yyyy' }); ws5.st(r, 2, { numFmt: '#,##0' }); }
 
     // --- phiếu trong AMIS không thấy trên sao kê
