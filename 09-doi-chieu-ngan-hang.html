@@ -1546,8 +1546,8 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
       const w3 = opts.writer(); const wt = w3.sheet('The tin dung');
       const dong_ttd = ds_ttd.map((d) => {
         const phi = /^\s*phi\b/i.test(bo_dau(d.mo_ta)), [noi, nhom] = noi_ttd(d.mo_ta), thang = dmy(d.ngay).slice(3).replace('/', '.');
-        const gc = d.dc ? 'Đã có phiếu AMIS: ' + mo_ta_phieu(d.dc) : d.th ? 'Tổng hợp có phiếu, chưa vào AMIS: ' + mo_ta_phieu(d.th) : 'Chưa có phiếu chi';
-        return [new XDate(d.ngay), noi, d.mo_ta, phi ? 'Phí GD' : 'Thanh toán', d.no, false, !!d.dc, null,
+        const gc = [d.th ? 'Tổng hợp: ' + mo_ta_phieu(d.th) : 'Tổng hợp chưa có', d.dc ? 'AMIS: ' + mo_ta_phieu(d.dc) : 'AMIS chưa có'].join(' | ');
+        return [new XDate(d.ngay), noi, d.mo_ta, phi ? 'Phí GD' : 'Thanh toán', d.no, !!d.th, !!d.dc, null,
           (phi ? 'Phí giao dịch thẻ - ' : '') + nhom + ' - Tháng ' + thang, d.stk, gc];
       });
       ghi_bang(wt, ['Ngày', 'Nơi thanh toán', 'Diễn giải (theo sao kê)', 'Loại', 'Số tiền', 'Đã hạch toán BH', 'Đã hạch toán HĐ', 'Có hóa đơn', 'Chi tiết diễn giải', 'Tài khoản', 'Ghi chú'],
@@ -1556,7 +1556,7 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
       const n = dong_ttd.length + 1;
       wt.set(n + 1, 3, 'Tổng cộng'); wt.set(n + 1, 4, ds_ttd.reduce((t, d) => t + d.no, 0));
       wt.st(n + 1, 3, { font: CHU_DAM }); wt.st(n + 1, 4, { font: CHU_DAM, numFmt: '#,##0' });
-      wt.set(n + 3, 0, 'Dòng tô tím: chưa có phiếu chi ở cả AMIS lẫn tổng hợp. Tím nhạt: tổng hợp có phiếu, chưa vào AMIS. "Chi tiết diễn giải" là gợi ý, sửa lại trước khi chép sang file theo dõi chung. Copy từ dòng 2 đến dòng ' + n + ' (không lấy dòng Tổng cộng).');
+      wt.set(n + 3, 0, 'Đã hạch toán BH = khớp với file tổng hợp (So_tien_gui_ngan_hang_tong_hop); Đã hạch toán HĐ = khớp với AMIS. Dòng tô tím: chưa có ở cả tổng hợp lẫn AMIS. Tím nhạt: tổng hợp có, AMIS chưa có. "Chi tiết diễn giải" là gợi ý, sửa lại trước khi chép sang file theo dõi chung. Copy từ dòng 2 đến dòng ' + n + ' (không lấy dòng Tổng cộng).');
       wt.st(n + 3, 0, { font: { name: 'Arial', sz: 9, i: true, color: 'FF7F7F7F' } });
       files.push({ name: OUT.ttd, w: w3 });
     }
