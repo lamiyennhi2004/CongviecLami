@@ -104,6 +104,8 @@
       keep: { s: /^3\W*bao cao doi chieu/, msg: 'cần bắt đầu bằng “3. Báo cáo đối chiếu” để lần sau bước 09 bỏ qua file kết quả' } },
     { id: 'r10d', step: '09', re: /^4_Sao_ke_(.+)_to_mau\.xlsx$/i, to: '4. Sao kê {1} tô màu', ex: '4_Sao_ke_884_to_mau.xlsx',
       keep: { s: /^4\W*sao ke/, msg: 'cần bắt đầu bằng “4. Sao kê” để lần sau bước 09 bỏ qua file kết quả' } },
+    { id: 'r10f', step: '09', re: /^5_The_tin_dung\.xlsx$/i, to: '5. Thẻ tín dụng', ex: '5_The_tin_dung.xlsx',
+      keep: { s: /^5\W*the tin dung/, msg: 'cần bắt đầu bằng “5. Thẻ tín dụng” để lần sau bước 09 bỏ qua file kết quả' } },
     { id: 'r10e', step: '09', re: /^doi-chieu-ngan-hang-(.+)\.xlsx$/i, to: 'Đối chiếu ngân hàng {1}', ex: 'doi-chieu-ngan-hang-884.xlsx' }
   ];
   STEPS.sort(function (a, b) { return a.n < b.n ? -1 : 1; });

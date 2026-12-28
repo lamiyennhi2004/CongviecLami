@@ -216,7 +216,7 @@ footer p{max-width:920px;margin:0 auto 6px}
         <details class="more"><summary>Thêm tên ngân hàng cho STK mới (tuỳ chọn)</summary>
           <textarea id="tennh" placeholder="Mỗi dòng một tài khoản, ví dụ:&#10;0123456789 = Ngân hàng TMCP Á Châu - Cần Thơ" aria-label="Thêm tên ngân hàng theo số tài khoản"></textarea>
         </details>
-        <p class="outs">Kết quả trong thư mục <b>ket_qua_&lt;ngày giờ&gt;</b>: 1_Phieu_chi_nhap_AMIS, 2_Chuyen_tien_noi_bo_nhap_AMIS, 3_Bao_cao_doi_chieu, 4_Sao_ke_&lt;STK&gt;_to_mau.</p>
+        <p class="outs">Kết quả trong thư mục <b>ket_qua_&lt;ngày giờ&gt;</b>: 1_Phieu_chi_nhap_AMIS, 2_Chuyen_tien_noi_bo_nhap_AMIS, 3_Bao_cao_doi_chieu, 4_Sao_ke_&lt;STK&gt;_to_mau, 5_The_tin_dung (các khoản trả bằng thẻ tín dụng, cùng cột với file theo dõi để chép sang).</p>
         <div class="prog" hidden id="pg1"><i></i></div>
         <div class="pt" id="pt1" role="status"></div>
         <div class="done" id="dn1" hidden></div>
@@ -541,6 +541,7 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     nb: '2_Chuyen_tien_noi_bo_nhap_AMIS.xlsx',
     bc: '3_Bao_cao_doi_chieu.xlsx',
     sk: (stk) => `4_Sao_ke_${stk}_to_mau.xlsx`,
+    ttd: '5_The_tin_dung.xlsx',
   };
 
   /* =================== GIÁ TRỊ KIỂU PYTHON =================== */
@@ -1258,6 +1259,20 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     const noi = /tai\s+(.+?),\s*the\s+\d+\s*$/i.exec(String(mo_ta))?.[1] || m[2];
     return (m[1] ? 'Phí thanh toán bằng thẻ tín dụng' : 'Thanh toán bằng thẻ tín dụng') + ` (thẻ ${m[3]}, tại ${noi.trim()})`;
   }
+  // tên gọn nơi thanh toán và diễn giải gợi ý cho file theo dõi thẻ tín dụng
+  function noi_ttd(mo_ta) {
+    const t = /tai\s+(.+?),\s*the\s+\d+\s*$/i.exec(String(mo_ta || ''))?.[1]?.trim() || '';
+    const b = bo_dau(t);
+    if (/facebk|facebook|meta/.test(b)) return ['Facebook', 'Quảng cáo Facebook'];
+    if (/tiktok/.test(b)) return ['TikTok Ads (9PAY)', 'Quảng cáo TikTok'];
+    if (/google.*adws|google ads|adwords/.test(b)) return ['Google Ads', 'Quảng cáo Google'];
+    if (/google workspace|gsuite/.test(b)) return ['Google Workspace', 'Chi phí Google Workspace'];
+    if (/anthropic|claude/.test(b)) return ['Claude (Anthropic)', 'Chi phí Claude'];
+    if (/shopee/.test(b)) return ['Shopee', 'Quảng cáo Shopee'];
+    if (/lazada/.test(b)) return ['Lazada', 'Quảng cáo Lazada'];
+    if (/openai|chatgpt/.test(b)) return ['OpenAI', 'Chi phí OpenAI'];
+    return [t, t];
+  }
   function ghi_sao_ke_to_mau(wbw, sk, credits, debits, stk_chon) {
     const rows = sk.rows, hi = sk.hi, S = sk.S;
     const ncols = Math.max(0, ...rows.map((r) => r.length));
@@ -1525,6 +1540,26 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     for (const sk of theo_stk.values()) {
       const w2 = opts.writer(); ghi_sao_ke_to_mau(w2, sk, credits, debits, stk_chon); files.push({ name: OUT.sk(sk.stk), w: w2 });
     }
+    // --- thẻ tín dụng: cùng cột với file theo dõi chung, để copy dán sang
+    const ds_ttd = sortBy(debits.filter((d) => the_tin_dung(d.mo_ta) && stk_chon.has(chuan_stk(d.stk))), (d) => [d.ngay, -d.dong]);
+    if (ds_ttd.length) {
+      const w3 = opts.writer(); const wt = w3.sheet('The tin dung');
+      const dong_ttd = ds_ttd.map((d) => {
+        const phi = /^\s*phi\b/i.test(bo_dau(d.mo_ta)), [noi, nhom] = noi_ttd(d.mo_ta), thang = dmy(d.ngay).slice(3).replace('/', '.');
+        const gc = d.dc ? 'Đã có phiếu AMIS: ' + mo_ta_phieu(d.dc) : d.th ? 'Tổng hợp có phiếu, chưa vào AMIS: ' + mo_ta_phieu(d.th) : 'Chưa có phiếu chi';
+        return [new XDate(d.ngay), noi, d.mo_ta, phi ? 'Phí GD' : 'Thanh toán', d.no, false, !!d.dc, null,
+          (phi ? 'Phí giao dịch thẻ - ' : '') + nhom + ' - Tháng ' + thang, d.stk, gc];
+      });
+      ghi_bang(wt, ['Ngày', 'Nơi thanh toán', 'Diễn giải (theo sao kê)', 'Loại', 'Số tiền', 'Đã hạch toán BH', 'Đã hạch toán HĐ', 'Có hóa đơn', 'Chi tiết diễn giải', 'Tài khoản', 'Ghi chú'],
+        dong_ttd, [12, 20, 48, 12, 15, 14, 14, 14, 46, 16, 60], (i, r) => { if (!ds_ttd[i].dc) for (let j = 0; j < 11; j++) wt.st(r, j, { fill: ds_ttd[i].th ? F.TIM_NHAT : F.TIM }); });
+      for (let r = 1; r < wt.nrows(); r++) { wt.st(r, 0, { numFmt: 'dd/mm/yyyy' }); wt.st(r, 4, { numFmt: '#,##0' }); }
+      const n = dong_ttd.length + 1;
+      wt.set(n + 1, 3, 'Tổng cộng'); wt.set(n + 1, 4, ds_ttd.reduce((t, d) => t + d.no, 0));
+      wt.st(n + 1, 3, { font: CHU_DAM }); wt.st(n + 1, 4, { font: CHU_DAM, numFmt: '#,##0' });
+      wt.set(n + 3, 0, 'Dòng tô tím: chưa có phiếu chi ở cả AMIS lẫn tổng hợp. Tím nhạt: tổng hợp có phiếu, chưa vào AMIS. "Chi tiết diễn giải" là gợi ý, sửa lại trước khi chép sang file theo dõi chung. Copy từ dòng 2 đến dòng ' + n + ' (không lấy dòng Tổng cộng).');
+      wt.st(n + 3, 0, { font: { name: 'Arial', sz: 9, i: true, color: 'FF7F7F7F' } });
+      files.push({ name: OUT.ttd, w: w3 });
+    }
 
     // ================= TÓM TẮT (cho trang web) =================
     const summary = {
@@ -1558,8 +1593,8 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     const base = name.replace(/^.*[\\/]/, '');
     if (/^~\$/.test(base) || !/\.(xlsx|xls|xlsm)$/i.test(base)) return null;
     if (SAO_KE_RE.test(base)) return 'sao_ke';
-    if (/^[1-4][._ ]*(phieu_chi_nhap|chuyen_tien_noi_bo_nhap|bao_cao_doi_chieu|sao_ke)/i.test(normName(base).replace(/[.]+/g, '_').replace(/_+/g, '_'))) return null;   // kết quả cũ đã đổi tên có dấu
-    if (/^[1-4]_(phieu_chi_nhap|chuyen_tien_noi_bo_nhap|bao_cao_doi_chieu|sao_ke_)/i.test(base)) return null;   // file kết quả cũ
+    if (/^[1-5][._ ]*(phieu_chi_nhap|chuyen_tien_noi_bo_nhap|bao_cao_doi_chieu|sao_ke|the_tin_dung)/i.test(normName(base).replace(/[.]+/g, '_').replace(/_+/g, '_'))) return null;   // kết quả cũ đã đổi tên có dấu
+    if (/^[1-5]_(phieu_chi_nhap|chuyen_tien_noi_bo_nhap|bao_cao_doi_chieu|sao_ke_|the_tin_dung)/i.test(base)) return null;   // file kết quả cũ
     const n = normName(base).replace(/\.(xlsx|xls|xlsm)$/, '');
     for (const [k, f] of Object.entries(FILES)) if (n === normName(f).replace(/\.(xlsx|xls)$/, '')) return k;
     if (n.includes('so_tien_gui') && n.includes('tong_hop')) return 'tong_hop';
@@ -2308,7 +2343,7 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     for (const line of $('tennh').value.split(/\n/)) { const i = line.indexOf('='); if (i > 0) { const k = line.slice(0, i).trim(), v = line.slice(i + 1).trim(); if (k && v) out[k] = v; } }
     return out;
   }
-  const LABEL = (n) => n.startsWith('1_') ? 'Phiếu chi nhập AMIS' : n.startsWith('2_') ? 'Chuyển tiền nội bộ' : n.startsWith('3_') ? 'Báo cáo đối chiếu' : 'Sao kê tô màu ' + n.replace(/^4_Sao_ke_|_to_mau\.xlsx$/g, '');
+  const LABEL = (n) => n.startsWith('1_') ? 'Phiếu chi nhập AMIS' : n.startsWith('2_') ? 'Chuyển tiền nội bộ' : n.startsWith('3_') ? 'Báo cáo đối chiếu' : n.startsWith('5_') ? 'Thẻ tín dụng' : 'Sao kê tô màu ' + n.replace(/^4_Sao_ke_|_to_mau\.xlsx$/g, '');
   $('run1').addEventListener('click', async () => {
     if (!ready1()) return;
     busy = true; refresh();
