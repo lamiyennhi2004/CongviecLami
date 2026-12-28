@@ -258,7 +258,7 @@ footer p{max-width:920px;margin:0 auto 6px}
 <section class="band" id="intro" style="padding-top:8px" hidden>
   <div class="wrap how">
     <div><b>Cần những file nào?</b>Phần 1: sao kê (tên dạng <i>884_1.xls</i>), <i>So_tien_gui_ngan_hang_tong_hop.xlsx</i>, <i>So_tien_gui_ngan_hang_da_co.xlsx</i>; thêm <i>Danh_sach_nha_cung_cap.xlsx</i>, <i>phieu_chi_tien_gui.xls</i>, <i>mau_phieu_chuyen_tien_noi_bo.xls</i> nếu có. Phần 2: 1 sao kê + 1 sổ AMIS.</div>
-    <div><b>Màu trong file kết quả</b>Ô <span class="pill bad">đỏ</span> là chỗ tool không chắc, rê chuột vào ô trong Excel để xem lý do. Ô <span class="pill mid">vàng</span> là chỗ tool tự sửa hoặc tự điền theo cấu hình. Sao kê tô đỏ / cam / vàng là tiền vào chưa có phiếu thu.</div>
+    <div><b>Màu trong file kết quả</b>Ô <span class="pill bad">đỏ</span> là chỗ tool không chắc, rê chuột vào ô trong Excel để xem lý do. Ô <span class="pill mid">vàng</span> là chỗ tool tự sửa hoặc tự điền theo cấu hình. Sao kê tô đỏ / cam / vàng là tiền vào chưa có phiếu thu; tô tím là tiền chi chưa có phiếu chi (tím nhạt: tổng hợp có, chưa vào AMIS).</div>
     <div><b>Đối chiếu số dư làm gì?</b>Khớp 1-1 theo chiều, số tiền, ngày; khớp nhóm khi sao kê gộp nhiều dòng AMIS (kể cả đã trừ phí COD, Fundiin, Appotapay); chỉ ra từng khoản thiếu, dư, sai tiền, sai chiều và bảng số dư theo ngày.</div>
   </div>
 </section>
@@ -1191,7 +1191,7 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
 
   /* =================== GHI EXCEL (kiểu openpyxl) =================== */
   const F = {
-    DO: 'FFFF0000', VANG: 'FFFFFF00', XANH_NHAT: 'FFE2EFDA', XAM_NHAT: 'FFEDEDED', HEADER_FILL: 'FFD9E1F2', CAM: 'FFFFC000',
+    DO: 'FFFF0000', VANG: 'FFFFFF00', TIM: 'FFB57EDC', TIM_NHAT: 'FFE4D4F0', XANH_NHAT: 'FFE2EFDA', XAM_NHAT: 'FFEDEDED', HEADER_FILL: 'FFD9E1F2', CAM: 'FFFFC000',
   };
   const CHU_TRANG_DAM = { name: 'Arial', sz: 10, b: true, color: 'FFFFFFFF' };
   const CHU_THUONG = { name: 'Arial', sz: 10 };
@@ -1251,13 +1251,13 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     if (to_mau) for (let i = 0; i < dong.length; i++) to_mau(i, i + 1);
   }
 
-  function ghi_sao_ke_to_mau(wbw, sk, credits) {
+  function ghi_sao_ke_to_mau(wbw, sk, credits, debits, stk_chon) {
     const rows = sk.rows, hi = sk.hi, S = sk.S;
     const ncols = Math.max(0, ...rows.map((r) => r.length));
     const ws = wbw.sheet('Sao ke');
     rows.forEach((r, i) => { for (let j = 0; j < Math.max(ncols, 1); j++) { const c = j < r.length ? r[j] : null; ws.set(i, j, c === '' ? null : c); } });
     const cot_kt = ncols; // 0-based
-    ws.set(hi, cot_kt, 'KIỂM TRA PHIẾU THU'); ws.st(hi, cot_kt, { font: CHU_DAM, fill: F.HEADER_FILL });
+    ws.set(hi, cot_kt, 'KIỂM TRA PHIẾU THU / CHI'); ws.st(hi, cot_kt, { font: CHU_DAM, fill: F.HEADER_FILL });
     const mau_dong = { 'CHƯA CÓ PHIẾU THU': F.DO, 'LỆCH TIỀN': F.CAM, 'CHƯA VÀO AMIS': F.VANG };
     for (const c of credits) {
       if (c.stk !== sk.stk) continue;
@@ -1270,8 +1270,18 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
       const fill = mau_dong[c.pl];
       if (fill) for (let j = 0; j <= cot_kt; j++) { ws.st(i, j, { fill }); if (fill === F.DO) ws.st(i, j, { font: CHU_TRANG_DAM }); }
     }
+    // tiền chi trên sao kê chưa lên phiếu chi
+    let n_chi_thieu = 0;
+    for (const d of debits || []) {
+      if (d.stk !== sk.stk || d.dc || (stk_chon && !stk_chon.has(chuan_stk(d.stk)))) continue;
+      const i = d.dong, fill = d.th ? F.TIM_NHAT : F.TIM;
+      ws.set(i, cot_kt, d.th ? 'CHI - TỔNG HỢP CÓ PHIẾU, CHƯA VÀO AMIS - ' + mo_ta_phieu(d.th) : 'CHI - CHƯA CÓ PHIẾU CHI (cả AMIS lẫn tổng hợp)');
+      for (let j = 0; j <= cot_kt; j++) ws.st(i, j, { fill }); if (!d.th) ws.st(i, cot_kt, { font: CHU_DAM });
+      n_chi_thieu++;
+    }
     [['ĐỎ: chưa có phiếu thu ở cả AMIS lẫn tổng hợp', F.DO], ['CAM: có phiếu nhưng lệch tiền', F.CAM],
-      ['VÀNG: tổng hợp có phiếu, chưa vào AMIS', F.VANG], ['Không tô: đã có phiếu thu trong AMIS', null]].forEach(([nhan, fill], k) => {
+      ['VÀNG: tổng hợp có phiếu, chưa vào AMIS', F.VANG], ['TÍM: tiền chi chưa có phiếu chi ở cả AMIS lẫn tổng hợp', F.TIM],
+      ['TÍM NHẠT: tiền chi tổng hợp có phiếu, chưa vào AMIS', F.TIM_NHAT], ['Không tô: đã có phiếu trong AMIS', null]].forEach(([nhan, fill], k) => {
       ws.set(k, cot_kt + 2, nhan); ws.st(k, cot_kt + 2, { font: fill === F.DO ? CHU_TRANG_DAM : CHU_DAM });
       if (fill) ws.st(k, cot_kt + 2, { fill });
     });
@@ -1504,7 +1514,7 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     for (let r = 1; r < ws6.nrows(); r++) { ws6.st(r, 1, { numFmt: 'dd/mm/yyyy' }); ws6.st(r, 3, { numFmt: '#,##0' }); }
     files.push({ name: OUT.bc, w });
     for (const sk of theo_stk.values()) {
-      const w2 = opts.writer(); ghi_sao_ke_to_mau(w2, sk, credits); files.push({ name: OUT.sk(sk.stk), w: w2 });
+      const w2 = opts.writer(); ghi_sao_ke_to_mau(w2, sk, credits, debits, stk_chon); files.push({ name: OUT.sk(sk.stk), w: w2 });
     }
 
     // ================= TÓM TẮT (cho trang web) =================
