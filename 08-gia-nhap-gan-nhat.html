@@ -202,7 +202,9 @@
   'use strict';
 
   // ===================== Hằng số định dạng =====================
+  // thuế GTGT tính cho combo: giảm còn 8% đến hết 31/12/2026, từ 01/01/2027 về 10%
   var THUE_COMBO = 0.08;
+  function thueTheoNam(nam) { return nam >= 2027 ? 0.1 : 0.08; }
   var NUM_ACC = '_(* #,##0_);_(* \\(#,##0\\);_(* "-"??_);_(@_)';
   var DATE_FMT = 'mm-dd-yy';
   var PCT_FMT = '0%';
@@ -570,7 +572,7 @@
       }
       ws.getCell(r, 4).numFmt = NUM_ACC; ws.getCell(r, 5).numFmt = NUM_ACC;
       var ct = ws.getCell(r, 6); ct.numFmt = PCT_FMT;
-      if (Math.abs(thue - 0.1) < 0.001) ct.fill = red;
+      if (Math.abs(thue - (THUE_COMBO >= 0.1 ? 0.08 : 0.1)) < 0.001) ct.fill = red;   // tô đỏ thuế khác mức chuẩn của năm (2026: 10%; từ 2027: 8%)
       if (d.ngay instanceof Date) ws.getCell(r, 7).numFmt = DATE_FMT;
       ws.getCell(r, 8).alignment = { horizontal: 'center' };
       r++;
@@ -630,6 +632,11 @@
     summary.purchased = p.best.size; summary.gifts = p.gift.size;
     summary.nccDropped = p.stat.ncc; summary.returns = p.stat.tra;
     log('  ' + p.best.size + ' mã có giá | ' + p.gift.size + ' mã hàng tặng | loại ' + p.stat.ncc + ' dòng NCC kê giá | loại ' + p.stat.tra + ' dòng trả hàng');
+    // năm của kỳ: lấy theo ngày mua mới nhất trong sổ mua hàng
+    var namKy = 0; p.best.forEach(function (b) { if (b && b.ngay instanceof Date) namKy = Math.max(namKy, b.ngay.getUTCFullYear()); });
+    if (!namKy) { var hn = new Date(); namKy = hn.getFullYear() - (opts.cur === 12 && hn.getMonth() === 0 ? 1 : 0); }
+    THUE_COMBO = thueTheoNam(namKy); summary.namKy = namKy; summary.thueCombo = THUE_COMBO;
+    log('  Kỳ năm ' + namKy + ': thuế GTGT tính cho combo ' + Math.round(THUE_COMBO * 100) + '%');
     var u = updateSingles(m.main, p.best, p.gift);
     summary.added = u.added; summary.updated = u.updated; summary.giftNotes = u.giftNotes;
     log('  Thêm mới ' + u.added + ' | cập nhật giá ' + u.updated + ' | ghi chú hàng tặng ' + u.giftNotes);
@@ -729,6 +736,7 @@
         ['Dòng trả lại hàng bị loại', s.returns],
         ['Combo bán trong tháng', s.comboSold], ['  Combo mới', s.comboNew],
         ['Combo được tính lại giá', s.comboTotal],
+        ['Thuế GTGT tính cho combo (năm ' + s.namKy + ')', Math.round(s.thueCombo * 100) + '%'],
         ['Tổng số mã trong bảng giá mới', s.finalCount]
       ].map(function (r) { return '<tr><td>' + r[0].replace(/ /g, '&nbsp;') + '</td><td>' + r[1] + '</td></tr>'; }).join('');
       $('sumTable').innerHTML = rowsHtml;
