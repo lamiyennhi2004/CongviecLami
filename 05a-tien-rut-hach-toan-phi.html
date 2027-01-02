@@ -101,9 +101,15 @@ select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--li
 <h2><span class="step">2</span>Cho máy ăn file 🍜</h2>
 <p class="muted">Quăng cả thư mục vào: Income Shopee, báo cáo ví Shopee, income TikTok, bảng kê hóa đơn phí TikTok, Bán hàng, Bảng kê hóa đơn, danh sách bồi thường có giá, cái gì máy cũng nhai. Máy tự đoán loại file, shop và tháng; đoán sai thì ô đỏ lên, bạn sửa giúp máy.</p>
 <div class="drop" id="drop">
-<div class="row" style="justify-content:center"><label class="btn" for="pickDir">📁 Chọn thư mục</label><label class="btn ghost" for="pickFiles">📄 Chọn nhiều file</label></div>
+<div class="row" style="justify-content:center"><button class="btn" id="useRoot" type="button" hidden>📂 Lấy từ thư mục DỮ LIỆU LAMI</button><label class="btn" for="pickDir">📁 Chọn thư mục</label><label class="btn ghost" for="pickFiles">📄 Chọn nhiều file</label></div>
 <div class="muted" style="margin-top:8px">hoặc kéo thả vào đây, máy không cắn đâu</div>
 </div>
+<div class="row" style="margin-top:12px;font-size:14px;font-weight:700">Chỉ lấy từ tháng
+<input type="month" id="rFrom" aria-label="Từ tháng" style="font:inherit;font-size:15px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)">
+đến
+<input type="month" id="rTo" aria-label="Đến tháng" style="font:inherit;font-size:15px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)">
+<button class="btn ghost" id="rAll" type="button">Lấy hết</button></div>
+<p class="muted" style="margin:6px 0 0">Chọn thư mục lớn DỮ LIỆU LAMI cũng được: máy tự tìm thư mục sàn, chỉ lấy Tiền về ví, doanh thu và phí Shopee, TikTok, báo cáo đơn Shopee và file Bán hàng, Bảng kê trong đó; các thư mục bước khác (04, 06…09) được bỏ qua. Khoảng tháng để trống là lấy hết. Chọn khoảng rồi mới chọn thư mục: máy bỏ qua các thư mục tháng và file Income, ví, TikTok ngoài khoảng, không đọc cho đỡ nặng. Các tháng cũ hơn đã nằm trong file ký ức.</p>
 <input class="vh" id="pickDir" type="file" webkitdirectory multiple>
 <input class="vh" id="pickFiles" type="file" accept=".xlsx" multiple>
 <div id="items"></div>
@@ -1043,7 +1049,10 @@ const CORE = (function () {
     const ws = tkSheet(wb, ['rút tiền', 'withdrawal']); const wd = [];
     if (ws) for (const r of G.XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true })) {
       const ty = String(r[0] || '').trim().toLowerCase();
-      if (!(ty === 'withdrawal' || ty.includes('rút')) || r[2] === null || num(r[3]) === null) continue;
+      // TikTok đổi tên loại giao dịch theo thời gian: Withdrawal / Rút tiền / Khoản thanh toán (tháng 12/2026). Dòng quyết toán (Earnings, Quyết toán đơn hàng) không phải rút tiền.
+      const st = String(r[4] || '').trim().toLowerCase(), acct = String(r[6] || '').trim();
+      const isWd = ty === 'withdrawal' || ty === 'payout' || ty.includes('rút') || ty.includes('khoản thanh toán') || (ty.includes('thanh toán') && !ty.includes('quyết toán')) || (!/quyết toán|earning|settle/.test(ty) && num(r[3]) < 0 && acct && acct !== '/');
+      if (!isWd || /thất bại|fail|từ chối|reject|hủy|cancel/.test(st) || r[2] === null || num(r[3]) === null) continue;
       let ds; if (typeof r[2] === 'number') { const p = G.XLSX.SSF.parse_date_code(r[2]); ds = p.y + '/' + String(p.m).padStart(2, '0') + '/' + String(p.d).padStart(2, '0'); } else ds = String(r[2]).trim().replace(/-/g, '/');
       wd.push({ d: ds, a: Math.abs(num(r[3])) });
     }
@@ -1400,7 +1409,11 @@ const CORE = (function () {
     ['CN 3', [['SHOPEE FLASH SALE 3', 'Đinh Thị Hồng Yến + Thiềm Phan Hào', '', 'S:NVCN3_SHOPEE_FLASH_SALE_3']]]
   ];
   const STAFF = ['Thiềm Phan Hào', 'Đinh Thị Hồng Yến', 'Lê Công Thiện', 'Võ Thanh Điền', 'Mạc Hồng Vũ'];
-  const NEW_STAFF = ['Lê Hà Việt Hoàng'];  // bảng NHÂN VIÊN MỚI (J5:J11), còn trống thì điền tay
+  const NEW_STAFF = ['Lê Hà Việt Hoàng'];  // gộp chung bảng Doanh số theo nhân viên (tối đa 6 người: hàng 5-10)
+  // mã số gian hàng (theo danh sách shop MISA)
+  const SHOP_CODE = { 'SHOPEE 1': 'S012', 'SHOPEE LIFE EASY': 'S013', 'SHOPEE SET UP': 'S019', 'TIKI 1': 'S001', 'TIKI LOGITECH 2': 'S018', 'TIKTOK 1': 'S015', 'TIKTOK MICROSOFT': 'S029', 'TIKTOK AOC': 'S017', 'TIKTOK HARDWARE': 'S035', 'TIKTOK PHILIPS': 'S034',
+    'SHOPEE TECHMART': 'S024', 'SHOPEE HOMYTECH': 'S016', 'SHOPEE SMART NEST': 'S014', 'TIKI LOGI 1': 'S003', 'TIKTOK TECHMART': 'S041', 'SHOPEE VN AOC': 'S031', 'SHOPEE FLASH SALE 2': 'S038', 'SHOPEE GEARS': 'S030', 'TIKI 2': 'S002',
+    'SHOPEE MONITOR': 'S032', 'SHOPEE PHIPLIPS': 'S033', 'SHOPEE FLASH SALE': 'S036', 'TIKTOK FLASH SALE': 'S037', 'TIKTOK AUDIO&GEAR': 'S040', 'SHOPEE FLASH SALE 4': 'S042', 'SHOPEE FLASH SALE 3': 'S039' };
   const FS = 'SHOPEE FLASH SALE';  // cột Flash Sale: gian hàng có tên bắt đầu bằng chữ này
   async function buildPayoutWorkbook(ym, shopeeRows, tkRes) {
     const EJ = G.ExcelJS; const wb = new EJ.Workbook(); wb.calcProperties = { fullCalcOnLoad: true };
@@ -1411,28 +1424,29 @@ const CORE = (function () {
     const valOf = (key) => { if (!key) return null; if (vals[key]) return vals[key]; if (key.startsWith('S:')) { const tail = key.slice(key.indexOf('_')); const k = Object.keys(vals).find(x => x.startsWith('S:') && x.endsWith(tail) && x.slice(2).indexOf('_') === x.length - 2 - tail.length); if (k) return vals[k]; } return null; };
     const AR = n => ({ name: 'Arial', size: 10, bold: false, ...n }); const thinB = { top: thin, left: thin, bottom: thin, right: thin };
     const FM = '#,##0;[Red]\\-#,##0;\\-'; const dk = fill('2F5597'), lt = fill('DCE6F2'), ttl = fill('1F3864');
-    [2, 32.4, 33.1, 20, 18, 14, 22, 18, 14, 26.3, 14, 20, 18].forEach((w, i) => ws.getColumn(i + 1).width = w);
+    [8, 32.4, 33.1, 20, 18, 14, 22, 18, 14, 26.3, 14, 20, 18].forEach((w, i) => ws.getColumn(i + 1).width = w);
     ws.mergeCells('B1:J1'); const t = ws.getCell('B1'); t.value = 'DOANH THU CẦN RÚT THÁNG ' + m + '/' + y; t.font = AR({ size: 15, bold: true, color: { argb: 'FFFFFFFF' } }); t.fill = ttl; t.alignment = { vertical: 'middle' }; ws.getRow(1).height = 30;
     for (let c = 2; c <= 10; c++) ws.getCell(1, c).fill = ttl;
     ws.mergeCells('B3:E3'); ws.mergeCells('G3:H3');
     for (const a of ['B3', 'G3']) { const c = ws.getCell(a); c.value = a === 'B3' ? 'DOANH SỐ THEO NHÂN VIÊN' : 'DOANH SỐ THEO KÊNH'; c.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); c.fill = dk; }
     for (const a of ['C3', 'D3', 'E3', 'H3']) ws.getCell(a).fill = dk;
-    ws.mergeCells('J3:M3'); { const c = ws.getCell('J3'); c.value = 'NHÂN VIÊN MỚI'; c.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); c.fill = dk; for (const a of ['K3', 'L3', 'M3']) ws.getCell(a).fill = dk; }
     const hd = (a, v) => { const c = ws.getCell(a); c.value = v; c.font = AR({ bold: true, color: { argb: 'FF1F3864' } }); c.fill = lt; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = thinB; };
-    hd('B4', 'Nhân viên'); hd('C4', 'Doanh số'); hd('D4', 'Không có Shopee Flash Sale'); hd('E4', 'Shopee Flash Sale'); hd('J4', 'Nhân viên'); hd('K4', 'Doanh số'); hd('L4', 'Không có Shopee Flash Sale'); hd('M4', 'Shopee Flash Sale'); hd('G4', 'Kênh'); hd('H4', 'Doanh số'); ws.getRow(4).height = 27.75;
+    hd('B4', 'Nhân viên'); hd('C4', 'Doanh số'); hd('D4', 'Không có Shopee Flash Sale'); hd('E4', 'Shopee Flash Sale'); hd('G4', 'Kênh'); hd('H4', 'Doanh số'); ws.getRow(4).height = 27.75;
     // chi tiết: bắt đầu hàng 12
-    ws.mergeCells('B12:K12'); const d12 = ws.getCell('B12'); d12.value = 'CHI TIẾT TỪNG GIAN HÀNG'; d12.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); for (let c = 2; c <= 11; c++) ws.getCell(12, c).fill = dk;
+    ws.mergeCells('B12:K12'); const d12 = ws.getCell('B12'); d12.value = 'CHI TIẾT TỪNG GIAN HÀNG'; d12.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); for (let c = 1; c <= 11; c++) ws.getCell(12, c).fill = dk;
+    hd('A13', 'Mã số');
     ['SÀN', 'Nhân viên phụ trách', 'DT', 'Tiền rút trong tháng', 'Quảng cáo', 'Điều chỉnh', 'Số tiền cần rút', 'DT / người', 'Trạng thái hoạt động', 'Tích đã rút'].forEach((h, i) => hd(COLS[i + 1] + '13', h)); ws.getRow(13).height = 27.75;
     let r = 14; const grpRows = []; const first = 14; let lastDetail = 14;
     const dvRanges = [];
     for (const [gname, items] of PAYOUT_GROUPS) {
       const gr = r; ws.mergeCells(`B${gr}:C${gr}`); const gc = ws.getCell(`B${gr}`); gc.value = gname; gc.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } });
-      for (let c = 2; c <= 11; c++) ws.getCell(gr, c).fill = dk;
+      for (let c = 1; c <= 11; c++) ws.getCell(gr, c).fill = dk;
       const a = gr + 1, z = gr + items.length;
       for (const c of ['D', 'E', 'F', 'G', 'H']) { const cell = ws.getCell(`${c}${gr}`); cell.value = { formula: `SUM(${c}${a}:${c}${z})`, result: 0 }; cell.font = AR({ bold: true, color: { argb: 'FFFFFFFF' } }); cell.numFmt = FM; }
       r++;
       for (const [disp, staff, status, key] of items) {
         const v = valOf(key);
+        const ac = ws.getCell(`A${r}`); ac.value = SHOP_CODE[disp] || null; ac.font = AR(); ac.alignment = { horizontal: 'center' }; ac.border = thinB;
         const b = ws.getCell(`B${r}`); b.value = disp; b.font = AR({ bold: true }); b.border = thinB;
         const c = ws.getCell(`C${r}`); c.value = staff || null; c.font = AR(); c.border = thinB;
         for (const col of ['D', 'E', 'F', 'G']) { const cell = ws.getCell(`${col}${r}`); if (v) cell.value = v[col]; cell.font = AR({ color: { argb: 'FF0000FF' } }); cell.fill = fill('FFF8E1'); cell.border = thinB; cell.numFmt = FM; }
@@ -1450,12 +1464,9 @@ const CORE = (function () {
     const nf = (c, f, o) => { const x = ws.getCell(c); x.value = { formula: f, result: 0 }; x.font = AR(o || {}); x.numFmt = FM; x.border = thinB; if (o && o.bold) x.fill = lt; };
     const crit = { C: null, D: `"<>${FS}*"`, E: `"${FS}*"` };
     const sumNv = (nameCell, col) => crit[col] ? `SUMIFS(${rng('I')},${rng('C')},"*"&${nameCell}&"*",${rng('B')},${crit[col]})` : `SUMIF(${rng('C')},"*"&${nameCell}&"*",${rng('I')})`;
-    STAFF.forEach((s, i) => { const rr = 5 + i; const b = ws.getCell(`B${rr}`); b.value = s; b.font = AR(); b.border = thinB; for (const col of ['C', 'D', 'E']) nf(`${col}${rr}`, sumNv(`B${rr}`, col)); });
-    { const b = ws.getCell('B10'); b.value = 'Chưa phân công / Quản lý chung'; b.font = AR(); b.border = thinB;
-      nf('C10', 'H8-SUM(C5:C9)-SUM(K5:K11)'); nf('E10', `SUMIF(${rng('B')},"${FS}*",${rng('D')})-SUM(E5:E9)-SUM(M5:M11)`); nf('D10', 'C10-E10'); }
-    { const b = ws.getCell('B11'); b.value = 'CỘNG'; b.font = AR({ bold: true }); b.fill = lt; b.border = thinB; for (const col of ['C', 'D', 'E']) nf(`${col}11`, `SUM(${col}5:${col}10)+SUM(${({ C: 'K', D: 'L', E: 'M' })[col]}5:${({ C: 'K', D: 'L', E: 'M' })[col]}11)`, { bold: true }); }
-    for (let rr = 5; rr <= 11; rr++) { const jn = ws.getCell(`J${rr}`); jn.value = NEW_STAFF[rr - 5] || null; jn.font = AR(); jn.border = thinB;
-      for (const [col, base] of [['K', 'C'], ['L', 'D'], ['M', 'E']]) nf(`${col}${rr}`, `IF($J${rr}="","",${sumNv(`$J${rr}`, base)})`); }
+    const ALL = STAFF.concat(NEW_STAFF).slice(0, 6);   // một bảng chung, không tách nhân viên mới
+    for (let i = 0; i < 6; i++) { const rr = 5 + i, s = ALL[i]; const b = ws.getCell(`B${rr}`); b.value = s || null; b.font = AR(); b.border = thinB; for (const col of ['C', 'D', 'E']) nf(`${col}${rr}`, `IF($B${rr}="","",${sumNv(`$B${rr}`, col)})`); }
+    { const b = ws.getCell('B11'); b.value = 'CỘNG'; b.font = AR({ bold: true }); b.fill = lt; b.border = thinB; for (const col of ['C', 'D', 'E']) nf(`${col}11`, `SUM(${col}5:${col}10)`, { bold: true }); }
     [['SHOPEE', 'SHOPEE*'], ['TIKI', 'TIKI*'], ['TIKTOK', 'TIKTOK*']].forEach(([n, p], i) => { const rr = 5 + i; const g = ws.getCell(`G${rr}`); g.value = n; g.font = AR(); g.border = thinB; const h = ws.getCell(`H${rr}`); h.value = { formula: `SUMIF($B$14:$B$${lastDetail},"${p}",$D$14:$D$${lastDetail})`, result: 0 }; h.font = AR(); h.numFmt = FM; h.border = thinB; });
     { const g = ws.getCell('G8'); g.value = 'CỘNG'; g.font = AR({ bold: true }); g.fill = lt; g.border = thinB; const h = ws.getCell('H8'); h.value = { formula: 'SUM(H5:H7)', result: 0 }; h.font = AR({ bold: true }); h.fill = lt; h.numFmt = FM; h.border = thinB;
       const g9 = ws.getCell('G9'); g9.value = 'TỔNG CẦN RÚT'; g9.font = AR({ bold: true }); g9.fill = lt; g9.border = thinB; const h9 = ws.getCell('H9'); h9.value = { formula: grpRows.map(x => `H${x}`).join('+'), result: 0 }; h9.font = AR({ bold: true }); h9.fill = lt; h9.numFmt = FM; h9.border = thinB; }
@@ -1465,14 +1476,12 @@ const CORE = (function () {
     const gi = {}; grpRows.forEach((gr, i) => { const gname = PAYOUT_GROUPS[i][0]; ['D', 'E', 'F', 'G', 'H'].forEach((c, k) => { ws.getCell(`${c}${gr}`).value = { formula: ws.getCell(`${c}${gr}`).value.formula, result: gsum[gname][k] }; }); });
     const setR = (a, v) => { const c = ws.getCell(a); c.value = { formula: c.value.formula, result: v }; };
     const z3 = () => [0, 0, 0], tri = (n) => sv[n] || z3(), add = (a, b) => a.map((x, k) => x + b[k]);
-    let main = z3(), nw = z3();
-    STAFF.forEach((s, i) => { const t = tri(s); main = add(main, t); ['C', 'D', 'E'].forEach((c, k) => setR(`${c}${5 + i}`, t[k])); });
-    for (let rr = 5; rr <= 11; rr++) { const n = NEW_STAFF[rr - 5]; const t = n ? tri(n) : null; if (t) nw = add(nw, t); ['K', 'L', 'M'].forEach((c, k) => setR(`${c}${rr}`, t ? t[k] : '')); }
+    let main = z3();
+    for (let i = 0; i < 6; i++) { const n = ALL[i]; const t = n ? tri(n) : null; if (t) main = add(main, t); ['C', 'D', 'E'].forEach((c, k) => setR(`${c}${5 + i}`, t ? t[k] : '')); }
     ['SHOPEE', 'TIKI', 'TIKTOK'].forEach((n, i) => setR(`H${5 + i}`, ch[n]));
     const chSum = ch.SHOPEE + ch.TIKI + ch.TIKTOK;
-    setR('H8', chSum); const c10 = chSum - main[0] - nw[0], e10 = fsTot - main[2] - nw[2];
-    setR('C10', c10); setR('E10', e10); setR('D10', c10 - e10);
-    setR('C11', chSum); setR('D11', chSum - fsTot); setR('E11', fsTot);
+    setR('H8', chSum);
+    setR('C11', main[0]); setR('D11', main[1]); setR('E11', main[2]);
     ws.getCell('H9').value = { formula: grpRows.map(x => `H${x}`).join('+'), result: Object.values(gsum).reduce((t, a) => t + a[4], 0) };
     ws.getCell(`B${lastDetail + 2}`).value = 'Dữ liệu điền tự động từ file Shopee và TikTok: DT = doanh thu về ví (TikTok: doanh thu), Tiền rút trong tháng = rút của chính tháng đó, Quảng cáo, Điều chỉnh = phần còn lại (TikTok: DT đã trừ phí nên Điều chỉnh = 0). Ô nền vàng nhạt chữ xanh có thể sửa tay.';
     ws.getCell(`B${lastDetail + 2}`).font = AR({ italic: true, color: { argb: 'FF7F7F7F' } });
@@ -1633,6 +1642,8 @@ if (typeof module !== 'undefined') module.exports = CORE;
     if (!blob) return;
     if (window.lamiLuu) name = lamiLuu(name, blob);
     if (window.__lamiSink) { await window.__lamiSink(name, blob); return; }
+    // đã kết nối thư mục DỮ LIỆU LAMI: ghi thẳng vào KET_QUA của thư mục sàn (bản cũ tự vào Lưu trữ)
+    if (window.LAMI && LAMI.folderSink) { try { const sink = await LAMI.folderSink('05a', 'KET_QUA'); if (sink) { const at = await sink(name, blob); dlMsg('✅ Đã lưu <b>' + esc(at) + '</b> vào thư mục. Bản trước đó (nếu có) đã chuyển vào Lưu trữ/Kết quả cũ.', 'ok'); return; } } catch (e) { } }
     const dl = await getDl();
     if (!dl) {
       if (window.claude) { dlMsg('😵 Khung này không cho trang tự lưu file. ' + HELP_FRAMED, 'warn'); return; }
@@ -1714,9 +1725,45 @@ if (typeof module !== 'undefined') module.exports = CORE;
   }
   function setStatus(msg, kind) { const el = $('#status'); el.textContent = msg || ''; el.className = 'status ' + (kind || ''); }
 
-  async function addFiles(list) {
-    const arr = Array.from(list).filter(f => /\.xlsx$/i.test(f.name) && !/^~\$/.test(f.name));
-    if (!arr.length) { setStatus('Không thấy file .xlsx nào.', 'warn'); return; }
+  // Khoảng thời gian (để trống = lấy hết)
+  const RKEY = 'lami-khoang-05';
+  const ymOfIn = v => { const m = /^(\d{4})-(\d{2})$/.exec(v || ''); return m ? +m[1] * 100 + +m[2] : 0; };
+  const range = () => { const a = ymOfIn($('#rFrom').value), b = ymOfIn($('#rTo').value); return a && b && a > b ? { a: b, b: a } : { a, b }; };
+  const inYm = (ym, r) => !ym || ((!r.a || ym >= r.a) && (!r.b || ym <= r.b));
+  const folderYm = (name, ref) => {
+    const p = lamiPlain(name); if (!/(^|[^a-z])(thang|t)\s*\d/.test(p) && !/^\s*\d{1,2}\s*[-_.\/ ]\s*\d{4}\s*$/.test(p)) return 0;   // chỉ thư mục kiểu THÁNG 12-2026, T12, 12-2026
+    const ns = (p.match(/\d+/g) || []).map(Number), y = ns.find(x => x > 1999), m = ns.find(x => x >= 1 && x <= 12);
+    if (!m) return 0; if (y) return y * 100 + m;
+    const rf = ref || (new Date().getFullYear() * 100 + new Date().getMonth() + 1); return (m <= rf % 100 ? Math.floor(rf / 100) : Math.floor(rf / 100) - 1) * 100 + m;
+  };
+  const pathOut = (f, r) => { const parts = String(f.webkitRelativePath || f._p || '').split('/').filter(Boolean).slice(0, -1); for (let i = parts.length - 1; i >= 0; i--) { const ym = folderYm(parts[i], r.b); if (ym) return !inYm(ym, r); } return false; };
+  try { const sv = JSON.parse(localStorage.getItem(RKEY) || '{}'); $('#rFrom').value = sv.a || ''; $('#rTo').value = sv.b || ''; } catch (e) { }
+  const saveR = () => { try { localStorage.setItem(RKEY, JSON.stringify({ a: $('#rFrom').value, b: $('#rTo').value })); } catch (e) { } };
+  $('#rFrom').addEventListener('change', saveR); $('#rTo').addEventListener('change', saveR);
+  $('#rAll').addEventListener('click', () => { $('#rFrom').value = ''; $('#rTo').value = ''; saveR(); });
+  async function addFiles(list, opt) {
+    let arr = Array.from(list).filter(f => /\.xlsx$/i.test(f.name) && !/^~\$/.test(f.name));
+    const R = opt && opt.all ? { a: 0, b: 0 } : range(), useR = !!(R.a || R.b); let nOut = 0;
+    if (useR) { const n0 = arr.length; arr = arr.filter(f => !pathOut(f, R)); nOut = n0 - arr.length; }
+    // Chọn cả thư mục chung: bỏ các file nặng bước này không dùng (đọc vào là treo trình duyệt)
+    let nSkip = 0;
+    if (!(opt && opt.all)) {
+      const pathOf = f => String(f.webkitRelativePath || f._p || f.name).replace(/\\/g, '/');
+      const partsOf = f => pathOf(f).split('/').filter(Boolean).slice(0, -1).map(lamiPlain);
+      const notNeed = f => { const n = lamiPlain(f.name).replace(/[_\s-]+/g, ''); return /^(baocaoshopeetonghop|tonghopdon|doanhthudonsan|chitietdoanhthu|chitietdonhang|sotiengui|trahang|tatcadonhang|dontrahang)/.test(n) || partsOf(f).some(p => /^(ket ?qua|luu ?tru)/.test(p.replace(/_/g, ' '))); };
+      const ordYm = f => { const m = /baocao_shopee_(\d{4})-(\d{2})\.xlsx$/i.exec(f.name); return m ? +m[1] * 100 + +m[2] : 0; };
+      let E = R.b; if (!E) arr.forEach(f => partsOf(f).forEach(p => { const y = folderYm(p); if (y > E) E = y; }));
+      const sub3 = ym => { let y = Math.floor(ym / 100), m = ym % 100 - 3; while (m < 1) { m += 12; y--; } return y * 100 + m; };
+      // Chọn thư mục lớn: chỉ giữ phần của thư mục sàn (3 thư mục sàn, báo cáo đơn sàn, file MISA ngay trong thư mục sàn)
+      const isTopP = p => /tien ?ve ?vi/.test(p) || (/doanh ?thu/.test(p) && /(shopee|tiktok)/.test(p));
+      const sanDirs = new Set(); arr.forEach(f => { const ps = partsOf(f), i = ps.findIndex(isTopP); if (i >= 0) sanDirs.add(ps.slice(0, i).join('/')); });
+      const inSan = f => { if (!sanDirs.size) return true; const ps = partsOf(f); if (ps.some(isTopP)) return true; const j = ps.findIndex(p => /bao ?cao ?don/.test(p)); if (j >= 0) return sanDirs.has(ps.slice(0, j).join('/')); return sanDirs.has(ps.join('/')); };
+      const n0 = arr.length;
+      arr = arr.filter(f => { if (!inSan(f)) return false; if (notNeed(f)) return false; const o = ordYm(f); if (o && E && (o > E || o < sub3(E))) return false; if (partsOf(f).some(p => /bao ?cao ?don/.test(p)) && !o) return false; return true; });
+      nSkip = n0 - arr.length;
+    }
+    const outMsg = () => [nOut ? 'Bỏ qua ' + nOut + ' file ngoài khoảng ' + (R.a ? CORE.ymLabel(R.a) : '…') + ' đến ' + (R.b ? CORE.ymLabel(R.b) : '…') + '.' : '', nSkip ? 'Bỏ qua ' + nSkip + ' file bước này không dùng (thư mục các bước khác, file tổng hợp MISA, báo cáo đơn TikTok, báo cáo đơn Shopee ngoài 4 tháng gần nhất).' : ''].filter(Boolean).join(' ');
+    if (!arr.length) { setStatus((nOut || nSkip) ? outMsg() + ' Không còn file nào để đọc.' : 'Không thấy file .xlsx nào.', 'warn'); return; }
     setStatus('Đang nhận diện ' + arr.length + ' file...');
     for (let i = 0; i < arr.length; i++) {
       const f = arr[i];
@@ -1728,15 +1775,17 @@ if (typeof module !== 'undefined') module.exports = CORE;
         if (kind === 'comp' || kind === 'sales' || kind === 'bangke' || kind === 'orders' || kind === 'tkinv') { items.push({ name: f.name, size: f.size, buf, kind, shop: '-', ym: 0 }); }
         else if (kind === 'tiktok') {
           const rec = CORE.readTikTok(buf, f.name);
+          if (useR && !inYm(rec.y * 100 + rec.m, R)) { nOut++; continue; }
           items.push({ name: f.name, size: f.size, kind, rec, shop: rec.shop, ym: rec.y * 100 + rec.m });
         } else {
           const p = CORE.parseFileName(f.name);
+          if (useR && p && p.ym && (kind === 'income' || kind === 'balance') && !inYm(p.ym, R)) { nOut++; continue; }
           items.push({ name: f.name, size: f.size, buf, kind, shop: p ? CORE.resolveShop(p.shopRaw, knownShops()) : '', ym: p ? p.ym : null });
         }
       } catch (e) { items.push({ name: f.name, size: f.size, buf: null, kind: 'unknown', shop: '', ym: null, err: String(e.message || e) }); }
-      if (i % 5 === 4) await tick();
+      if (i % 5 === 4) { setStatus('Đang nhận diện ' + (i + 1) + '/' + arr.length + ' file...'); await tick(); }
     }
-    setStatus(''); renderItems();
+    setStatus(outMsg()); renderItems();
   }
   async function loadBase(name, buf) {
     setStatus('Đang đọc file dữ liệu cũ của Shopee (có thể mất vài chục giây)...'); await tick();
@@ -1780,6 +1829,18 @@ if (typeof module !== 'undefined') module.exports = CORE;
   });
   document.addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { items.splice(+d.dataset.del, 1); renderItems(); } });
 
+  if (window.LAMI && window.showDirectoryPicker) {
+    LAMI.stepDirName('05').then(n => { if (n) { $('#useRoot').hidden = false; $('#useRoot').title = 'Thư mục: ' + n; } }).catch(() => { });
+    $('#useRoot').addEventListener('click', async () => {
+      let r = null; try { r = await LAMI.openStepDir('05', 'read'); } catch (e) { }
+      if (!r) { setStatus('Chưa mở được thư mục DỮ LIỆU LAMI. Kết nối lại ở trang Cài đặt, hoặc dùng nút Chọn thư mục.', 'warn'); return; }
+      const h = r.h, files = []; setStatus('Đang quét thư mục ' + h.name + '...'); await tick();
+      const skipD = n => /^[.~$]/.test(n) || /^(ket ?qua|luu ?tru)/.test(lamiPlain(n).replace(/_/g, ' '));
+      const walk = async (d, path, depth) => { for await (const [n, e] of d.entries()) { if (e.kind === 'directory') { if (!skipD(n) && depth < 6) await walk(e, path + n + '/', depth + 1); } else if (/\.xlsx$/i.test(n) && !/^~\$/.test(n)) { try { const f = await e.getFile(); try { f._p = path + n; } catch (x) { } files.push(f); } catch (x) { } } } };
+      try { await walk(h, h.name + '/', 0); } catch (e) { setStatus('Không đọc được thư mục: ' + (e.message || e), 'warn'); return; }
+      await addFiles(files);
+    });
+  }
   $('#pickDir').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
   $('#pickFiles').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
   $('#pickBase').addEventListener('change', async e => { const fs = Array.from(e.target.files); e.target.value = ''; for (const f of fs) { try { const buf = await f.arrayBuffer(); const k = CORE.detectKind(buf); if (k === 'base') await loadBase(f.name, buf); else if (k === 'tkbase') await loadTkBase(f.name, buf); else setStatus(f.name + ' không phải file tổng hợp do trang này tạo.', 'warn'); } catch (err) { setStatus('Không đọc được ' + f.name + ': ' + (err.message || err), 'warn'); } } });
@@ -1790,7 +1851,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
   drop.addEventListener('drop', async e => {
     const dt = e.dataTransfer; const files = [];
     const walk = async entry => {
-      if (entry.isFile) await new Promise(r => entry.file(f => { files.push(f); r(); }, r));
+      if (entry.isFile) await new Promise(r => entry.file(f => { try { f._p = entry.fullPath; } catch (e) { } files.push(f); r(); }, r));
       else if (entry.isDirectory) { const rd = entry.createReader(); let batch; do { batch = await new Promise(r => rd.readEntries(r, () => r([]))); for (const en of batch) await walk(en); } while (batch.length); }
     };
     if (dt.items && dt.items.length && dt.items[0].webkitGetAsEntry) { for (const it of Array.from(dt.items)) { const en = it.webkitGetAsEntry(); if (en) await walk(en); } }
@@ -1962,7 +2023,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
       const findOrd = async (d, depth) => { for await (const [n, e] of d.entries()) { if (e.kind !== 'directory' || skip(n)) continue; const p = lamiPlain(n); if (/bao ?cao ?don ?san/.test(p)) { for await (const [n2, e2] of e.entries()) { if (e2.kind === 'directory' && /shopee/i.test(n2)) { for await (const [n3, e3] of e2.entries()) { const mm = n3.match(/(\d{4})-(\d{2})\.xlsx$/i); if (e3.kind === 'file' && /baocao_shopee/i.test(n3) && mm && [...want].some(w => w === mm[1] + '-' + mm[2] || w === '-' + mm[2])) pick.push(await e3.getFile()); } } } return true; } if (depth < 3 && await findOrd(e, depth + 1)) return true; } return false; };
       if (pick.length) await findOrd(h, 0);
     } catch (e) { }
-    items = items.filter((i) => i.kind === 'comp'); await addFiles(pick);
+    items = items.filter((i) => i.kind === 'comp'); await addFiles(pick, { all: true });
     const real = items.filter((i) => ['income', 'balance', 'tiktok'].includes(i.kind)), bad = real.filter((i) => !i.shop || !i.ym);
     if (!real.length) { const m2 = 'Đã thấy ' + pick.length + ' file nhưng không file nào là Income, báo cáo ví hay income TikTok.'; setStatus(m2, 'warn'); return { n: pick.length, seen, miss, msg: m2 }; }
     if (!bad.length) { await run(); return { n: pick.length, seen, miss, msg, ran: !!result }; }

@@ -46,7 +46,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .folder{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0 14px;padding:14px;border-radius:26px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06))}
 .fs{flex:1 1 100%;font-size:14px;font-weight:600;color:var(--mute)}.fs b{color:var(--ink)}
 label.m{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:700}
-input[type=number],select{font:inherit;font-size:16px;min-height:42px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=number],input[type=month],select{font:inherit;font-size:16px;min-height:42px;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 input[type=number]{width:96px}
 .runall{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px}
 .runall .go{font-size:20px;min-height:54px;padding:8px 32px}
@@ -132,6 +132,7 @@ footer p{max-width:900px;margin:0 auto 6px}
       <button class="fb ghost" id="again" type="button" hidden>Dùng lại thư mục lần trước</button>
       <label class="btn ghost" id="altl"><input type="file" id="alt" webkitdirectory directory multiple aria-label="Chọn thư mục dữ liệu">Chọn thư mục (cách khác)</label>
       <label class="m" for="year">Năm cho nhãn tháng<input type="number" id="year" min="2000" max="2100"></label>
+      <span class="m" style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700">Chỉ lấy từ tháng<input type="month" id="rFrom" aria-label="Từ tháng">đến<input type="month" id="rTo" aria-label="Đến tháng"><button class="fb ghost" id="rAll" type="button" style="min-height:36px;padding:4px 14px;font-size:13px">Lấy hết</button></span>
       <span class="fs" id="fstat">Bấm <b>Kết nối thư mục</b> và chọn thư mục lớn chứa dữ liệu. Trang sẽ quét cả các thư mục con.</span>
     </div>
     <div class="runall">
@@ -637,7 +638,19 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 
   /* ---------- Tìm 3 thư mục trong danh sách file ---------- */
   // items: [{ parts:[thư mục gốc, ..., tên file], get(), dir? }]
+  // Khoảng thời gian: chỉ đọc các thư mục tháng nằm trong khoảng (để trống = lấy hết)
+  const RKEY = 'lami-khoang-01';
+  const ymOf = (v) => { const m = /^(\d{4})-(\d{2})$/.exec(v || ''); return m ? +m[1] * 100 + +m[2] : 0; };
+  const range = () => { const a = ymOf($('rFrom').value), b = ymOf($('rTo').value); return a && b && a > b ? { a: b, b: a } : { a, b }; };
+  const folderYm = (name, ref) => {   // tháng của thư mục "THÁNG 12-2026", "T12", "12.2026"…; không ghi năm thì lấy năm gần nhất không vượt mốc
+    const ns = (String(name).match(/\d+/g) || []).map(Number), y = ns.find((x) => x > 1999), m = ns.find((x) => x >= 1 && x <= 12);
+    if (!m) return 0; if (y) return y * 100 + m;
+    const r = ref || (new Date().getFullYear() * 100 + new Date().getMonth() + 1); return (m <= r % 100 ? Math.floor(r / 100) : Math.floor(r / 100) - 1) * 100 + m;
+  };
+  const inRange = (sub) => { const r = range(); if (!r.a && !r.b) return true; const ym = folderYm(sub, r.b); if (!ym) return true; return (!r.a || ym >= r.a) && (!r.b || ym <= r.b); };
+  let lastLoc = null;
   function locate(items, dirOf) {
+    lastLoc = [items, dirOf];
     for (const k of KEYS) delete found[k];
     for (const k of KEYS) {
       let best = null;
@@ -651,12 +664,13 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
       }
       if (!best) continue;
       const pre = best.prefix + '/', d = best.depth;
-      const subs = new Set(), files = [], skipped = new Set();
+      const subs = new Set(), files = [], skipped = new Set(), outside = new Set();
       const isExtra = (n) => /(^|[^a-z])(bs|bo ?sung)([^a-z]|$)/.test(String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase());
       for (const it of items) {
         const p = it.parts.join('/');
         if (!p.startsWith(pre)) continue;
         if (it.parts.length > d + 1 && isExtra(it.parts[d + 1])) { skipped.add(it.parts[d + 1]); continue; }   // thư mục bổ sung (BS T11, BỔ SUNG...): bỏ qua
+        if (it.parts.length > d + 1 && (it.dir ? it.parts.length === d + 2 : it.parts.length === d + 3) && !inRange(it.parts[d + 1])) { outside.add(it.parts[d + 1]); continue; }   // ngoài khoảng thời gian đã chọn
         if (it.dir && it.parts.length === d + 2) subs.add(it.parts[d + 1]);
         if (!it.dir && it.parts.length === d + 3) {
           subs.add(it.parts[d + 1]);
@@ -664,7 +678,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
         }
       }
       const parentPath = best.prefix.split('/').slice(0, -1).join('/');
-      found[k] = { label: best.prefix, subs: [...subs], files, skipped: [...skipped], out: dirOf ? (dirOf(parentPath) || dirOf(best.prefix)) : null,
+      found[k] = { label: best.prefix, subs: [...subs], files, skipped: [...skipped], outside: GopSan.sortSubs([...outside]), out: dirOf ? (dirOf(parentPath) || dirOf(best.prefix)) : null,
         outPath: (parentPath || best.prefix) + '/ket_qua' };
     }
     for (const k of KEYS) {
@@ -672,11 +686,16 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
       if (!f) { el.className = 'src'; el.textContent = `Chưa thấy thư mục "${ST[k].folder}"`; continue; }
       const months = GopSan.sortSubs(f.subs.filter((s) => f.files.some((x) => x.sub === s)));
       el.className = 'src' + (f.files.length ? ' ok' : '');
-      el.innerHTML = `<b>${esc(f.label)}</b><br>${f.files.length} file Excel trong ${months.length} thư mục` + (months.length ? `: ${esc(months.join(', '))}` : '') + (f.skipped.length ? `<br><small>Bỏ qua thư mục bổ sung: ${esc(f.skipped.join(', '))}</small>` : '');
+      el.innerHTML = `<b>${esc(f.label)}</b><br>${f.files.length} file Excel trong ${months.length} thư mục` + (months.length ? `: ${esc(months.join(', '))}` : '') + (f.skipped.length ? `<br><small>Bỏ qua thư mục bổ sung: ${esc(f.skipped.join(', '))}</small>` : '') + (f.outside.length ? `<br><small>Ngoài khoảng thời gian, không đọc ${f.outside.length} thư mục: ${esc(f.outside.length > 6 ? f.outside.slice(0, 3).join(', ') + ' … ' + f.outside.slice(-2).join(', ') : f.outside.join(', '))}</small>` : '');
     }
     refresh();
     return KEYS.filter((k) => found[k] && found[k].files.length).length;
   }
+
+  try { const sv = JSON.parse(localStorage.getItem(RKEY) || '{}'); $('rFrom').value = sv.a || ''; $('rTo').value = sv.b || ''; } catch (e) {}
+  const onRange = () => { try { localStorage.setItem(RKEY, JSON.stringify({ a: $('rFrom').value, b: $('rTo').value })); } catch (e) {} if (lastLoc) locate(lastLoc[0], lastLoc[1]); };
+  $('rFrom').addEventListener('change', onRange); $('rTo').addEventListener('change', onRange);
+  $('rAll').addEventListener('click', () => { $('rFrom').value = ''; $('rTo').value = ''; onRange(); });
 
   /* ---------- Kết nối thư mục (Chrome/Edge) ---------- */
   let root = null; const dirs = new Map();

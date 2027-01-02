@@ -47,10 +47,10 @@
         ['BaoCao_Shopee_YYYY-MM.xlsx', 'Tuỳ chọn: lấy SKU cho sheet Đơn trả hàng (Chạy cả tháng tự lấy tháng đó và 3 tháng trước)'],
         ['Bán hàng (MISA eShop)', 'Tuỳ chọn: nhận phiếu bồi thường đã xuất để so với tiền sàn trả']] },
     { n: '06', stage: 'C', ic: '🏆', file: '06-tinh-thuong-kho.html', title: 'Tính thưởng kho', sub: 'Thưởng bộ phận kho theo tháng', needs: ['02'], shared: true,
-      inputs: [['Bảng kê hóa đơn', 'Tên có “bảng kê”'], ['Chi tiết doanh thu - lợi nhuận', 'Tên có “chi tiết”'],
+      inputs: [['Bảng kê hóa đơn', 'Tên có “bảng kê”. Xuất từ MISA lọc theo NGÀY ĐƠN (không theo ngày hóa đơn)'], ['Chi tiết doanh thu - lợi nhuận', 'Tên có “chi tiết”'],
         ['Báo cáo Shopee tổng hợp', 'Tên có “shopee”, ưu tiên file có “tổng hợp” (bước 02)']] },
     { n: '07', stage: 'C', ic: '📊', file: '07-bao-cao-doanh-thu.html', title: 'Báo cáo doanh thu', sub: 'Doanh thu và doanh số nhân viên', needs: [], shared: false,
-      inputs: [['SR.xlsx, VP.xlsx, TRADE.xlsx, SAN.xlsx', 'Tên có chữ SR, VP, TRADE hoặc SAN đứng riêng'],
+      inputs: [['SR.xlsx', 'Showroom: Bảng kê hóa đơn, xuất lọc theo NGÀY ĐƠN'], ['VP.xlsx', 'Văn phòng: file Chi tiết doanh thu theo hóa đơn và mặt hàng'], ['TRADE.xlsx, SAN.xlsx', 'Tên có chữ TRADE hoặc SAN đứng riêng (SR, VP cũng vậy)'],
         ['Báo cáo tháng trước', 'BAO_CAO_THANG_TRUOC hoặc báo cáo doanh thu tháng gần nhất (giữ đúng mẫu)'], ['LOGO....png', 'Tuỳ chọn']] },
     { n: '08', stage: 'D', ic: '🏷️', file: '08-gia-nhap-gan-nhat.html', title: 'Cập nhật giá nhập gần nhất', sub: 'Giá nhập và giá combo', needs: [], shared: false,
       inputs: [['Giá nhập tháng XX.xlsx', 'Bảng giá tháng trước (kết quả bước này tháng trước); số trong tên là tháng'],
@@ -78,17 +78,17 @@
       keep: { c: /^ketquadoichieu/, msg: 'cần bắt đầu bằng “Kết quả đối chiếu” để lần sau bước 04 bỏ qua file kết quả cũ' } },
     { id: 'r05c', step: '04', re: /^Doi_chieu_Adjustment_va_eShop(.*)\.xlsx$/i, to: 'Đối chiếu Adjustment và eShop{1}', ex: 'Doi_chieu_Adjustment_va_eShop_T11-2026.xlsx',
       keep: { c: /^doichieuadjustmentvaeshop/, msg: 'cần bắt đầu bằng “Đối chiếu Adjustment và eShop” để lần sau bước 04 bỏ qua file kết quả cũ' } },
-    { id: 'r06a', step: '05', re: /^tong_hop_shopee_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Tổng hợp Shopee đến tháng {1}-{2}', ex: 'tong_hop_shopee_den_thang_11_2026.xlsx' },
-    { id: 'r06d', step: '05', re: /^tong_hop_tiktok_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Tổng hợp TikTok đến tháng {1}-{2}', ex: 'tong_hop_tiktok_den_thang_11_2026.xlsx' },
-    { id: 'r06b', step: '05', re: /^phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Phí giao không thành công không xuất hóa đơn đến tháng {1}-{2}', ex: 'phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_11_2026.xlsx' },
-    { id: 'r06c', step: '05', re: /^doanh_thu_can_rut_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Doanh thu cần rút tháng {1}-{2}', ex: 'doanh_thu_can_rut_thang_11_2026.xlsx' },
-    { id: 'r07', step: '06', re: /^TINH_THUONG_KHO_(.+)\.xlsx$/i, to: 'Tính thưởng kho {1}', ex: 'TINH_THUONG_KHO_11_2026.xlsx',
+    { id: 'r06a', per: 1, step: '05', re: /^tong_hop_shopee_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Tổng hợp Shopee đến tháng {1}-{2}', ex: 'tong_hop_shopee_den_thang_11_2026.xlsx' },
+    { id: 'r06d', per: 1, step: '05', re: /^tong_hop_tiktok_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Tổng hợp TikTok đến tháng {1}-{2}', ex: 'tong_hop_tiktok_den_thang_11_2026.xlsx' },
+    { id: 'r06b', per: 1, step: '05', re: /^phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Phí giao không thành công không xuất hóa đơn đến tháng {1}-{2}', ex: 'phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_11_2026.xlsx' },
+    { id: 'r06c', per: 1, step: '05', re: /^doanh_thu_can_rut_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Doanh thu cần rút tháng {1}-{2}', ex: 'doanh_thu_can_rut_thang_11_2026.xlsx' },
+    { id: 'r07', per: 1, step: '06', re: /^TINH_THUONG_KHO_(.+)\.xlsx$/i, to: 'Tính thưởng kho {1}', ex: 'TINH_THUONG_KHO_11_2026.xlsx',
       keep: { s: /^tinh ?thuong/, msg: 'cần bắt đầu bằng “Tính thưởng” để bước 06 không đọc nhầm file kết quả' } },
-    { id: 'r08a', step: '07', re: /^BAO_CAO_DOANH_THU_NGUYEN_VU_T(\d+)_(\d+)\.xlsx$/i, to: 'Báo cáo doanh thu Nguyễn Vũ T{1} {2}', ex: 'BAO_CAO_DOANH_THU_NGUYEN_VU_T11_2026.xlsx',
+    { id: 'r08a', per: 1, step: '07', re: /^BAO_CAO_DOANH_THU_NGUYEN_VU_T(\d+)_(\d+)\.xlsx$/i, to: 'Báo cáo doanh thu Nguyễn Vũ T{1} {2}', ex: 'BAO_CAO_DOANH_THU_NGUYEN_VU_T11_2026.xlsx',
       keep: { s: /bao cao doanh thu.*t\d{2}[ _]+\d{4}/, msg: 'cần có “Báo cáo doanh thu” và “T{1} {2}” để tháng sau bước 07 lấy làm mẫu' } },
-    { id: 'r08b', step: '07', re: /^DU_LIEU_DA_XU_LY_T(\d+)_(\d+)\.xlsx$/i, to: 'Dữ liệu đã xử lý T{1} {2}', ex: 'DU_LIEU_DA_XU_LY_T11_2026.xlsx',
+    { id: 'r08b', per: 1, step: '07', re: /^DU_LIEU_DA_XU_LY_T(\d+)_(\d+)\.xlsx$/i, to: 'Dữ liệu đã xử lý T{1} {2}', ex: 'DU_LIEU_DA_XU_LY_T11_2026.xlsx',
       keep: { s: /^du lieu da xu ly/, msg: 'cần bắt đầu bằng “Dữ liệu đã xử lý” để bước 07 không đọc nhầm' } },
-    { id: 'r09', step: '08', re: /^gia_nhap_thang_(\d+)\.xlsx$/i, to: 'Giá nhập tháng {1}', ex: 'gia_nhap_thang_12.xlsx' },
+    { id: 'r09', per: 1, step: '08', re: /^gia_nhap_thang_(\d+)\.xlsx$/i, to: 'Giá nhập tháng {1}', ex: 'gia_nhap_thang_12.xlsx' },
     { id: 'r10a', step: '09', re: /^1_Phieu_chi_nhap_AMIS\.xlsx$/i, to: '1. Phiếu chi nhập AMIS', ex: '1_Phieu_chi_nhap_AMIS.xlsx',
       keep: { s: /^1\W*phieu chi nhap/, msg: 'cần bắt đầu bằng “1. Phiếu chi nhập” để lần sau bước 09 bỏ qua file kết quả' } },
     { id: 'r10b', step: '09', re: /^2_Chuyen_tien_noi_bo_nhap_AMIS\.xlsx$/i, to: '2. Chuyển tiền nội bộ nhập AMIS', ex: '2_Chuyen_tien_noi_bo_nhap_AMIS.xlsx',
@@ -211,6 +211,50 @@
     kv('last:' + r.id, { name: String(name), blob: blob, t: Date.now() }).then(function () { try { carryUI(); } catch (e) {} }).catch(function () {});
   }
   window.lamiLuu = function (name, blob) { var nn = lamiTen(name); try { logOut(nn); } catch (e) {} try { if (blob) saveLast(nn, blob); } catch (e) {} return nn; };
+
+
+  /* ---------- Kết quả cũ vào Lưu trữ: trước khi ghi file kết quả, chuyển bản trước đó (cùng loại) vào Lưu trữ/Kết quả cũ/<bước> ---------- */
+  (function () {
+    if (typeof FileSystemDirectoryHandle === 'undefined') return;
+    var P = FileSystemDirectoryHandle.prototype; if (P.__lamiArch) return; P.__lamiArch = true;
+    var orig = P.getFileHandle, written = {};
+    var norm = function (t) { return String(t).normalize('NFC').toLowerCase(); };
+    var plainN = function (t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[_\s]+/g, ' ').trim(); };
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var stamp = function (t) { var d = new Date(t || Date.now()); return p2(d.getDate()) + '-' + p2(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + p2(d.getHours()) + 'h' + p2(d.getMinutes()); };
+    async function subDirByName(d, name) { var want = plainN(name); for await (var en of d.entries()) if (en[1].kind === 'directory' && plainN(en[0]) === want) return en[1]; return d.getDirectoryHandle(name, { create: true }); }
+    async function archDir(here) {
+      var st = STEPS.filter(function (x) { return x.n === curStep; })[0], label = curStep ? curStep + ' ' + (st ? st.title : '') : 'Khác';
+      var root = null; try { root = await getDir(); if (root && (await root.queryPermission({ mode: 'readwrite' })) !== 'granted') root = null; } catch (e) { root = null; }
+      var base = root || here; var lt = await subDirByName(base, 'Lưu trữ'); var kq = await subDirByName(lt, 'Kết quả cũ'); return subDirByName(kq, label.trim());
+    }
+    async function archiveFor(dir, name) {
+      var rule = null; for (var i = 0; i < NAMES.length; i++) if (outMatch(NAMES[i], name)) { rule = NAMES[i]; break; }
+      if (!rule) return;
+      var hasCap = /\((?!\?)/.test(rule.re.source), victims = [];
+      for await (var en of dir.entries()) {
+        var n = en[0], e = en[1]; if (e.kind !== 'file' || written[dir.name + '/' + n] || /^[~.$]/.test(n)) continue;
+        var same = norm(n) === norm(name) || norm(lamiTen(n)) === norm(name);
+        if (same || (outMatch(rule, n) && (rule.per || !hasCap))) victims.push({ n: n, e: e, same: norm(n) === norm(name) });
+      }
+      if (!victims.length) return;
+      var ad = await archDir(dir);
+      for (var j = 0; j < victims.length; j++) {
+        var v = victims[j], f = await v.e.getFile(), dot = v.n.lastIndexOf('.'), b = dot > 0 ? v.n.slice(0, dot) : v.n, ext = dot > 0 ? v.n.slice(dot) : '';
+        var tn = b + ' - bản ' + stamp(f.lastModified) + ext, k = 2;
+        while (true) { try { await ad.getFileHandle(tn); tn = b + ' - bản ' + stamp(f.lastModified) + ' ' + (k++) + ext; } catch (x) { break; } }
+        var fh = await orig.call(ad, tn, { create: true }), w = await fh.createWritable(); await w.write(f); await w.close();
+        if (!v.same) await dir.removeEntry(v.n);
+      }
+    }
+    P.getFileHandle = async function (name, opt) {
+      if (opt && opt.create) {
+        try { await archiveFor(this, String(name)); } catch (e) { try { console.warn('Lưu trữ bản cũ không được:', e); } catch (x) { } }
+        written[this.name + '/' + String(name)] = 1;
+      }
+      return orig.call(this, name, opt);
+    };
+  })();
 
   /* ---------- thư mục dữ liệu chung ---------- */
   function db() {

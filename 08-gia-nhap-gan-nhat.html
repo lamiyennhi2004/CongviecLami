@@ -109,6 +109,13 @@
   table.sum td{padding:6px 8px;border-bottom:1px dashed var(--line)}
   table.sum td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;color:var(--accent-deep)}
   @media (prefers-color-scheme: dark){table.sum td:last-child{color:var(--accent)}}
+  .dirbtns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+  .fbtn{border:0;border-radius:999px;background:var(--accent);color:var(--accent-text);font:inherit;font-weight:800;padding:10px 20px;cursor:pointer;box-shadow:0 3px 0 var(--accent-deep)}
+  .fbtn.ghost{background:var(--mint-soft);color:var(--forest);box-shadow:0 3px 0 var(--line)}
+  .fbtn:active{transform:translateY(2px);box-shadow:none}
+  .fbtn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+  #fstat{font-size:14px;color:var(--muted)} #fstat b{color:var(--text)}
+  .row .got{display:block;font-size:12px;color:var(--accent-deep);font-weight:700;margin-top:3px}
   a.dl{display:inline-block;background:var(--pink);color:#fff;text-decoration:none;font-weight:800;padding:13px 26px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.2);margin-bottom:14px}
   .warn{color:var(--warn);font-size:.88rem;margin:8px 0}
   .err{color:var(--err);font-weight:700}
@@ -147,7 +154,16 @@
   <div class="timeline">
 
   <div class="card">
-    <h2>1. Chọn file</h2>
+    <h2>1. Gắn thư mục <span style="font-weight:600;font-size:14px;color:var(--muted)">(hoặc chọn từng file ở dưới)</span></h2>
+    <div class="dirbtns">
+      <button class="fbtn" id="pickDir" type="button">📂 Chọn thư mục</button>
+      <button class="fbtn ghost" id="againDir" type="button" hidden>Dùng lại thư mục lần trước</button>
+    </div>
+    <div id="fstat">Chọn thư mục <b>08 Giá nhập gần nhất</b>: trang tự tìm bảng giá nhập tháng trước, sổ chi tiết mua hàng, sổ chi tiết bán hàng, rồi lưu file kết quả vào đúng thư mục đó (tháng sau dùng lại làm bảng giá tháng trước).</div>
+  </div>
+
+  <div class="card">
+    <h2>2. Chọn file</h2>
     <div class="row">
       <label for="fMaster">Bảng giá nhập tháng trước<span class="hint">gia_nhap_thang_XX.xlsx</span></label>
       <input type="file" id="fMaster" accept=".xlsx">
@@ -163,7 +179,7 @@
   </div>
 
   <div class="card">
-    <h2>2. Tháng và nhà cung cấp loại trừ</h2>
+    <h2>3. Tháng và nhà cung cấp loại trừ</h2>
     <div class="row">
       <label>Tháng<span class="hint">Tự điền theo tên file giá nhập</span></label>
       <div class="months">
@@ -700,6 +716,84 @@
   }
   function pause() { return new Promise(function (r) { setTimeout(r, 30); }); }
 
+  /* ---------- gắn thư mục: tự tìm 3 file, lưu kết quả về thư mục ---------- */
+  var dir = null;
+  function fstat(h) { $('fstat').innerHTML = h; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fold(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[_\-.]+/g, ' '); }
+  function kindOf(name) {
+    var f = fold(name); if (!/\.xlsx$/i.test(name) || /^~\$/.test(name)) return null;
+    if (/gia nhap( thang)? ?\d{1,2}\b/.test(f)) return 'master';
+    if (/mua hang/.test(f)) return 'mua';
+    if (/ban hang/.test(f)) return 'ban';
+    return null;
+  }
+  async function scanDir(h) {
+    var best = {};
+    async function walk(d, path, depth) {
+      for await (var en of d.entries()) {
+        var nm = en[0], x = en[1];
+        if (x.kind === 'directory') { if (depth < 2 && !/^(SAO_LUU|SAO LUU|_to_delete)/i.test(nm)) await walk(x, path + nm + '/', depth + 1); continue; }
+        var k = kindOf(nm); if (!k) continue;
+        var file = await x.getFile();
+        if (!best[k] || file.lastModified > best[k].file.lastModified) best[k] = { file: file, path: path + nm };
+      }
+    }
+    await walk(h, '', 0);
+    return best;
+  }
+  function setInput(id, file) {
+    var inp = $(id); try { var dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files; } catch (e) { }
+    inp.dispatchEvent(new Event('change'));
+  }
+  async function useDir(h) {
+    dir = h;
+    fstat('Đang quét thư mục <b>' + esc(h.name) + '</b>...');
+    var found = await scanDir(h);
+    var map = { master: ['fMaster', 'Bảng giá nhập tháng trước'], mua: ['fMua', 'Sổ chi tiết mua hàng'], ban: ['fBan', 'Sổ chi tiết bán hàng'] };
+    if (found.master) { $('prev').value = ''; $('cur').value = ''; }
+    var miss = [];
+    Object.keys(map).forEach(function (k) {
+      var row = $(map[k][0]).closest('.row'), old = row.querySelector('.got'); if (old) old.remove();
+      if (found[k]) { setInput(map[k][0], found[k].file); var g = document.createElement('span'); g.className = 'got'; g.textContent = '✓ ' + found[k].path; row.querySelector('label').appendChild(g); }
+      else miss.push(map[k][1]);
+    });
+    $('againDir').hidden = true;
+    fstat('Đang dùng thư mục <b>' + esc(h.name) + '</b>. ' + (miss.length
+      ? 'Chưa thấy: ' + miss.join(', ') + '. Tên file cần có chữ “giá nhập tháng”, “mua hàng” hoặc “bán hàng”; bạn chọn tay ở dưới cũng được.'
+      : 'Đã tìm đủ 3 file (lấy bản mới nhất mỗi loại). Kiểm tra tháng ở mục 3 rồi bấm <b>Chạy cập nhật</b>; file kết quả sẽ lưu vào thư mục này.'));
+  }
+  async function saveToDir(name, blob) {
+    try {
+      if ((await dir.queryPermission({ mode: 'readwrite' })) !== 'granted' && (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('chưa được cấp quyền ghi');
+      var fh = await dir.getFileHandle(name, { create: true }); var w = await fh.createWritable(); await w.write(blob); await w.close();
+      fstat('Đã lưu <b>' + esc(name) + '</b> vào thư mục <b>' + esc(dir.name) + '</b>. Tháng sau trang sẽ tự lấy file này làm bảng giá tháng trước.');
+    } catch (e) { fstat('Không lưu được vào thư mục (' + esc(e.message || e) + '). Bạn bấm nút tải file kết quả nhé.'); }
+  }
+  if (!window.showDirectoryPicker) {
+    $('pickDir').hidden = true;
+    fstat('Muốn gắn thư mục, hãy mở trang bằng Chrome hoặc Edge trên máy tính. Ở đây bạn chọn từng file bên dưới nhé.');
+  } else {
+    $('pickDir').addEventListener('click', async function () {
+      try {
+        var h = await window.showDirectoryPicker({ id: 'lami-08', mode: 'readwrite' });
+        try { if (window.LAMI) await LAMI.setStepDir('08', h); } catch (e) { }
+        await useDir(h);
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        fstat('Trình duyệt không cho mở thư mục ở đây (khung xem trước chặn). Mở LAMI Desk bằng Chrome/Edge hoặc chọn từng file bên dưới.');
+      }
+    });
+    (window.LAMI ? LAMI.stepDirName('08') : Promise.resolve(null)).then(function (nm) {
+      if (!nm) return;
+      $('againDir').hidden = false; $('againDir').textContent = 'Dùng lại thư mục “' + nm + '”';
+      $('againDir').addEventListener('click', async function () {
+        try { var r = await LAMI.openStepDir('08'); if (!r) return; await useDir(r.h); }
+        catch (e) { $('againDir').hidden = true; fstat('Không mở lại được thư mục lần trước, bạn bấm Chọn thư mục để chọn lại nhé.'); }
+      });
+    }).catch(function () { });
+  }
+
   runBtn.addEventListener('click', async function () {
     runBtn.disabled = true;
     logEl.textContent = ''; $('result').style.display = 'none';
@@ -725,6 +819,7 @@
       var name = (window.lamiTen?lamiTen(('gia_nhap_thang_' + String(cur).padStart(2, '0') + '.xlsx')):('gia_nhap_thang_' + String(cur).padStart(2, '0') + '.xlsx'));
       var a = $('dl'); a.href = URL.createObjectURL(blob); a.download = name;
       a.textContent = 'Tải ' + name;
+      if (dir) await saveToDir(name, blob);
 
       var s = res.summary;
       var rowsHtml = [

@@ -136,7 +136,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
       <span class="fs" id="fstat">Chọn thư mục lớn chứa dữ liệu, trang sẽ tự quét cả các thư mục con để tìm 3 file Excel và lưu file kết quả vào thư mục bạn chọn. Hoặc chọn từng file bên dưới.</span>
     </div>
     <div class="drops">
-      <label class="drop" id="d-bk"><span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M14 8h12l6 6v18H14z" fill="#fff"/><path d="M18 19h10M18 23h10M18 27h6" stroke="#ff7fa6" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="n">File 1</span><b>Bảng kê hóa đơn</b><span class="f">Bấm để chọn hoặc kéo file .xlsx vào đây</span><input type="file" id="f-bk" accept=".xlsx"></label>
+      <label class="drop" id="d-bk"><span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M14 8h12l6 6v18H14z" fill="#fff"/><path d="M18 19h10M18 23h10M18 27h6" stroke="#ff7fa6" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="n">File 1</span><b>Bảng kê hóa đơn</b><span class="f">Xuất từ MISA theo ngày đơn. Bấm để chọn hoặc kéo file .xlsx vào đây</span><input type="file" id="f-bk" accept=".xlsx"></label>
       <label class="drop" id="d-ct"><span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="12" y="22" width="5" height="10" rx="2" fill="#fff"/><rect x="20" y="15" width="5" height="17" rx="2" fill="#fff"/><rect x="28" y="10" width="5" height="22" rx="2" fill="#fff"/></svg></span><span class="n">File 2</span><b>Chi tiết doanh thu - lợi nhuận</b><span class="f">Bấm để chọn hoặc kéo file .xlsx vào đây</span><input type="file" id="f-ct" accept=".xlsx"></label>
       <label class="drop" id="d-sp"><span class="ic"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M12 16h20l-2 16H14z" fill="#fff"/><path d="M17 16a5 5 0 0 1 10 0" stroke="#fff" stroke-width="3" fill="none"/></svg></span><span class="n">File 3</span><b>Báo cáo Shopee tổng hợp</b><span class="f">Bấm để chọn hoặc kéo file .xlsx vào đây</span><input type="file" id="f-sp" accept=".xlsx"></label>
     </div>
@@ -188,7 +188,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
 </main>
 
 <footer class="band"><div class="wrap">
-  Quy tắc tính: doanh số lấy cột "Tổng (1)=(2)+(3)+(4)-(5)-(16)"; bỏ đơn trả hàng (số HĐ đuôi TH) và đơn bồi thường/khiếu nại; Shopee vào Kho EGR nếu tên kho có "EGURU", vào Kho Shopee nếu cột “Đơn hàng được xử lý bởi Shopee” = Yes (shop nào cũng vậy), còn lại vào Kho CR. Lấy đúng các hóa đơn trên Bảng kê; kho (EGR, Shopee, CR) lấy theo cột kho của đơn trong báo cáo Shopee.
+  Quy tắc tính: doanh số lấy cột "Tổng (1)=(2)+(3)+(4)-(5)-(16)"; bỏ đơn trả hàng (số HĐ đuôi TH) và đơn bồi thường/khiếu nại; Shopee vào Kho EGR nếu tên kho có "EGURU", vào Kho Shopee nếu cột “Đơn hàng được xử lý bởi Shopee” = Yes (shop nào cũng vậy), còn lại vào Kho CR. Lấy đúng các hóa đơn trên Bảng kê (Bảng kê xuất theo ngày đơn của tháng tính thưởng); kho (EGR, Shopee, CR) lấy theo cột kho của đơn trong báo cáo Shopee.
 </div></footer>
 
 <script>

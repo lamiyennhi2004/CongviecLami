@@ -133,7 +133,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
     <div class="lock"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" fill="none"/></svg>File được xử lý ngay trên máy bạn, không gửi lên máy chủ nào</div>
     <div class="hero"><div>
       <h1>Báo cáo doanh thu</h1>
-      <p class="sub">Chọn 4 file SR, VP, TRADE, SÀN (thêm file báo cáo tháng trước để giữ đúng mẫu), chọn tháng rồi bấm Làm báo cáo. Máy tạo 2 file Excel: báo cáo doanh thu kèm doanh số nhân viên, và dữ liệu đã xử lý.</p>
+      <p class="sub">Chọn 4 file SR (Bảng kê hóa đơn xuất theo ngày đơn), VP (Chi tiết doanh thu theo hóa đơn và mặt hàng), TRADE, SÀN (thêm file báo cáo tháng trước để giữ đúng mẫu), chọn tháng rồi bấm Làm báo cáo. Máy tạo 2 file Excel: báo cáo doanh thu kèm doanh số nhân viên, và dữ liệu đã xử lý.</p>
     </div>
       <svg class="mascot" viewBox="0 0 210 190" role="img" aria-label="Heo đất đang cười">
         <ellipse cx="100" cy="180" rx="72" ry="8" fill="#000" opacity=".08"/>
@@ -1268,8 +1268,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   // ---------- ô chọn file ----------
   const MAIN = [
-    ['sr', 'Showroom', 'SR.xlsx', 'Bảng kê hóa đơn KiotViet', '<path d="M12 18h20v16H12z" fill="#fff"/><path d="M10 18l4-8h16l4 8" fill="#fff"/><rect x="19" y="25" width="6" height="9" fill="#ffb59c"/>'],
-    ['vp', 'Văn phòng', 'VP.xlsx', 'Chi tiết doanh thu theo hóa đơn', '<rect x="13" y="9" width="18" height="26" rx="2" fill="#fff"/><path d="M17 15h4M23 15h4M17 21h4M23 21h4M17 27h4M23 27h4" stroke="#9fe0c8" stroke-width="2.5" stroke-linecap="round"/>'],
+    ['sr', 'Showroom', 'SR.xlsx', 'Bảng kê hóa đơn, xuất theo ngày đơn', '<path d="M12 18h20v16H12z" fill="#fff"/><path d="M10 18l4-8h16l4 8" fill="#fff"/><rect x="19" y="25" width="6" height="9" fill="#ffb59c"/>'],
+    ['vp', 'Văn phòng', 'VP.xlsx', 'Chi tiết doanh thu theo hóa đơn và mặt hàng', '<rect x="13" y="9" width="18" height="26" rx="2" fill="#fff"/><path d="M17 15h4M23 15h4M17 21h4M23 21h4M17 27h4M23 27h4" stroke="#9fe0c8" stroke-width="2.5" stroke-linecap="round"/>'],
     ['trade', 'Trade', 'TRADE.xlsx', 'Sổ chi tiết bán hàng', '<circle cx="22" cy="22" r="11" fill="#fff"/><path d="M17 22h10M23 18l4 4-4 4" stroke="#ffd27a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
     ['san', 'Sàn TMĐT', 'SAN.xlsx', 'Tổng hợp Shopee, Tiki, TikTok, Lazada', '<path d="M12 16h20l-2 16H14z" fill="#fff"/><path d="M17 16a5 5 0 0 1 10 0" stroke="#fff" stroke-width="3" fill="none"/>'],
   ];
