@@ -525,6 +525,49 @@ const CORE = (function () {
 
   const CL = n => { let t = ''; while (n > 0) { const m = (n - 1) % 26; t = String.fromCharCode(65 + m) + t; n = (n - 1 - m) / 26; } return t; };
   const CN_ = L => L.split('').reduce((t, ch) => t * 26 + ch.charCodeAt(0) - 64, 0);
+  // Sheet "Cần xử lý" đặt đầu file: gom các chỗ cần xem, mỗi dòng có số dòng, số tiền và link tới sheet chi tiết (công thức, tự cập nhật khi sửa)
+  function addTodoSheet(wb, title, defs) {
+    const ws = wb.addWorksheet('Cần xử lý'); ws.orderNo = -1;
+    const cv = (c) => { const v = c.value; return v && typeof v === 'object' && !(v instanceof Date) ? (v.result !== undefined ? v.result : (v.richText ? v.richText.map(t => t.text).join('') : v.text)) : v; };
+    const q = (n) => "'" + n.replace(/'/g, "''") + "'";
+    ws.getCell('A1').value = title; ws.getCell('A1').font = { name: F, bold: true, size: 14 };
+    ws.getCell('A2').value = 'Xem các dòng 🔴 trước. Bấm tên sheet để mở chi tiết. Số liệu là công thức nên tự cập nhật khi bạn sửa các sheet.'; ws.getCell('A2').font = { name: F, italic: true, size: 9, color: { argb: 'FF7F7F7F' } };
+    const H = ['', 'Việc cần xem', 'Số dòng', 'Số tiền', 'Sheet chi tiết', 'Cách xử lý'];
+    H.forEach((h, i) => { const c = ws.getCell(4, i + 1); c.value = h; c.font = { name: F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill('1F4E78'); c.alignment = { vertical: 'middle', wrapText: true }; c.border = border; });
+    let r = 5, nRed = 0;
+    for (const d of defs) {
+      const src = wb.getWorksheet(d.sheet); if (!src) continue;
+      const hdr = src.getRow(d.hdr); const colOf = (name) => { let k = 0; hdr.eachCell((c, i) => { if (!k && String(cv(c) || '').trim() === name) k = i; }); return k; };
+      const ci = colOf(d.col), si = d.sum ? colOf(d.sum) : 0; if (!ci) continue;
+      // dòng dữ liệu: từ dưới tiêu đề tới dòng cuối có giá trị ở cột khóa (bỏ dòng CỘNG/TỔNG)
+      const ki = d.key ? colOf(d.key) : 1; let a = d.hdr + 1, b = a - 1;
+      for (let rr = a; rr <= src.rowCount; rr++) { const kv = String(cv(src.getCell(rr, ki)) ?? '').trim(); if (!kv) continue; if (/^(cộng|tổng)/i.test(kv)) break; b = rr; }
+      if (b < a) b = a;
+      const R = (i) => `${q(d.sheet)}!$${CL(i)}$${a}:$${CL(i)}$${b}`;
+      let n = 0, t = 0;
+      for (let rr = a; rr <= b; rr++) { const v = cv(src.getCell(rr, ci)), sv = si ? +cv(src.getCell(rr, si)) || 0 : 0;
+        const hit = d.kind === 'status' ? v === d.val : d.kind === 'contains' ? String(v || '').includes(d.val) : d.kind === 'nonblank' ? (v !== null && v !== undefined && v !== '' && v !== 0 && v !== false) : Math.abs(+v || 0) > (d.kind === 'abs' ? 1 : 0.5);
+        if (hit) { n++; t += d.kind === 'abs' || d.kind === 'nonzero' ? Math.abs(+v || 0) : sv; } }
+      let fN, fT = null;
+      if (d.kind === 'status') { fN = `COUNTIF(${R(ci)},"${d.val}")`; if (si) fT = `SUMIF(${R(ci)},"${d.val}",${R(si)})`; }
+      else if (d.kind === 'contains') fN = `COUNTIF(${R(ci)},"*${d.val}*")`;
+      else if (d.kind === 'nonblank') { fN = `SUMPRODUCT(--(${R(ci)}<>""),--(${R(ci)}<>0))`; if (si) fT = `SUMPRODUCT(--(${R(ci)}<>""),--(${R(ci)}<>0),${R(si)})`; }
+      else { const th = d.kind === 'abs' ? 1 : 0.5; fN = `SUMPRODUCT(--(ABS(${R(ci)})>${th}))`; fT = `SUMPRODUCT(ABS(${R(ci)})*(ABS(${R(ci)})>${th}))`; }
+      const lv = n ? (d.warn ? '🟡' : '🔴') : '✅'; if (n && !d.warn) nRed++;
+      ws.getCell(r, 1).value = lv; ws.getCell(r, 2).value = d.label;
+      ws.getCell(r, 3).value = { formula: fN, result: n }; ws.getCell(r, 4).value = fT ? { formula: fT, result: Math.round(t) } : null;
+      ws.getCell(r, 5).value = { text: d.sheet, hyperlink: '#' + q(d.sheet) + '!A1' }; ws.getCell(r, 5).font = { name: F, color: { argb: 'FF0563C1' }, underline: true };
+      ws.getCell(r, 6).value = d.fix || '';
+      for (let c = 1; c <= 6; c++) { const x = ws.getCell(r, c); x.border = border; if (c !== 5) x.font = { name: F, bold: c === 2 && !!n }; x.alignment = { vertical: 'top', wrapText: c === 6 || c === 2 }; }
+      ws.getCell(r, 4).numFmt = NF; ws.getCell(r, 3).alignment = { horizontal: 'center', vertical: 'top' }; ws.getCell(r, 1).alignment = { horizontal: 'center', vertical: 'top' };
+      if (n) ws.getCell(r, 2).fill = fill(d.warn ? 'FFF2CC' : 'FCE4D6');
+      r++;
+    }
+    ws.getCell('A3').value = nRed ? nRed + ' việc cần xử lý' : 'Không có việc nào cần xử lý'; ws.getCell('A3').font = { name: F, bold: true, color: { argb: nRed ? 'FFC00000' : 'FF375623' } };
+    [5, 46, 10, 17, 30, 70].forEach((w, i) => ws.getColumn(i + 1).width = w);
+    ws.views = [{ state: 'frozen', ySplit: 4 }]; wb.views = [{ activeTab: 0 }];
+    try { wb.calcProperties = Object.assign({}, wb.calcProperties, { fullCalcOnLoad: true }); } catch (e) { }
+  }
   function insertColTH(wb, ws, at, last, head, hnoteTxt, fF) {
     const name = ws.name;
     const sh = ref => ref.replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)/g, (m, a, L, b, d) => CN_(L) >= at ? a + CL(CN_(L) + 1) + b + d : m);
@@ -890,6 +933,13 @@ const CORE = (function () {
       sm.properties.outlineLevelCol = 1; sm.properties.outlineProperties = { summaryRight: true }; }
     gc.insertRow(2, ['Cột D "Doanh thu sau xuất đơn bồi thường" = Doanh thu (C) − Trừ doanh thu (cột AB, phiếu bồi thường xuất nhầm khi sàn chỉ hoàn phí). Phí giao hàng: Piship trên ví (cột J) là đơn hủy – giao không thành công, CÓ xuất hóa đơn; cột M "Phí giao hàng không xuất hóa đơn" = giao không thành công / vận chuyển trên income (K) + giao không thành công trên ví (L). Tên cột trong các dòng dưới đây là theo bảng cũ, nay bảng có thêm cột A "Mã số" nên: cột A–C ở dưới cộng 1 chữ, D–K cộng 2 chữ, từ L trở đi cộng 3 chữ (ví dụ Q ở dưới là cột T trong bảng). Hai cột chi tiết "Phí giao không thành công / vận chuyển trên income" và "Phí giao không thành công trên ví" được ẩn, bấm dấu + phía trên cột "Phí giao hàng không xuất hóa đơn" để hiện ra. Cuối bảng: trừ doanh thu, còn treo 131 và ghi chú lý do.']);
     gc.getCell('A2').font = { name: F, bold: true, color: { argb: 'FFC00000' } }; gc.getCell('A2').alignment = { wrapText: true, vertical: 'top' };
+    addTodoSheet(wb, 'CẦN XỬ LÝ – SHOPEE', [
+      { sheet: 'Kiểm tra số dư', hdr: 3, key: 'Shop', col: 'Chênh lệch', kind: 'abs', label: 'Số dư ví tính được lệch báo cáo ví', fix: 'Thiếu file ví hoặc income của tháng nào đó, hoặc số dư đầu kỳ sai. Xem shop lệch ở sheet Kiểm tra số dư.' },
+      { sheet: 'Đơn bồi thường', hdr: 4, key: 'Shop', col: 'Cần xem lại', kind: 'nonblank', sum: 'Số tiền bồi thường', label: 'Đơn bồi thường cần xem lại', fix: 'Lọc cột "Cần xem lại" ở sheet Đơn bồi thường.', warn: true },
+      { sheet: 'Hạch toán BT Shopee', hdr: 4, key: 'Shop', col: 'Còn treo 131', kind: 'nonzero', label: 'Bồi thường sàn trả thiếu, còn treo 131', fix: 'Sàn trả ít hơn phiếu: khiếu nại thêm hoặc xử lý phần chênh.' },
+      { sheet: 'Hạch toán BT Shopee', hdr: 4, key: 'Shop', col: 'Trừ doanh thu', kind: 'nonzero', label: 'Phiếu bồi thường xuất nhầm (trừ doanh thu)', fix: 'Sàn chỉ hoàn phí nhưng đã xuất phiếu bồi thường: điều chỉnh giảm doanh thu.' },
+      { sheet: 'Phiếu AMIS sàn chưa trả', hdr: 4, key: 'Số chứng từ', col: 'Số chứng từ', kind: 'nonblank', sum: 'Tiền phiếu', label: 'Phiếu bồi thường trên AMIS mà sàn chưa trả', fix: 'Sàn trả ở tháng chưa nạp file, phiếu xuất nhầm, hoặc cần khiếu nại.', warn: true },
+    ]);
     return wb;
   }
 
@@ -1323,6 +1373,21 @@ const CORE = (function () {
     }
     addCodeCol(wb, sm, last);
     if (FEES.length) { for (let c = FEE_AT + 1; c < FEE_AT + 1 + FEES.length; c++) sm.getColumn(c).outlineLevel = 1; sm.properties.outlineLevelCol = 1; sm.properties.outlineProperties = { summaryRight: false }; }
+    const bt = (val, label, fix, sum, warn) => ({ sheet: 'Bồi thường TikTok', hdr: 2, key: 'Shop', col: 'Tình trạng', kind: 'status', val, sum: sum || 'Tiền TikTok trả', label, fix, warn });
+    const fe = (val, label, fix, sum, warn) => ({ sheet: TK_FEEINV, hdr: 4, key: 'Shop', col: 'Tình trạng', kind: 'status', val, sum, label, fix, warn });
+    addTodoSheet(wb, 'CẦN XỬ LÝ – TIKTOK', [
+      bt('Chưa xuất bồi thường 100%', 'TikTok bồi thường đủ 100% mà AMIS chưa có phiếu', 'Hàng không về kho: xuất hóa đơn bồi thường; hàng đã về kho: Nợ 131/Có 711.'),
+      bt('Chưa thấy trên AMIS', 'TikTok đã trả, AMIS chưa có phiếu (dưới 100% hoặc chưa rõ giá gốc)', 'Dưới 100%: Nợ 131/Có 711. Không thấy đơn gốc: kiểm tra mã đơn.', null, true),
+      bt('TikTok chưa trả', 'Có phiếu trên AMIS mà TikTok chưa trả', 'Còn treo 131: chờ tháng sau hoặc khiếu nại.', 'Tiền AMIS', true),
+      bt('TikTok trả ít hơn AMIS', 'TikTok trả ít hơn phiếu AMIS', 'Xem cột Xử lý theo nguyên tắc (treo 131 hoặc phiếu xuất nhầm).'),
+      bt('TikTok trả nhiều hơn AMIS', 'TikTok trả nhiều hơn phiếu AMIS', 'Phần dư vào 711.', null, true),
+      fe('Hóa đơn ít hơn income', 'Hóa đơn phí ít hơn phí trên income', 'Thiếu hóa đơn phí hoặc có hóa đơn điều chỉnh giảm: đối chiếu sổ 331.', 'Chênh lệch (hóa đơn − income)'),
+      fe('Hóa đơn nhiều hơn income', 'Hóa đơn phí nhiều hơn phí trên income', 'Hóa đơn thừa hoặc nhập trùng: đối chiếu sổ 331.', 'Chênh lệch (hóa đơn − income)'),
+      fe('Chưa nhập hóa đơn', 'Tháng chưa có số hóa đơn phí để đối chiếu', 'Nhập MDV/MGG vào 2 cột vàng, hoặc bỏ bảng kê hóa đơn TikTok vào thư mục.', 'Phí phải có hóa đơn', true),
+      { sheet: TK_FEEINV, hdr: 4, key: 'Shop', col: 'Nguồn số hóa đơn', kind: 'contains', val: 'thiếu cột', label: 'File income thiếu cột phí (số phí có thể chưa đủ)', fix: 'TikTok đổi tên cột: báo lại để sửa tool, hoặc tải lại income.' },
+      { sheet: 'Hạch toán BT TikTok', hdr: 4, key: 'Shop', col: 'Còn treo 131', kind: 'nonzero', label: 'Bồi thường TikTok trả thiếu, còn treo 131', fix: 'Khiếu nại thêm hoặc xử lý phần chênh.' },
+      { sheet: 'Hạch toán BT TikTok', hdr: 4, key: 'Shop', col: 'Trừ doanh thu', kind: 'nonzero', label: 'Phiếu bồi thường TikTok xuất nhầm (trừ doanh thu)', fix: 'TikTok chỉ hoàn phí nhưng đã xuất phiếu: điều chỉnh giảm doanh thu.' },
+    ]);
     return wb;
   }
 
@@ -1835,6 +1900,8 @@ if (typeof module !== 'undefined') module.exports = CORE;
     }
     tkRes().forEach(s => s.rows.forEach(x => { if (result.newT.has(x.y * 100 + x.m) && Math.abs(x.chk) > 0.5) W.push(s.shop + ' T' + x.m + '/' + x.y + ': doanh thu + phí + bồi thường khác quyết toán ' + fmt(x.chk) + ' đ.'); }));
     items.filter(i => i.kind === 'tiktok' && i.rec && i.rec.noWd).forEach(i => W.push(i.name + ': không thấy sheet lịch sử rút tiền.'));
+    const FCN = { N: 'Tổng phí', AA: 'Hoa hồng liên kết', AD: 'Hoa hồng liên kết Quảng cáo cửa hàng', T: 'Chi phí vận chuyển của khách hàng', V: 'Phí vận chuyển của khách hàng được hoàn lại', W: 'Hoàn tiền chương trình đảm bảo (SFR)' };
+    items.filter(i => i.kind === 'tiktok' && i.rec).forEach(i => { const f = i.rec.fc; if (!f) W.push(i.name + ': sheet Chi tiết đơn hàng không có cột "Tổng phí" nên chưa đối chiếu được phí với hóa đơn.'); else if (f.miss && f.miss.length) W.push(i.name + ': thiếu cột ' + f.miss.map(k => '“' + FCN[k] + '”').join(', ') + ' ở sheet Chi tiết đơn hàng – số phí phải có hóa đơn có thể chưa đủ.'); });
     $('#warns').innerHTML = W.length ? '<h3>Mấy chỗ máy thấy sai sai 🤨</h3><ul>' + W.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>' : '<p class="okmsg">Sạch bong! Ví và doanh thu khớp nhau như hai mảnh ghép 🧩</p>';
     renderTkWarn();
     $('#log').innerHTML = result.log.length ? '<h3>Máy đã nuốt xong 🍴</h3><ul>' + result.log.map(l => '<li>' + esc(l.msg) + '</li>').join('') + '</ul>' : '';

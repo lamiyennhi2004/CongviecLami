@@ -258,7 +258,7 @@ footer p{max-width:920px;margin:0 auto 6px}
 <section class="band" id="intro" style="padding-top:8px" hidden>
   <div class="wrap how">
     <div><b>Cần những file nào?</b>Phần 1: sao kê (tên dạng <i>884_1.xls</i>), <i>So_tien_gui_ngan_hang_tong_hop.xlsx</i>, <i>So_tien_gui_ngan_hang_da_co.xlsx</i>; thêm <i>Danh_sach_nha_cung_cap.xlsx</i>, <i>phieu_chi_tien_gui.xls</i>, <i>mau_phieu_chuyen_tien_noi_bo.xls</i> nếu có. Phần 2: 1 sao kê + 1 sổ AMIS.</div>
-    <div><b>Màu trong file kết quả</b>Ô <span class="pill bad">đỏ</span> là chỗ tool không chắc, rê chuột vào ô trong Excel để xem lý do. Ô <span class="pill mid">vàng</span> là chỗ tool tự sửa hoặc tự điền theo cấu hình. Sao kê tô đỏ / cam / vàng là tiền vào chưa có phiếu thu; tô tím là tiền chi chưa có phiếu chi (tím nhạt: tổng hợp có, chưa vào AMIS).</div>
+    <div><b>Màu trong file kết quả</b>Ô <span class="pill bad">đỏ</span> là chỗ tool không chắc, rê chuột vào ô trong Excel để xem lý do. Ô <span class="pill mid">vàng</span> là chỗ tool tự sửa hoặc tự điền theo cấu hình. Sao kê tô đỏ / cam / vàng là tiền vào chưa có phiếu thu; tô tím là tiền chi chưa có phiếu chi (tím nhạt: tổng hợp có, chưa vào AMIS). Tô xanh là tiền thu có cấn trừ phí (ví dụ COD Viettel Post): phiếu đang ghi gộp, sheet “Thu can tru phi” trong báo cáo ghi sẵn 2 bút toán cần sửa.</div>
     <div><b>Đối chiếu số dư làm gì?</b>Khớp 1-1 theo chiều, số tiền, ngày; khớp nhóm khi sao kê gộp nhiều dòng AMIS (kể cả đã trừ phí COD, Fundiin, Appotapay); chỉ ra từng khoản thiếu, dư, sai tiền, sai chiều và bảng số dư theo ngày.</div>
   </div>
 </section>
@@ -1192,7 +1192,7 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
 
   /* =================== GHI EXCEL (kiểu openpyxl) =================== */
   const F = {
-    DO: 'FFFF0000', VANG: 'FFFFFF00', TIM: 'FFB57EDC', TIM_NHAT: 'FFE4D4F0', XANH_NHAT: 'FFE2EFDA', XAM_NHAT: 'FFEDEDED', HEADER_FILL: 'FFD9E1F2', CAM: 'FFFFC000',
+    DO: 'FFFF0000', VANG: 'FFFFFF00', TIM: 'FFB57EDC', TIM_NHAT: 'FFE4D4F0', XANH_NHAT: 'FFE2EFDA', XANH_DUONG: 'FFDDEBF7', XAM_NHAT: 'FFEDEDED', HEADER_FILL: 'FFD9E1F2', CAM: 'FFFFC000',
   };
   const CHU_TRANG_DAM = { name: 'Arial', sz: 10, b: true, color: 'FFFFFFFF' };
   const CHU_THUONG = { name: 'Arial', sz: 10 };
@@ -1288,7 +1288,9 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
       let txt = c.pl + (m ? ' - ' + mo_ta_phieu(m) : '');
       const kw = thu_tu_chi_nhanh([c.mo_ta].concat(m ? m.ds.flatMap((p) => p.dg) : []));
       if (kw) txt += ` (${kw} chuyển về = phiếu thu)`;
+      if (c.can_tru) txt += ` - CẤN TRỪ PHÍ: phiếu ghi gộp ${vnd(c.can_tru.cod)}, phí ${vnd(c.can_tru.phi)} → tách Nợ 112/Có 131 ${vnd(c.can_tru.nhan)} + Nợ 331/Có 131 ${vnd(c.can_tru.phi)} (sheet "Thu can tru phi")`;
       ws.set(i, cot_kt, txt);
+      if (c.can_tru) for (let j = 0; j <= cot_kt; j++) ws.st(i, j, { fill: F.XANH_DUONG });
       const fill = mau_dong[c.pl];
       if (fill) for (let j = 0; j <= cot_kt; j++) { ws.st(i, j, { fill }); if (fill === F.DO) ws.st(i, j, { font: CHU_TRANG_DAM }); }
     }
@@ -1305,7 +1307,7 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     }
     [['ĐỎ: chưa có phiếu thu ở cả AMIS lẫn tổng hợp', F.DO], ['CAM: có phiếu nhưng lệch tiền', F.CAM],
       ['VÀNG: tổng hợp có phiếu, chưa vào AMIS', F.VANG], ['TÍM: tiền chi chưa có phiếu chi ở cả AMIS lẫn tổng hợp', F.TIM],
-      ['TÍM NHẠT: tiền chi tổng hợp có phiếu, chưa vào AMIS', F.TIM_NHAT], ['Không tô: đã có phiếu trong AMIS', null]].forEach(([nhan, fill], k) => {
+      ['TÍM NHẠT: tiền chi tổng hợp có phiếu, chưa vào AMIS', F.TIM_NHAT], ['XANH: thu có cấn trừ phí, phiếu ghi gộp cần tách', F.XANH_DUONG], ['Không tô: đã có phiếu trong AMIS', null]].forEach(([nhan, fill], k) => {
       ws.set(k, cot_kt + 2, nhan); ws.st(k, cot_kt + 2, { font: fill === F.DO ? CHU_TRANG_DAM : CHU_DAM });
       if (fill) ws.st(k, cot_kt + 2, { fill });
     });
@@ -1372,6 +1374,18 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     khop(credits, pt_dc, chi_phi_tu_so(so_dc), 'dc', lech);
     const dung_thu_dc = new Set(); credits.forEach((c) => { if (c.dc) c.dc.ds.forEach((p) => dung_thu_dc.add(p)); });
     credits.forEach((c) => { c.pl = phan_loai_thu(c); });
+    // thu có cấn trừ phí: phiếu AMIS ghi gộp (Có 131 số gộp + Nợ 331/Có 112 phí) trong khi sao kê chỉ có số thực nhận
+    const can_tru = [];
+    credits.forEach((c) => {
+      if (!c.dc) return;
+      for (const p of c.dc.ds) {
+        const v = p.v;
+        if (!v || v.so_ct.toUpperCase().startsWith('CTNB') || !(v.thu > 0 && v.chi > 0)) continue;
+        const cod = v.thu, nhan = c.co, phi = cod - nhan;
+        c.can_tru = { v, cod, nhan, phi };
+        can_tru.push({ c, v, cod, nhan, phi });
+      }
+    });
     const dem_thu = new Map(); credits.forEach((c) => dem_thu.set(c.pl, (dem_thu.get(c.pl) || 0) + 1));
 
     // ================= CHI =================
@@ -1475,6 +1489,10 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     const fillTT = (tt) => (mau_chi_tt[tt] !== undefined ? mau_chi_tt[tt] : (tt.startsWith('LOẠI') ? F.DO : null));
     const chiKeys = [...dem_chi.keys()].sort(cmpVal);
     khoi('B. CHI RA + CHUYỂN TIỀN NỘI BỘ (sổ tổng hợp)', chiKeys.map((tt) => [tt, dem_chi.get(tt), sum(bao_cao.filter((x) => x[1] === tt), (x) => x[0].tien), fillTT(tt)]));
+    if (can_tru.length) khoi('C. THU CÓ CẤN TRỪ PHÍ (phiếu ghi gộp, cần tách 2 bút toán)', [
+      ['Tổng thu gộp trên phiếu (COD)', can_tru.length, sum(can_tru, (x) => x.cod), F.XANH_DUONG],
+      ['(1) Nợ 112 / Có 131 = số thực nhận (khớp sao kê)', can_tru.length, sum(can_tru, (x) => x.nhan), null],
+      ['(2) Nợ 331 / Có 131 = phí bị giữ lại', can_tru.length, sum(can_tru, (x) => x.phi), null]]);
     ['Theo tài khoản (tiền vào)', 'Chưa có phiếu thu', 'Lệch tiền', 'Chưa vào AMIS', 'Đủ'].forEach((h, j) => { ws0.set(r0, j, h); ws0.st(r0, j, { font: CHU_DAM, fill: F.HEADER_FILL }); }); r0++;
     for (const sk of theo_stk.values()) {
       const cs = credits.filter((c) => c.stk === sk.stk);
@@ -1504,6 +1522,23 @@ if (typeof self !== 'undefined') { self.lamiTkTheoNd = lamiTkTheoNd; self.LAMI_T
     const ws2 = w.sheet('Thu - chi tiet');
     ghi_bang(ws2, tieu_de, toan.map(dong_thu), rong, to_mau_thu(ws2, toan)); dinh_dang_thu(ws2);
 
+    // --- thu có cấn trừ phí
+    if (can_tru.length) {
+      const wsc = w.sheet('Thu can tru phi');
+      const ds = sortBy(can_tru, (x) => [x.c.stk, x.v.ngay, x.v.so_ct]);
+      const doi_soat = (v) => { const t = v.lt.concat(v.lc).map((l) => l.dg).join(' '); return (/P?COD-[A-Z0-9-]+/i.exec(t) || [])[0] || cut(v.lt[0] ? v.lt[0].dg : '', 80); };
+      const dong = ds.map((x, i) => [i + 1, new XDate(x.v.ngay), x.v.so_ct, doi_soat(x.v), x.v.ma, x.cod, x.nhan, x.phi, x.v.chi,
+        x.v.lt.concat(x.v.lc).map((l) => `${l.thu ? 'Thu' : 'Chi'} ${vnd(l.thu || l.chi)} (TK ${l.tk})`).join('; '), x.c.stk, cut(x.c.mo_ta, 80)]);
+      ghi_bang(wsc, ['STT', 'Ngày', 'Số chứng từ', 'Đối soát', 'Đối tượng', 'Tổng thu gộp (COD)', '(1) Nợ 112 / Có 131 = thực nhận', '(2) Nợ 331 / Có 131 = phí', 'Bỏ dòng Nợ 331 / Có 112', 'Các dòng trên phiếu hiện tại', 'STK', 'Nội dung sao kê'],
+        dong, [6, 11, 14, 30, 12, 16, 18, 16, 16, 60, 16, 50]);
+      const n = dong.length + 1;
+      wsc.set(n, 4, 'TỔNG'); [5, 6, 7, 8].forEach((j) => wsc.set(n, j, sum(ds, (x) => [x.cod, x.nhan, x.phi, x.v.chi][j - 5])));
+      for (let r = 1; r <= n; r++) { wsc.st(r, 1, { numFmt: 'dd/mm/yyyy' }); [5, 6, 7, 8].forEach((j) => wsc.st(r, j, { numFmt: '#,##0' })); }
+      [4, 5, 6, 7, 8].forEach((j) => wsc.st(n, j, { font: CHU_DAM }));
+      wsc.set(n + 2, 0, 'Mỗi lần thu sửa phiếu thành 2 bút toán: (1) Thu tiền gửi Nợ 112 / Có 131 = số thực nhận; (2) Bù trừ công nợ Nợ 331 / Có 131 = phí bên vận chuyển/sàn giữ lại. Bỏ dòng chi phí Nợ 331 / Có 112 trên chứng từ cũ. Số (1) đã khớp từng lần với sao kê.');
+      wsc.st(n + 2, 0, { font: { name: 'Arial', sz: 9, i: true, color: 'FF7F7F7F' } });
+      log(`  Thu có cấn trừ phí (phiếu ghi gộp): ${can_tru.length} phiếu, phí ${vnd(sum(can_tru, (x) => x.phi))} → xem sheet "Thu can tru phi"`, 'warn');
+    }
     // --- chi
     const uniq = (a) => [...new Set(a)];
     const dong_bc = ([p, tt, gc, ds]) => {

@@ -9,7 +9,7 @@
   var STAGES = [
     { id: 'A', c: '#FFC93C', d: '#7A4E00', name: 'Gộp dữ liệu sàn', note: 'Làm đầu tiên mỗi tháng: gom file thô của Shopee và TikTok thành file tổng hợp.' },
     { id: 'B', c: '#FF8A73', d: '#8F2412', name: 'Dò soát và đối chiếu đơn', note: 'Dùng file tổng hợp ở giai đoạn 1 cùng file MISA (Bảng kê, Bán hàng, Chi tiết doanh thu).' },
-    { id: 'R', c: '#3DDBA8', d: '#0A5C41', name: 'Tiền rút, phí và bồi thường', note: 'Một bước, hai thẻ: đối chiếu tiền rút, hạch toán phí rồi cập nhật bồi thường có giá.' },
+    { id: 'R', c: '#3DDBA8', d: '#0A5C41', name: 'Tiền rút và phí', note: 'Đối chiếu tiền rút, hạch toán phí và bồi thường sàn trả, Shopee và TikTok.' },
     { id: 'C', c: '#B9A6FF', d: '#3E23A8', name: 'Báo cáo và tính thưởng', note: 'Chạy khi số liệu đơn sàn đã dò soát xong.' },
     { id: 'D', c: '#7FCBFF', d: '#0B4F8C', name: 'Kế toán', note: 'Độc lập với dữ liệu sàn, làm lúc nào cũng được.' }
   ];
@@ -37,19 +37,15 @@
         ['Chi_tiet_don_hang_theo_kenh.xlsx', 'Xuất từ eShop'],
         ['Tổng hợp đơn', 'Tên có “tổng hợp đơn” (bước 03)'],
         ['Phan_loai_kho.xlsx', 'Tuỳ chọn; không có thì lấy từ Báo cáo Shopee tổng hợp']] },
-    { n: '05', stage: 'R', ic: '💸', file: '05-tien-rut-va-boi-thuong.html', title: 'Tiền rút, phí và bồi thường', sub: 'Tiền rút, hạch toán phí và bồi thường có giá', needs: ['02'], shared: true,
-      parts: [{ id: 'a', ic: '💸', title: 'Tiền rút và hạch toán phí', file: '05a-tien-rut-hach-toan-phi.html' }, { id: 'b', ic: '🛡️', title: 'Bồi thường có giá', file: '05b-boi-thuong-co-gia.html' }],
-      note: 'Thẻ Tiền rút cần file Income và báo cáo ví; thẻ Bồi thường cần Bán hàng, Bảng kê và báo cáo đơn tổng hợp (bước 02) để tra tên shop. Thẻ Bồi thường dùng thư mục chung.',
+    { n: '05', stage: 'R', ic: '💸', file: '05-tien-rut-va-boi-thuong.html', title: 'Tiền rút và hạch toán phí', sub: 'Tiền rút, phí từng sàn, bồi thường sàn trả', needs: ['02'], shared: true,
+      note: 'Đọc file Income, báo cáo ví Shopee và income TikTok trong thư mục sàn (cùng thư mục với bước 01).',
       inputs: [['File tổng hợp lần trước', 'Kết quả “Tổng hợp Shopee đến tháng …” và “Tổng hợp TikTok đến tháng …” của chính bước này (giữ số liệu các tháng cũ)'],
         ['..._YYYYMMDD_YYYYMMDD_<SHOP>.xlsx', 'File Income đã phát hành của từng shop Shopee'],
         ['my_balance_transaction_report', 'Báo cáo ví Shopee (sheet Transaction Report)'],
         ['T07_TIKTOK_<tên shop>.xlsx', 'Income TikTok có sheet Lịch sử rút tiền'],
         ['Bảng kê hóa đơn TikTok', 'Tuỳ chọn: file theo dõi thuế nhà thầu TikTok (cột Tên gian hàng, Ngày, Tổng thanh toán), để trong thư mục tháng của “doanh thu và phí tiktok”. Có file này thì sheet Đối chiếu phí hóa đơn TikTok tự điền số hóa đơn'],
         ['BaoCao_Shopee_YYYY-MM.xlsx', 'Tuỳ chọn: lấy SKU cho sheet Đơn trả hàng (Chạy cả tháng tự lấy tháng đó và 3 tháng trước)'],
-        ['Bồi thường có giá.xlsx', 'Danh sách cũ (tên có “bồi thường”), có cột STT, Số chứng từ eShop, Phân loại'],
-        ['Bán hàng (MISA eShop)', 'Tên có “bán hàng”'], ['Bảng kê hóa đơn', 'Tên có “bảng kê” và “hóa đơn”'],
-        ['Báo cáo Shopee tổng hợp', 'Tuỳ chọn, tra tên shop; tên có “shopee” và “tổng hợp” hoặc “báo cáo” (bước 02)'],
-        ['Tong_hop_don_hang_TIKTOK.xlsx', 'Tuỳ chọn, tra tên shop; tên có “tiktok” và “đơn hàng”']] },
+        ['Bán hàng (MISA eShop)', 'Tuỳ chọn: nhận phiếu bồi thường đã xuất để so với tiền sàn trả']] },
     { n: '06', stage: 'C', ic: '🏆', file: '06-tinh-thuong-kho.html', title: 'Tính thưởng kho', sub: 'Thưởng bộ phận kho theo tháng', needs: ['02'], shared: true,
       inputs: [['Bảng kê hóa đơn', 'Tên có “bảng kê”'], ['Chi tiết doanh thu - lợi nhuận', 'Tên có “chi tiết”'],
         ['Báo cáo Shopee tổng hợp', 'Tên có “shopee”, ưu tiên file có “tổng hợp” (bước 02)']] },
@@ -76,8 +72,6 @@
       keep: { c: /tonghopdon/, msg: 'cần giữ cụm “Tổng hợp đơn” để bước 04 nhận ra' } },
     { id: 'r03b', step: '03', re: /^DOANH_THU_CHI_TIET_DON_SAN_DA_CAP_NHAT\.xlsx$/i, to: 'Doanh thu chi tiết đơn sàn đã cập nhật', ex: 'DOANH_THU_CHI_TIET_DON_SAN_DA_CAP_NHAT.xlsx' },
     { id: 'r03c', step: '03', re: /^BAO_CAO_DO_SOAT\.xlsx$/i, to: 'Báo cáo dò soát', ex: 'BAO_CAO_DO_SOAT.xlsx' },
-    { id: 'r04', step: '05', re: /^B[OỒ]I_TH[UƯ][OƠỜ]NG_C[OÓ]_GI[AÁ]\.xlsx$/i, to: 'Bồi thường có giá', ex: 'BỒI_THƯỜNG_CÓ_GIÁ.xlsx',
-      keep: { c: /boithuong/, msg: 'cần giữ chữ “bồi thường” để tháng sau bước 05 tự lấy làm danh sách cũ' } },
     { id: 'r05a', step: '04', re: /^K[EẾ]T_QU[AẢ]_[ĐD][OỐ]I_CHI[EẾ]U_SHOPEE_V[OỚ]I_ESHOP(.*)\.xlsx$/i, to: 'Kết quả đối chiếu Shopee với eShop{1}', ex: 'KẾT_QUẢ_ĐỐI_CHIẾU_SHOPEE_VỚI_ESHOP_2026-11.xlsx',
       keep: { c: /^ketquadoichieu/, msg: 'cần bắt đầu bằng “Kết quả đối chiếu” để lần sau bước 04 bỏ qua file kết quả cũ' } },
     { id: 'r05b', step: '04', re: /^K[EẾ]T_QU[AẢ]_[ĐD][OỐ]I_CHI[EẾ]U_ESHOP_V[OỚ]I_SHOPEE(.*)\.xlsx$/i, to: 'Kết quả đối chiếu eShop với Shopee{1}', ex: 'KẾT_QUẢ_ĐỐI_CHIẾU_ESHOP_VỚI_SHOPEE_2026-11.xlsx',
@@ -88,7 +82,6 @@
     { id: 'r06d', step: '05', re: /^tong_hop_tiktok_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Tổng hợp TikTok đến tháng {1}-{2}', ex: 'tong_hop_tiktok_den_thang_11_2026.xlsx' },
     { id: 'r06b', step: '05', re: /^phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Phí giao không thành công không xuất hóa đơn đến tháng {1}-{2}', ex: 'phi_giao_khong_thanh_cong_khong_xuat_hoa_don_den_thang_11_2026.xlsx' },
     { id: 'r06c', step: '05', re: /^doanh_thu_can_rut_thang_(\d+)_(\d+)\.xlsx$/i, to: 'Doanh thu cần rút tháng {1}-{2}', ex: 'doanh_thu_can_rut_thang_11_2026.xlsx' },
-    { id: 'r04b', step: '05', re: /^BOI_THUONG_CO_GIA_cap_nhat\.xlsx$/i, to: 'Bồi thường có giá (cập nhật)', ex: 'BOI_THUONG_CO_GIA_cap_nhat.xlsx' },
     { id: 'r07', step: '06', re: /^TINH_THUONG_KHO_(.+)\.xlsx$/i, to: 'Tính thưởng kho {1}', ex: 'TINH_THUONG_KHO_11_2026.xlsx',
       keep: { s: /^tinh ?thuong/, msg: 'cần bắt đầu bằng “Tính thưởng” để bước 06 không đọc nhầm file kết quả' } },
     { id: 'r08a', step: '07', re: /^BAO_CAO_DOANH_THU_NGUYEN_VU_T(\d+)_(\d+)\.xlsx$/i, to: 'Báo cáo doanh thu Nguyễn Vũ T{1} {2}', ex: 'BAO_CAO_DOANH_THU_NGUYEN_VU_T11_2026.xlsx',
@@ -118,7 +111,7 @@
       test: function (c, p) { return /balancetransaction/.test(c) || /tienvevishopee\//.test(p); } },
     { use: { '01': 'Gộp doanh thu và phí TikTok', '05': 'Tiền rút TikTok, bồi thường TikTok' }, id: 'tti', name: 'File income TikTok', ex: 'T11_TIKTOK_<tên shop>.xlsx', where: 'doanh thu và phí tiktok/Tháng 11/', steps: ['01', '05'],
       test: function (c, p) { return /doanhthuvaphitiktok\//.test(p); } },
-    { use: { '03': 'Danh sách hóa đơn, mã đơn sàn, doanh thu (khoảng quanh tháng)', '05': 'Tiền rút: nhận phiếu bồi thường qua cột Ghi chú. Bồi thường có giá: lấy Ghi chú khiếu nại, bồi thường, thất lạc (cần Bảng kê CẢ NĂM)', '06': 'Hóa đơn trong tháng để tính thưởng kho' }, id: 'bk', name: 'Bảng kê hóa đơn (MISA)', ex: 'Bang_ke_hoa_don.xlsx', where: '', root: true, steps: ['03', '05', '06'],
+    { use: { '03': 'Danh sách hóa đơn, mã đơn sàn, doanh thu (khoảng quanh tháng)', '05': 'Tiền rút: nhận phiếu bồi thường qua cột Ghi chú', '06': 'Hóa đơn trong tháng để tính thưởng kho' }, id: 'bk', name: 'Bảng kê hóa đơn (MISA)', ex: 'Bang_ke_hoa_don.xlsx', where: '', root: true, steps: ['03', '05', '06'],
       test: function (c) { return /bangke/.test(c); } },
     { use: { '03': 'Mã đơn sàn theo số hóa đơn', '05': 'Phiếu bán hàng bồi thường (số CT, số tiền, ĐH trong diễn giải)' }, id: 'bh', name: 'Bán hàng (MISA eShop)', ex: 'Ban_hang.xlsx', where: '', root: true, steps: ['03', '05'],
       test: function (c) { return /banhang/.test(c) && !/sochitiet|tonghop/.test(c); } },
@@ -130,14 +123,12 @@
       test: function (c) { return /doanhthuchitietdonsan/.test(c); } },
     { use: { '02': 'Gộp báo cáo đơn', '04': 'Đơn hàng của tháng cần đối chiếu' }, id: 'bcm', name: 'Báo cáo đơn Shopee theo tháng', ex: 'BaoCao_Shopee_2026-11.xlsx', where: 'Báo cáo đơn sàn/', steps: ['02', '04'],
       test: function (c, p, raw) { return /^baocaoshopee/.test(c) && /\d{4}-\d{2}/.test(raw); } },
-    { use: { '03': 'Tra tên shop, trạng thái đơn TikTok', '05': 'Tuỳ chọn: tra tên shop' }, id: 'ttd', name: 'Đơn hàng TikTok', ex: 'Tong_hop_don_hang_TIKTOK.xlsx', where: '', root: true, steps: ['03', '05'],
+    { use: { '03': 'Tra tên shop, trạng thái đơn TikTok' }, id: 'ttd', name: 'Đơn hàng TikTok', ex: 'Tong_hop_don_hang_TIKTOK.xlsx', where: '', root: true, steps: ['03'],
       test: function (c) { return /tiktok/.test(c) && /donhang/.test(c); } },
-    { use: { '03': 'Tra tên shop theo mã đơn', '04': 'Phân loại kho, tra đơn', '05': 'Tuỳ chọn: tra tên shop bồi thường', '06': 'Đơn Shopee để tính thưởng kho' }, id: 'bct', name: 'Báo cáo Shopee tổng hợp', ex: 'Báo cáo Shopee tổng hợp kèm TikTok.xlsx', where: '', root: true, steps: ['03', '04', '05', '06'], from: '02',
+    { use: { '03': 'Tra tên shop theo mã đơn', '04': 'Phân loại kho, tra đơn', '06': 'Đơn Shopee để tính thưởng kho' }, id: 'bct', name: 'Báo cáo Shopee tổng hợp', ex: 'Báo cáo Shopee tổng hợp kèm TikTok.xlsx', where: '', root: true, steps: ['03', '04', '06'], from: '02',
       test: function (c) { return /shopeetonghop/.test(c); } },
     { id: 'ctk', name: 'Chi tiết đơn hàng theo kênh', ex: 'Chi_tiet_don_hang_theo_kenh.xlsx', where: '', steps: ['04'],
-      test: function (c) { return /chitietdonhangtheokenh/.test(c); } },
-    { id: 'bt', name: 'Bồi thường có giá (danh sách cũ)', ex: 'Bồi thường có giá.xlsx', where: '', steps: ['05'], from: '05',
-      test: function (c) { return /boithuong/.test(c) && !/saoluu/.test(c); } }
+      test: function (c) { return /chitietdonhangtheokenh/.test(c); } }
   ];
   var byN = {}; STEPS.forEach(function (s) { byN[s.n] = s; });
   STEPS.forEach(function (s) { s.usedBy = STEPS.filter(function (o) { return o.needs.indexOf(s.n) >= 0; }).map(function (o) { return o.n; }); s.outputs = NAMES.filter(function (r) { return r.step === s.n; }); });
@@ -148,8 +139,6 @@
     r03b: { step: '03', sel: '#inFiles', what: 'DOANH THU CHI TIẾT ĐƠN SÀN' },
     r06a: { step: '05', part: 'a', sel: '#pickBase', what: 'file ký ức Shopee' },
     r06d: { step: '05', part: 'a', sel: '#pickBase', what: 'file ký ức TikTok' },
-    r04b: { step: '05', part: 'a', sel: '#pickFiles', what: 'danh sách bồi thường có giá' },
-    r04: { step: '05', part: 'b', sel: 'input[data-slot="0"]', what: 'danh sách bồi thường cũ' },
     r08a: { step: '07', sel: '#f-tmpl', what: 'báo cáo tháng trước' },
     r09: { step: '08', sel: '#fMaster', what: 'bảng giá nhập tháng trước' }
   };

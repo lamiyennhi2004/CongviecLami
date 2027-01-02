@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="logo-96.png">
-<title>Tiền rút, phí và bồi thường</title>
+<title>Tiền rút và hạch toán phí</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
@@ -60,26 +60,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </head>
 <body>
 <script src="lami.js" data-step="05"></script>
-<div class="bar" role="tablist" aria-label="Các phần của bước 05">
+<div class="bar" role="tablist" aria-label="Bước 05">
   <button class="tab" role="tab" type="button" data-t="a" id="tab-a"><span class="i" style="background:#ddf4e8">💸</span><span>Tiền rút và hạch toán phí<small>Income, báo cáo ví, rút tiền</small></span></button>
-  <button class="tab" role="tab" type="button" data-t="b" id="tab-b"><span class="i" style="background:#ffe1ea">🛡️</span><span>Bồi thường có giá<small>Bán hàng, Bảng kê, tra tên shop</small></span></button>
-  <button class="tab" role="tab" type="button" data-t="c" id="tab-c"><span class="i" style="background:#e9e4ff">🔗</span><span>Đối chiếu bồi thường<small>Sàn đã trả chưa</small></span></button>
   <div class="scan"><button class="btn" id="scan" type="button">🔄 Quét lại dữ liệu</button><span class="st" id="st"></span></div>
   <div class="dirs" id="dirs"></div>
 </div>
 <div class="frames">
   <iframe id="f-a" title="Tiền rút và hạch toán phí" data-src="05a-tien-rut-hach-toan-phi.html" hidden></iframe>
-  <iframe id="f-b" title="Bồi thường có giá" data-src="05b-boi-thuong-co-gia.html" hidden></iframe>
-  <section class="panel" id="f-c" hidden aria-labelledby="ct">
-    <h2 id="ct">🔗 Đối chiếu bồi thường</h2>
-    <p class="lead">Ghép theo <b>mã đơn hàng</b>: danh sách “Bồi thường có giá” (từ MISA, có giá trị đơn) với các khoản sàn thật sự trả vào ví (Shopee: nhóm Bồi thường trong báo cáo ví; TikTok: điều chỉnh bồi thường vận chuyển, nền tảng). Biết đơn nào sàn đã trả, trả đủ chưa, và khoản nào sàn trả mà danh sách chưa có.</p>
-    <div id="cbody"><p class="empty">Bấm <b>🔄 Quét lại dữ liệu</b>, hoặc chạy xong cả thẻ Tiền rút và thẻ Bồi thường, rồi mở lại thẻ này.</p></div>
-  </section>
 </div>
 <script>
 {
   const L = window.LAMI, $ = (id) => document.getElementById(id), esc = L.esc;
-  const tabs = document.querySelectorAll('.tab'), HASH = { a: 'tien-rut', b: 'boi-thuong', c: 'doi-chieu' };
+  const tabs = document.querySelectorAll('.tab'), HASH = { a: 'tien-rut' };
   const fmt = (n) => { n = Math.round(n || 0); if (!n) return '-'; const s = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return n < 0 ? '-' + s : s; };
   const st = (t) => { $('st').innerHTML = t; };
   function ensure(x) {
@@ -91,8 +83,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   }
   function show(t) {
     tabs.forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    ['a', 'b', 'c'].forEach((x) => { $('f-' + x).hidden = x !== t; });
-    if (t !== 'c') ensure(t); else renderCompare();
+    t = 'a'; $('f-a').hidden = false;
+    ensure('a');
     try { history.replaceState(null, '', '#' + HASH[t]); } catch (e) {}
   }
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
@@ -101,12 +93,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   /* ---------- quét lại dữ liệu: mỗi thẻ nhớ thư mục riêng, chưa chọn thì dùng thư mục chung ---------- */
   const auto = /tu-dong/.test(location.hash);  // trang chủ mở bước này trong khung để chạy tự động
   const direct = !!window.showDirectoryPicker && (!L.framed || auto);
-  const DK = { a: 'dir:05a', b: 'dir:05b' }, DN = { a: 'Tiền rút', b: 'Bồi thường' };
+  const DK = { a: 'dir:05a' }, DN = { a: 'Tiền rút' };
   const dirOf = async (x) => { const r = await L.openStepDir(DK[x].slice(4)); return r ? r.h : null; };
   async function refreshScanLabel() {
     if (!direct) { $('scan').disabled = true; st('Quét thư mục chỉ chạy khi mở trang trực tiếp bằng Chrome hoặc Edge. Ở đây bạn chọn file trong từng thẻ.'); $('dirs').innerHTML = ''; return; }
-    const dm = L.dataMonth(), own = { a: await L.getKV(DK.a), b: await L.getKV(DK.b) }, sh = await L.getDir(); const subName = {}; if (sh) { try { if ((await sh.queryPermission({ mode: 'readwrite' })) === 'granted') for (const x of ['a', 'b']) { const d = await L.findSub(sh, x === 'a' ? '05a' : '05b'); if (d) subName[x] = sh.name + ' › ' + d.name; } } catch (e) {} }
-    $('dirs').innerHTML = ['a', 'b'].map((x) => { const h = own[x] || sh;
+    const dm = L.dataMonth(), own = { a: await L.getKV(DK.a) }, sh = await L.getDir(); const subName = {}; if (sh) { try { if ((await sh.queryPermission({ mode: 'readwrite' })) === 'granted') for (const x of ['a']) { const d = await L.findSub(sh, '05a'); if (d) subName[x] = sh.name + ' › ' + d.name; } } catch (e) {} }
+    $('dirs').innerHTML = ['a'].map((x) => { const h = own[x] || sh;
       return '<span class="dc">' + DN[x] + ': 📂 <b>' + (h ? esc(own[x] ? h.name : (subName[x] || h.name)) : 'chưa chọn') + '</b>' + (own[x] ? '' : (h ? ' <small>(thư mục chung)</small>' : '')) + '<button type="button" data-dir="' + x + '">' + (h ? 'Đổi' : 'Chọn') + '</button></span>'; }).join('');
     st('Tháng dữ liệu ' + dm.m + '/' + dm.y + ' (đổi ở Cài đặt)');
   }
@@ -119,7 +111,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   const own = async (x, w) => { try { const r = w.LAMI && await w.LAMI.openStepDir(DK[x].slice(4)); if (r && r.h) return r.h; } catch (e) {} return dirOf(x); };
   $('scan').addEventListener('click', async () => {
     const H = {};
-    for (const x of ['a', 'b']) {
+    for (const x of ['a']) {
       H[x] = await dirOf(x);
       if (!H[x]) { st('Chọn thư mục cho thẻ ' + DN[x] + '...'); H[x] = await chooseDir(x); if (!H[x]) return; }
       try { if ((await H[x].requestPermission({ mode: 'readwrite' })) !== 'granted') return; } catch (e) { st('Không mở lại được thư mục ' + esc(H[x].name) + ', bấm Đổi để chọn lại.'); return; }
@@ -129,13 +121,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     try {
       st('Đang quét thẻ Tiền rút (tháng ' + dm.m + ')...');
       const wa = await ensure('a'), ra = await wa.lamiQuet(await own('a', wa), dm.m, dm.y);
-      st('Đang quét thẻ Bồi thường...');
-      const wb = await ensure('b'), rb = await wb.lamiQuet(await own('b', wb));
-      const msg = [];
-      msg.push(ra.ran ? 'Tiền rút: ' + ra.n + ' file, đã tính (' + ra.seen.join(', ') + ')' : 'Tiền rút: ' + (ra.msg || 'chưa tính được'));
-      msg.push(rb.ran ? 'Bồi thường: đã chạy' : 'Bồi thường: thiếu file, xem thẻ');
-      st(esc(msg.join(' · ')));
-      show(ra.ran && rb.ran ? 'c' : (!ra.ran ? 'a' : 'b'));
+      st(esc(ra.ran ? 'Tiền rút: ' + ra.n + ' file, đã tính (' + ra.seen.join(', ') + ')' : 'Tiền rút: ' + (ra.msg || 'chưa tính được')));
+      show('a');
     } catch (e) { st('Có lỗi khi quét: ' + esc((e && e.message) || e)); }
     $('scan').disabled = false;
   });
@@ -147,68 +134,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     const t0 = Date.now(); while ($('scan').disabled && Date.now() - t0 < 900000) await new Promise((r) => setTimeout(r, 400));
     const msg = $('st').innerText; const saved = [];
     try { const wa = await ensure('a'); const sa = await wa.LAMI.folderSink('05a', 'KET_QUA'); if (sa && wa.lamiKQ && wa.lamiKQ()) saved.push(...await wa.lamiXuat(sa)); } catch (e) { saved.push('lỗi lưu Tiền rút: ' + (e.message || e)); }
-    try { const wb = await ensure('b'); const sb = await wb.LAMI.folderSink('05b', 'KET_QUA'); if (sb && wb.lamiXuat) saved.push(...await wb.lamiXuat(sb)); } catch (e) { saved.push('lỗi lưu Bồi thường: ' + (e.message || e)); }
-    return { ok: /Tiền rút: \d+ file, đã tính/.test(msg) && /Bồi thường: đã chạy/.test(msg), msg: msg + (saved.length ? ' · Đã lưu: ' + saved.join(', ') : '') };
+    return { ok: /Tiền rút: \d+ file, đã tính/.test(msg), msg: msg + (saved.length ? ' · Đã lưu: ' + saved.join(', ') : '') };
   };
-
-  /* ---------- đối chiếu bồi thường ---------- */
-  let rows = [], filt = 'all';
-  const K = (s) => String(s || '').toUpperCase().replace(/\s+/g, '');
-  function renderCompare() {
-    let A = null, W = null;
-    try { A = $('f-b').contentWindow && $('f-b').contentWindow.lamiBTList ? $('f-b').contentWindow.lamiBTList() : null; } catch (e) {}
-    try { W = $('f-a').contentWindow && $('f-a').contentWindow.lamiBT ? $('f-a').contentWindow.lamiBT() : null; } catch (e) {}
-    if (!A || !W) {
-      $('cbody').innerHTML = '<p class="empty">Cần chạy xong ' + [!W ? '<b>thẻ Tiền rút</b>' : '', !A ? '<b>thẻ Bồi thường</b>' : ''].filter(Boolean).join(' và ') + ' trước, hoặc bấm <b>🔄 Quét lại dữ liệu</b>.</p>';
-      return;
-    }
-    const wm = new Map();
-    W.forEach((x) => { const k = K(x.oid); if (!k) return; const o = wm.get(k) || { oid: x.oid, shop: x.shop, san: x.san, amt: 0, dates: [], lk: new Set() }; o.amt += x.amt || 0; if (x.date) o.dates.push(x.date); o.lk.add(x.lk); wm.set(k, o); });
-    const seen = new Set(); rows = [];
-    A.forEach((a) => {
-      const k = K(a.oid), w = k ? wm.get(k) : null;
-      if (w) seen.add(k);
-      const expect = !/gửi\/trả hàng lại/i.test(a.cls);
-      rows.push({ type: w ? 'paid' : (k ? (expect ? 'unpaid' : 'noexp') : 'nooid'), oid: a.oid, shop: a.shop, san: a.san || (w && w.san) || '', cls: a.cls, eshop: a.eshop, tien: a.tien, paid: w ? w.amt : 0, date: w ? w.dates.sort().slice(-1)[0] : '', lk: w ? [...w.lk].join(', ') : '' });
-    });
-    wm.forEach((w, k) => { if (!seen.has(k)) rows.push({ type: 'extra', oid: w.oid, shop: w.shop, san: w.san, cls: '', eshop: '', tien: 0, paid: w.amt, date: w.dates.sort().slice(-1)[0] || '', lk: [...w.lk].join(', ') }); });
-    const cnt = (t) => rows.filter((r) => t.includes(r.type)).length;
-    const sumPaid = rows.filter((r) => r.type === 'paid').reduce((s, r) => s + r.paid, 0);
-    $('cbody').innerHTML = '<div class="sum">' +
-      '<button class="k g" data-f="paid" type="button"><b>' + cnt(['paid']) + '</b><small>Đơn sàn đã trả · ' + fmt(sumPaid) + ' đ</small></button>' +
-      '<button class="k w" data-f="unpaid" type="button"><b>' + cnt(['unpaid']) + '</b><small>Trong danh sách, chưa thấy sàn trả</small></button>' +
-      '<button class="k b" data-f="extra" type="button"><b>' + cnt(['extra']) + '</b><small>Sàn đã trả, danh sách chưa có</small></button>' +
-      '<button class="k" data-f="all" type="button"><b>' + rows.length + '</b><small>Tất cả (' + cnt(['nooid']) + ' dòng không có mã đơn)</small></button></div>' +
-      '<div class="tools"><input type="search" id="cq" placeholder="Tìm mã đơn, shop, số chứng từ" aria-label="Tìm"><button class="btn ghost" id="cx" type="button">Tải Excel đối chiếu</button></div>' +
-      '<div class="card"><table><thead><tr><th>Tình trạng</th><th>Mã đơn hàng</th><th>Sàn</th><th>Shop</th><th>Số CT eShop</th><th>Phân loại</th><th>Giá trị đơn</th><th>Sàn đã trả</th><th>Chênh lệch</th><th>Ngày trả</th><th>Khoản trên ví</th></tr></thead><tbody id="ctb"></tbody></table></div>' +
-      '<p class="note">Khoản sàn trả lấy từ dữ liệu ví đã nạp ở thẻ Tiền rút (gồm cả dữ liệu cũ các tháng trước). Đơn bồi thường mới có thể chưa được trả trong các tháng đã nạp. Dòng “gửi/trả hàng lại cho khách” không chờ sàn trả nên không tính là chưa trả.</p>';
-    document.querySelectorAll('.k').forEach((b) => b.addEventListener('click', () => { filt = b.dataset.f; table(); }));
-    $('cq').addEventListener('input', table); $('cx').addEventListener('click', excel);
-    table();
-  }
-  const LBL = { paid: ['Sàn đã trả', 'g'], unpaid: ['Chưa thấy sàn trả', 'w'], extra: ['Danh sách chưa có', 'b'], noexp: ['Gửi lại hàng, không chờ trả', ''], nooid: ['Không có mã đơn', 'w'] };
-  const view = () => { const q = K($('cq') ? $('cq').value : ''); return rows.filter((r) => (filt === 'all' || r.type === filt) && (!q || K(r.oid + r.shop + r.eshop).includes(q))); };
-  function table() {
-    document.querySelectorAll('.k').forEach((b) => b.classList.toggle('on', b.dataset.f === filt));
-    const v = view();
-    $('ctb').innerHTML = v.length ? v.slice(0, 1500).map((r) => { const d = r.type === 'paid' ? r.paid - r.tien : 0;
-      return '<tr><td><span class="pill ' + LBL[r.type][1] + '">' + LBL[r.type][0] + '</span></td><td>' + esc(r.oid || '-') + '</td><td>' + esc(r.san) + '</td><td>' + esc(r.shop) + '</td><td>' + esc(r.eshop) + '</td><td>' + esc(r.cls) + '</td>' +
-        '<td class="n">' + fmt(r.tien) + '</td><td class="n">' + fmt(r.paid) + '</td><td class="n' + (d < -0.5 ? ' neg' : '') + '">' + (r.type === 'paid' ? fmt(d) : '') + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.lk) + '</td></tr>'; }).join('')
-      : '<tr><td colspan="11" class="empty">Không có dòng nào.</td></tr>';
-  }
-  async function excel() {
-    let EJ = null; try { EJ = $('f-a').contentWindow.ExcelJS; } catch (e) {}
-    if (!EJ) { st('Chưa tải xong thư viện Excel, thử lại sau giây lát.'); return; }
-    const wb = new EJ.Workbook(), ws = wb.addWorksheet('Đối chiếu bồi thường');
-    const H = ['Tình trạng', 'Mã đơn hàng', 'Sàn', 'Shop', 'Số chứng từ eShop', 'Phân loại', 'Giá trị đơn', 'Sàn đã trả', 'Chênh lệch', 'Ngày trả', 'Khoản trên ví'];
-    ws.addRow(H); ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }; ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD81B60' } };
-    view().forEach((r) => ws.addRow([LBL[r.type][0], r.oid, r.san, r.shop, r.eshop, r.cls, r.tien || null, r.paid || null, r.type === 'paid' ? r.paid - r.tien : null, r.date, r.lk]));
-    [20, 22, 10, 26, 18, 40, 14, 14, 14, 12, 34].forEach((w, i) => { ws.getColumn(i + 1).width = w; if (i >= 6 && i <= 8) ws.getColumn(i + 1).numFmt = '#,##0;[Red]-#,##0'; });
-    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(ws.rowCount, 2), column: H.length } }; ws.views = [{ state: 'frozen', ySplit: 1 }];
-    const dm = L.dataMonth(), blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const name = (window.lamiLuu ? lamiLuu : String)('Đối chiếu bồi thường T' + dm.m + '-' + dm.y + '.xlsx');
-    const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
-  }
 
   refreshScanLabel();
   show(start);
